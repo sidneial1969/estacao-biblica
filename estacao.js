@@ -4,7 +4,7 @@ const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',newId=n=>[...crypto.getRandomValues(n
 const WEB=self.ESTACAO_WEB??/(^|\.)(github\.io|localhost)$/.test(location.hostname),BASE=location.href.split('#')[0];
 let S=null,ME=null,priv=null,privPh='',off=0,voz=store.get('voz')!==false; // S: a sala. ME: meu jogador, quando jogo neste aparelho
 $('hall').innerHTML=HALL();
-const VERSAO='1.1',ANO=2026;$('ver').textContent=`Versão ${VERSAO}, ${ANO}`; // mude aqui a cada versão nova
+const VERSAO='1.2',ANO=2026;$('ver').textContent=`Versão ${VERSAO}, ${ANO}`; // mude aqui a cada versão nova
 
 /* ---------- ligação entre aparelhos ----------
    A mesma do Bingo: três servidores públicos de mensagens ao mesmo tempo (basta um funcionar), com tudo criptografado por uma chave tirada do código da sala. */
@@ -30,7 +30,7 @@ const sndL=()=>$('snd').textContent=voz?'Voz ligada':'Voz desligada';sndL();$('s
 /* ---------- telas ---------- */
 const show=id=>{for(const m of['home','app','phone','join'])$(m).hidden=m!==id};
 const put=(el,h)=>{if(el._h===h)return false;const a=document.activeElement,k=el.contains(a)&&a.dataset?.k;el._h=h;el.innerHTML=h;if(k)[...el.querySelectorAll('[data-k]')].find(x=>x.dataset.k===k)?.focus();return true};
-const alive=id=>S.mode==='um'||id===ME||Date.now()-(seen[id]||0)<21000,seen={};
+const alive=id=>S.mode==='um'||id===ME||S.P[id]?.loc||Date.now()-(seen[id]||0)<21000,seen={};
 const qr=t=>{try{const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;return`<svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges" role="img" aria-label="QR Code da estação"><path d="${d}"/></svg>`}catch{return''}};
 function stationHTML(host){const withQR=host&&S.mode!=='um';return`<div class="hallst ${withQR?'qr':''}"><div class="wide" style="width:100%"><h1>Escolham o portal</h1><div class="arches">${GS.map(g=>`<button class="arch" data-g="${g}" data-how="${g}">${art(g)}<b>${G[g].nome}</b><span>${G[g].lema}</span></button>`).join('')}</div></div>${withQR?`<div class="side"><b>Leia com o celular e entre</b>${qr(BASE+'#sala-'+S.code)}<div class="code">${esc(S.code)}</div>${S.mode==='on'?'<button id="copy" style="background:#072b2b;color:#fff">Copiar o convite</button>':''}</div>`:''}</div>`}
 function stageHTML(host){return S.g?art(S.g,'bgart').replace('</svg>','<rect width="800" height="500" fill="var(--dk)" opacity=".74"/></svg>')+`<div class="wide">${G[S.g].tela(S)}${ended(S)?placar(S):''}</div>`:S.fin?podio(S):stationHTML(host)}
@@ -49,12 +49,13 @@ function paint(){if(!S||!isHost())return;const g=S.g,a=$('app');document.body.da
  put($('ctl'),(S.mode==='um'&&g?'<p style="width:100%;text-align:center">Toque no nome de quem vai jogar e passe o aparelho.</p>':'')+(g?G[g].ctl(S).map((c,i)=>`<button class="${i===0&&g!=='cofre'||S.st.ph==='intro'?'go':''}" data-ctl="1" data-a="${c.a}" data-v="${esc(JSON.stringify(c.v??null))}">${esc(c.b)}</button>`).join('')+(ended(S)?'<button data-est="fim">Ver o campeão</button>':'')+'<button data-how="'+g+'">Como se joga</button>':S.fin?'<button class="go" data-est="portais">Voltar aos portais</button><button data-est="zero">Começar um placar novo</button>':(S.O.some(i=>S.P[i].p)?'<button data-est="fim">Ver o campeão</button>':'')+(!isUp()&&S.mode!=='um'?`<p role="status">${Date.now()-(net?.t0||0)<12000?'Ligando os celulares...':'Sem ligação com os celulares. Confira a internet.'}</p>`:'')));
  $('me').hidden=S.mode!=='on';if(S.mode==='on')drawHand($('me'),ME);
  if(priv){if(g&&!f(priv)&&S.st.ph===privPh)drawHand($('priv').lastElementChild,priv);else closePriv()}
+ if($('d-how').open)howLive();
  if(phases(a)){tone(523,0,.18);tone(784,.1,.3);if(g||S.fin)falar();scrollTo({top:0})}}
 const isHost=()=>S&&(S.mode==='um'||net?.host||S.host);
 function commit(){S.host=undefined;store.set('sala',S);S.host=1;paint();push()}
 function push(){if(S&&net?.host){const{host,used,...o}=S;send({k:'st',s:o,t:Date.now()})}}
 function act(id,a,v){const pk=S.g&&S.st.ph;doAct(S,id,a,v);commit()}
-function hostAct(a,v){if(doHost(S,a,v)==='poucos')howTo(S.g,true);else commit()}
+function hostAct(a,v){if(doHost(S,a,v)==='poucos')howTo(S.g);else commit()}
 function tick(){for(const e of document.querySelectorAll('[data-end]')){const r=Math.max(0,Math.ceil((+e.dataset.end-Date.now()-off)/1000)),t=`${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`;if(e.textContent!==t){e.textContent=t;if(r&&r<=10&&isHost())tone(880,0,.08,.05)}}
  if(S&&isHost()&&S.g&&G[S.g].tick?.(S))commit()}
 setInterval(tick,300);
@@ -73,7 +74,11 @@ function fromPlayer(o){if(!S||!okId(o.id))return;const P=S.P[o.id];if(o.k==='tch
  const was=seen[o.id]&&alive(o.id);seen[o.id]=Date.now();if(o.k==='a'&&o.n===S.n&&o.f===S.st?.ph){o.ctl?S.O.find(i=>!S.P[i].loc)===o.id&&G[S.g].ctl(S).some(c=>c.a===o.a)&&hostAct(o.a,o.v):act(o.id,o.a,o.v);return}
  if(!P||!was)commit();else if(o.k==='oi')push()}
 setInterval(()=>{if(net?.host&&S){push();paint()}else if(net&&S0)hello()},5000);
-function howTo(g,poucos){const x=G[g],few=isHost()&&S.O.length<x.min;$('d-how').dataset.g=g;$('how').innerHTML=`<h2>${x.nome}</h2><ol>${x.como.map(t=>`<li>${t}</li>`).join('')}</ol><h3>Quando termina</h3><p>${x.fim}</p><h3>Quem ganha</h3><ul>${x.ganha.map(t=>`<li>${t}</li>`).join('')}</ul><p>O placar aparece no fim da rodada, e os pontos se somam aos dos outros jogos. Quando quiserem parar, o anfitrião toca em "Ver o campeão".</p>${few?`<p class="err">Este jogo precisa de pelo menos ${x.min} jogador${x.min>1?'es':''}. ${S.O.length?`Agora ${S.O.length>1?'são '+S.O.length:'é 1'}.`:'Ninguém entrou ainda.'}</p>`:''}<div class="row">${!S.g&&isHost()?`<button class="go" id="play" ${few?'disabled':''}>Jogar no nível ${LV[S.lv-1]}</button>`:''}<button data-close>Fechar</button></div>`;$('d-how').showModal();$('d-how').scrollTop=0}
+function howTo(g){const x=G[g];$('d-how').dataset.g=g;$('how').innerHTML=`<h2>${x.nome}</h2><div id="hon" role="status"></div><ol>${x.como.map(t=>`<li>${t}</li>`).join('')}</ol><h3>Quando termina</h3><p>${x.fim}</p><h3>Quem ganha</h3><ul>${x.ganha.map(t=>`<li>${t}</li>`).join('')}</ul><p>O placar aparece no fim da rodada, e os pontos se somam aos dos outros jogos. Quando quiserem parar, o anfitrião toca em "Ver o campeão".</p><div class="row">${!S.g&&isHost()?`<button class="go" id="play">Jogar no nível ${LV[S.lv-1]}</button>`:''}<button data-close>Fechar</button></div>`;howLive();$('d-how').showModal();$('d-how').scrollTop=0}
+// quem está online, atualizado na hora com a janela das regras aberta
+function howLive(){const e=$('hon');if(!e||!S)return;if(!isHost()){e.hidden=true;return}const min=G[$('d-how').dataset.g].min,on=S.O.filter(alive),n=on.length,falta=min-n,um=S.mode==='um';
+ put(e,`<span>${!n?(um?'Nenhum jogador ainda.':'Ninguém entrou ainda. Leiam o QR Code para entrar.'):um?`${n} ${n>1?'jogadores':'jogador'} na partida:`:`${n} ${n>1?'jogadores':'jogador'} online:`}</span>${n?`<div class="row">${on.map(i=>`<span class="chip">${esc(nm(S,i))}</span>`).join('')}</div>`:''}<span class="${falta>0?'err':''}">${falta>0?`Este jogo precisa de pelo menos ${min} ${min>1?'jogadores':'jogador'}. ${falta>1?'Faltam '+falta:'Falta 1'}.`:S.g?'':'Tudo certo para começar!'}</span>`);
+ if($('play'))$('play').disabled=falta>0}
 function plMenu(id){const p=S.P[id];$('pd').innerHTML=`<h2>${esc(p.n)}</h2><label class="kid"><input type="checkbox" id="pdk" ${p.k?'checked':''}> É criança (recebe ajuda durante os jogos)</label><div class="row">${id!==ME?`<button data-tira="${id}">Tirar da estação</button>`:''}<button data-close>Fechar</button></div>`;$('pdk').onchange=e=>{p.k=e.target.checked?1:0;commit()};$('d-p').showModal()}
 function openPriv(id){const e=$('priv');priv=null;e.hidden=false;e.innerHTML=`<div class="ph" style="text-align:center"><h1 style="font-size:44px">${esc(nm(S,id))}</h1><p>Só ${esc(nm(S,id))} olha a tela agora.</p><button class="go" id="sou">Sou eu, pode mostrar</button><button class="ctl" data-shut>Voltar</button></div>`;$('sou').focus();$('sou').onclick=()=>{priv=id;privPh=S.st.ph;e.innerHTML=`<div class="ph"><button class="ctl" data-shut style="order:2">Fechar e passar o aparelho</button></div><div></div>`;e._h='';drawHand(e.lastElementChild,id)}}
 function closePriv(){priv=null;$('priv').hidden=true;$('priv').innerHTML=''}
