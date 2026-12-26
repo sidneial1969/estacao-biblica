@@ -3,6 +3,14 @@
 // Nível: 1 = Crianças, 2 = Família, 3 = Mestre
 self.TXT={
 
+/* ---------- Exemplos ---------- histórias usadas só nas instruções, nunca nas partidas */
+exemplo:{
+testemunha:[{t:'O bebê no cesto',r:'Êxodo 2',i:'manjedoura',v:[['A mãe escondeu o bebê durante três meses.','Êxodo 2:2'],['O cesto foi coberto com betume e piche.','Êxodo 2:3']],f:[['Quem achou o cesto foi um pescador.','Foi a filha do faraó.','Êxodo 2:5'],['Quem achou o cesto foi um pescador.','Foi a filha do faraó.','Êxodo 2:5'],['Quem achou o cesto foi um pescador.','Foi a filha do faraó.','Êxodo 2:5']]}],
+caravana:[{t:'De Nazaré a Belém',r:'Lucas 2',i:'camel',p:[{n:'Nazaré'},{n:'Estrada',r:'Lucas 2:4-5',x:'A viagem é longa, e está escurecendo. O que a caravana faz?',c:[['Parar juntos e descansar',0,0,1,'Todos descansam, e ninguém fica para trás.'],['Cada um seguir no seu ritmo',-1,0,-1,''],['Voltar para casa',-1,-1,-1,'']],b:'José foi de Nazaré a Belém com Maria, para o recenseamento.',q:[['Para que cidade José e Maria foram?',['Belém','Roma','Jericó'],'Lucas 2:4'],['Para que cidade José e Maria foram?',['Belém','Roma','Jericó'],'Lucas 2:4'],['Para que cidade José e Maria foram?',['Belém','Roma','Jericó'],'Lucas 2:4']]},{n:'Belém'}]}],
+lugar:[{n:2,x:'Um anjo aparece e diz que Deus tem uma missão enorme para você.',c:['Aceito, mesmo sem entender tudo','Peço um tempo para pensar','Digo que é melhor chamar outra pessoa'],a:0,q:['Maria','Marta','Ester','Raquel'],b:'Maria respondeu que era serva do Senhor e aceitou.',r:'Lucas 1:26-38',i:'angel-outfit'}],
+cofre:{t:'num',ans:'473',sy:['scroll-unfurled','harp','shepherds-crook'],cl:[{i:'scroll-unfurled',q:'Quantos Evangelhos há na Bíblia?',r:'Mateus, Marcos, Lucas e João'},{i:'harp',q:'Quantas vezes por dia o salmista louvava a Deus?',r:'Salmo 119:164'},{i:'shepherds-crook',q:'Quantas cruzes havia no Calvário?',r:'Lucas 23:33'}]},
+cena:[{t:'Zaqueu',r:'Lucas 19:1-10',h:['#ffd08a','#5a3a1a'],e:[[1,'fruit-tree','Árvore',1,'Zaqueu subiu numa árvore para ver Jesus.','Lucas 19:4'],[1,'house','Casa de Zaqueu',1,'Jesus quis ficar na casa dele.','Lucas 19:5'],[1,'sheep','Rebanho',0,'Nenhum rebanho aparece no relato.','Lucas 19'],[1,'crown','Rei',0,'Nenhum rei aparece nessa cena.','Lucas 19:1-10']]}]},
+
 /* ---------- Aberturas ---------- a história contada (e narrada) antes de cada jogo; i: desenho */
 abertura:{
 testemunha:{i:'gavel',t:'Por que a testemunha falsa?',p:['Em Israel, muitos casos eram julgados na porta da cidade, diante dos anciãos.','A Lei pedia duas ou três testemunhas, e um dos Dez Mandamentos proíbe o falso testemunho.','Hoje a porta da cidade é aqui. Cada um de vocês viu um pedaço da história, mas um dos relatos está errado. Descubram qual!'],r:'Deuteronômio 19:15; Êxodo 20:16'},

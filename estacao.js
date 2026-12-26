@@ -4,7 +4,7 @@ const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',newId=n=>[...crypto.getRandomValues(n
 const WEB=self.ESTACAO_WEB??/(^|\.)(github\.io|localhost)$/.test(location.hostname),BASE=location.href.split('#')[0];
 let S=null,ME=null,priv=null,privPh='',off=0,voz=store.get('voz')!==false; // S: a sala. ME: meu jogador, quando jogo neste aparelho
 $('hall').innerHTML=HALL();
-const VERSAO='1.9',ATUALIZADA='25/12/2026 23:05';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
+const VERSAO='2.0',ATUALIZADA='25/12/2026 23:13';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
 
 /* ---------- ligação entre aparelhos ----------
    A mesma do Bingo: três servidores públicos de mensagens ao mesmo tempo (basta um funcionar), com tudo criptografado por uma chave tirada do código da sala. */
@@ -89,7 +89,8 @@ function fromPlayer(o){if(!S||!okId(o.id))return;const P=S.P[o.id];if(o.k==='tch
  const was=seen[o.id]&&alive(o.id);seen[o.id]=Date.now();if(o.k==='a'&&o.n===S.n&&o.f===S.st?.ph){o.ctl?S.O.find(i=>!S.P[i].loc)===o.id&&ctlDe(S).some(c=>c.a===o.a)&&hostAct(o.a,o.v):act(o.id,o.a,o.v);return}
  if(!P||!was)commit();else if(o.k==='oi')push()}
 setInterval(()=>{if(net?.host&&S){push();paint()}else if(net&&S0)hello()},5000);
-function howTo(g){const x=G[g];$('d-how').dataset.g=g;$('how').innerHTML=`<h2>${x.nome}</h2><div id="hon" role="status"></div><ol>${x.como.map(t=>`<li>${t}</li>`).join('')}</ol><h3>Quando termina</h3><p>${x.fim}</p><h3>Quem ganha</h3><ul>${x.ganha.map(t=>`<li>${t}</li>`).join('')}</ul><p>${x.rodadas?'O placar aparece no fim de cada rodada, e os pontos somam de uma rodada para a outra. Quando quiserem parar, o anfitrião toca em "Ver o campeão".':'O placar aparece no fim do jogo.'} Cada jogo começa com todos no zero.</p><div class="row">${!S.g&&isHost()?`<button class="go" id="play">Jogar no nível ${LV[S.lv-1]}</button>`:''}<button data-close>Fechar</button></div>`;howLive();$('d-how').showModal();$('d-how').scrollTop=0}
+function howTo(g){const x=G[g];$('d-how').dataset.g=g;$('how').innerHTML=`<h2>${x.nome}</h2><div id="hon" role="status"></div><ol>${x.como.map(t=>`<li>${t}</li>`).join('')}</ol>${exemplos(g,blocks)}<h3>Quando termina</h3><p>${x.fim}</p><h3>Quem ganha</h3><ul>${x.ganha.map(t=>`<li>${t}</li>`).join('')}</ul><p>${x.rodadas?'O placar aparece no fim de cada rodada, e os pontos somam de uma rodada para a outra. Quando quiserem parar, o anfitrião toca em "Ver o campeão".':'O placar aparece no fim do jogo.'} Cada jogo começa com todos no zero.</p><div class="row">${!S.g&&isHost()?`<button class="go" id="play">Jogar no nível ${LV[S.lv-1]}</button>`:''}<button data-close>Fechar</button></div>`;howLive();$('d-how').showModal();encolher();document.fonts?.ready.then(encolher);$('d-how').scrollTop=0}
+$('d-how').addEventListener('close',()=>$('how').replaceChildren());
 // quem está online, atualizado na hora com a janela das regras aberta
 function howLive(){const e=$('hon');if(!e||!S)return;if(!isHost()){e.hidden=true;return}const min=G[$('d-how').dataset.g].min,on=S.O.filter(alive),n=on.length,falta=min-n,um=S.mode==='um';
  put(e,`<span>${!n?(um?'Nenhum jogador ainda.':'Ninguém entrou ainda. Leiam o QR Code para entrar.'):um?`${n} ${n>1?'jogadores':'jogador'} na partida:`:`${n} ${n>1?'jogadores':'jogador'} online:`}</span>${n?`<div class="row">${on.map(i=>`<span class="chip">${esc(nm(S,i))}</span>`).join('')}</div>`:''}<span class="${falta>0?'err':''}">${falta>0?`Este jogo precisa de pelo menos ${min} ${min>1?'jogadores':'jogador'}. ${falta>1?'Faltam '+falta:'Falta 1'}.`:S.g?'':'Tudo certo para começar!'}</span>`);

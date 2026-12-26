@@ -1,0 +1,40 @@
+// Exemplos de telas para as instruções. São desenhados pelas mesmas funções dos jogos, com uma partida de mentira.
+// As histórias daqui (TXT.exemplo) não entram nas partidas, para não entregar respostas.
+{
+const N={a:'Ana',b:'Pedro',c:'Lia'},sala=(g,st,p={})=>({mode:'tv',lv:2,xt:0,g,n:0,fin:0,used:{},O:['a','b','c'],P:Object.fromEntries(Object.entries(N).map(([i,n])=>[i,{n,k:0,p:p[i]||0}])),st:{in:['a','b','c'],p0:{},l:2,...st}});
+const E={
+testemunha(){const b={s:0,a:{a:0,b:-1,c:1},liar:'b',ord:['a','c','b'],ok:{},vt:{},hi:{}};return[
+ ['Cada celular mostra um detalhe secreto. Um deles está errado.',sala('testemunha',{...b,ph:'ver'}),'b'],
+ ['Todos contam o que viram, em voz alta, e conversam.',sala('testemunha',{...b,ph:'fala'}),'a'],
+ ['Cada um vota em quem está com a versão falsa.',sala('testemunha',{...b,ph:'voto'}),'a'],
+ ['A tela revela quem era, como foi de verdade e os pontos.',sala('testemunha',{...b,ph:'fim',win:['a','c'],esc:0},{a:2,c:2})]]},
+caravana(){const b={sel:0,rt:0,i:1,re:[6,5,6],vt:{},gd:2,sv:0,ac:1,co:[1,0,2],df:null,oa:0};return[
+ ['O anfitrião toca no cartão da rota e depois em Partir.',sala('caravana',{...b,ph:'rota',sel:3}),null,1],
+ ['Em cada parada há uma crise. Todos votam pelo celular.',sala('caravana',{...b,ph:'crise'}),'a'],
+ ['A tela mostra a decisão da maioria, o que a Bíblia conta e os pontos.',sala('caravana',{...b,ph:'efeito',ch:0,re:[6,5,7],df:[0,0,1],vt:{a:0,b:1,c:0},eqp:1,bon:['a','c'],dsp:0},{a:2,b:1,c:2}),'b'],
+ ['O guia da vez responde uma pergunta para ganhar mantimentos.',sala('caravana',{...b,ph:'perg',qo:[1,0,2]}),'c']]},
+lugar(){const b={c:0,who:'a',co:[1,0,2],qo:[2,0,3,1],k2:1,e:{},q:{}};return[
+ ['Ana está no palco e escolhe em segredo. Os outros tentam adivinhar.',sala('lugar',{...b,ph:'esc'}),'b'],
+ ['A tela mostra o que ela escolheu e quem adivinhou.',sala('lugar',{...b,ph:'mos',e:{a:0,b:0,c:1}})],
+ ['Todos dão um palpite: quem viveu isso na Bíblia?',sala('lugar',{...b,ph:'quem',e:{a:0,b:0,c:1}}),'c'],
+ ['A tela revela o personagem e o que ele fez.',sala('lugar',{...b,ph:'fim',q:{a:0,b:0,c:2}},{a:3,b:3})]]},
+cofre(){const lk=TXT.exemplo.cofre,r=(ids,k)=>({ids,lk:[lk,lk,lk],k,rev:0,bad:'',tv:0,ult:''}),b={k:0,qt:0,eq:0,venc:-1,end:0};return[
+ ['Escolham como jogar: todos juntos ou em grupos.',sala('cofre',{...b,ph:'intro'})],
+ ['A tela mostra a tranca, e cada celular mostra só algumas pistas. Descubram e digitem a senha.',sala('cofre',{...b,ph:'jogo',sl:[r(['a','b','c'],0)]}),'a'],
+ ['Na corrida, a tela mostra só a barra de progresso de cada grupo.',sala('cofre',{...b,ph:'jogo',eq:2,nota:'O grupo do Leão avançou!',sl:[r(['a'],2),r(['b','c'],1)]})]]},
+linha(){const i=t=>TXT.linha.findIndex(e=>e[1]===t),x=i('Deus cria o mundo'),y=i('Davi vence Golias'),z=i('Jesus nasce em Belém'),b={h:{a:[x],b:[y],c:[z]},ev:[x,y,z]};return[
+ ['Cada um recebe a sua carta. Sem falar, toque em "Colocar agora" quando achar que é a sua vez.',sala('linha',{...b,ph:'mesa',line:[['a',x]]}),'b'],
+ ['No fim, as cartas viram e mostram o lugar certo de cada uma.',sala('linha',{...b,ph:'fim',line:[['a',x],['c',z],['b',y]]},{a:1})]]},
+cena(){const b={c:0,pal:{a:[2,0,3,1],b:[0,3,1,2],c:[1,2,0,3]},ch:{a:[0]},ok:{}},t={a:[0,2],b:[0,3],c:[1,0]};return[
+ ['O palco começa vazio. Cada um escolhe as peças que acha que estão no texto.',sala('cena',{...b,ph:'monta'}),'a'],
+ ['A cena aparece completa. O que será que vai sumir?',sala('cena',{...b,ph:'cheia',ch:t})],
+ ['O que não está no texto se desfaz, e a tela explica cada peça.',sala('cena',{...b,ph:'desfaz',ch:t},{a:1,b:1,c:2})]]}};
+// troca o conteúdo só enquanto desenha
+const comExemplo=(g,f)=>{const x=TXT.exemplo[g],v=TXT[g];if(!x||g==='cofre')return f();TXT[g]=x;try{return f()}finally{TXT[g]=v}};
+const parado=h=>h.replace(/ data-end="[^"]*"([^>]*)>/g,'$1>7:42').replace(/ (id|data-(a|v|k|ctl|cod|how))="[^"]*"/g,'');
+self.exemplos=(g,blocos)=>`<h3>Exemplos das telas</h3><div class="exs">${E[g]().map(([t,X,quem,real],i)=>{const d=()=>{const m=quem?`<figure class="mini cel"><div class="mbox"><div class="mi" data-g="${g}"><div class="ph">${parado(blocos(G[g].mao(X,quem)))}</div></div></div><figcaption>Celular de ${N[quem]}</figcaption></figure>`:'';
+ return`<section class="ex ${quem?'':'so'}"><p><b>${i+1}</b>${esc(t)}</p><div class="par"><figure class="mini tela"><div class="mbox"><div class="mi" data-g="${g}">${art(g,'bgart').replace('</svg>','<rect width="800" height="500" fill="var(--dk)" opacity=".74"/></svg>')}<div class="wide">${parado(G[g].tela(X)+(ended(X)?placar(X):''))}</div></div></div><figcaption>Tela de todos</figcaption></figure>${m}</div></section>`};return real?d():comExemplo(g,d)}).join('')}</div>`;
+// encolhe cada tela para caber na moldura
+self.encolher=()=>{for(const b of document.querySelectorAll('.mbox')){const m=b.firstElementChild,z=b.clientWidth/m.offsetWidth;if(z>0){m.style.transform=`scale(${z})`;b.style.height=m.offsetHeight*z+'px'}}};
+addEventListener('resize',encolher);
+}
