@@ -4,7 +4,7 @@ const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',newId=n=>[...crypto.getRandomValues(n
 const WEB=self.ESTACAO_WEB??/(^|\.)(github\.io|localhost)$/.test(location.hostname),BASE=location.href.split('#')[0];
 let S=null,ME=null,priv=null,privPh='',off=0,voz=store.get('voz')!==false; // S: a sala. ME: meu jogador, quando jogo neste aparelho
 $('hall').innerHTML=HALL();
-const VERSAO='2.3',ATUALIZADA='25/12/2026 23:29';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
+const VERSAO='2.4',ATUALIZADA='26/12/2026 12:32';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
 
 /* ---------- ligação entre aparelhos ----------
    A mesma do Bingo: três servidores públicos de mensagens ao mesmo tempo (basta um funcionar), com tudo criptografado por uma chave tirada do código da sala. */
@@ -39,7 +39,7 @@ async function fsT(){const d=document,e=d.documentElement;try{cheia()?await(d.ex
 for(const v of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(v,fsL);for(const b of document.querySelectorAll('.fs'))b.onclick=fsT;fsL();
 
 /* ---------- instalar como aplicativo ---------- */
-const instalado=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,UA=navigator.userAgent,meu=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1?'i-ios':/Android/.test(UA)?'i-and':'i-pc';
+const instalado=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,UA=navigator.userAgent,meu=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1?'i-ios':/Android/.test(UA)?'i-and':/Macintosh/.test(UA)&&!/Chrome|Firefox|Edg/.test(UA)?'i-mac':'i-pc';
 let convite=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();convite=e;$('inst-ja').hidden=false});
 addEventListener('appinstalled',()=>{convite=null;$('d-inst').close();for(const b of document.querySelectorAll('.inst'))b.hidden=true});
 for(const b of document.querySelectorAll('.inst')){b.hidden=instalado;b.onclick=()=>{$('d-inst').showModal();$('d-inst').scrollTop=0}}
