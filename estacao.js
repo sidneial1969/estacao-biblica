@@ -4,7 +4,7 @@ const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',newId=n=>[...crypto.getRandomValues(n
 const WEB=self.ESTACAO_WEB??/(^|\.)(github\.io|localhost)$/.test(location.hostname),BASE=location.href.split('#')[0];
 let S=null,ME=null,priv=null,privPh='',off=0,voz=store.get('voz')!==false; // S: a sala. ME: meu jogador, quando jogo neste aparelho
 $('hall').innerHTML=HALL();
-const VERSAO='2.4',ATUALIZADA='26/12/2026 12:32';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
+const VERSAO='2.5',ATUALIZADA='26/12/2026 17:07';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
 
 /* ---------- ligação entre aparelhos ----------
    A mesma do Bingo: três servidores públicos de mensagens ao mesmo tempo (basta um funcionar), com tudo criptografado por uma chave tirada do código da sala. */
@@ -37,6 +37,19 @@ const cheia=()=>document.fullscreenElement||document.webkitFullscreenElement,pod
 function fsL(){const c=!!cheia(),t=c?'Sair da tela cheia':'Tela cheia';for(const b of document.querySelectorAll('.fs')){b.hidden=!podeFS;b.title=t;b.setAttribute('aria-label',t);const s=b.querySelector('span');if(s)s.textContent=t;b.querySelector('path').setAttribute('d',c?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')}}
 async function fsT(){const d=document,e=d.documentElement;try{cheia()?await(d.exitFullscreen||d.webkitExitFullscreen).call(d):await(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}catch{}fsL()}
 for(const v of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(v,fsL);for(const b of document.querySelectorAll('.fs'))b.onclick=fsT;fsL();
+
+/* ---------- botão Atualizar ----------
+   Uma versão nova nunca muda a tela sozinha: o botão do rodapé acende, e a página só recarrega quando alguém toca nele.
+   O anfitrião volta para a mesma sala. Quando ele atualiza, os celulares acompanham. */
+let nova='',avT;const jogando=()=>!!(S?.g&&!ended(S));
+const vn=v=>String(v).split('.').map(Number),maior=(a,b)=>{const x=vn(a),y=vn(b);return x[0]>y[0]||x[0]===y[0]&&x[1]>y[1]};
+function atL(t){const b=$('atz');b.textContent=t||(nova?`Atualizar para ${nova}`:'Atualizar');b.classList.toggle('tem',!!nova);clearTimeout(avT);if(t)avT=setTimeout(()=>atL(),4000)}
+async function verNova(){try{const r=await fetch('versao.json?t='+Date.now(),{cache:'no-store'}),j=await r.json();nova=/^\d+\.\d+$/.test(j.v)&&maior(j.v,VERSAO)?j.v:'';if(!$('atz').disabled)atL();return true}catch{return false}}
+async function recarrega(v){$('atz').disabled=true;atL('Atualizando...');try{const t=await(await fetch(BASE,{cache:'reload'})).text();if(!t.includes(`data-versao="${v}"`)){$('atz').disabled=false;return atL('Ainda chegando. Tente em 1 minuto')}}catch{$('atz').disabled=false;return atL('Sem internet agora')}
+ try{if(S&&isHost()&&!S.pend)sessionStorage.setItem('estacao-volta','1')}catch{}location.reload()}
+$('atz').onclick=async()=>{atL('Procurando...');if(!await verNova())return atL('Sem internet agora');if(!nova)return atL('Já é a mais nova');if(jogando())return $('d-atz').showModal();recarrega(nova)};
+$('atz-ja').onclick=()=>{$('d-atz').close();recarrega(nova)};
+setTimeout(verNova,4000);setInterval(verNova,300000);
 
 /* ---------- instalar como aplicativo ---------- */
 const instalado=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,UA=navigator.userAgent,meu=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1?'i-ios':/Android/.test(UA)?'i-and':/Macintosh/.test(UA)&&!/Chrome|Firefox|Edg/.test(UA)?'i-mac':'i-pc';
@@ -76,8 +89,8 @@ function paint(){if(!S||!isHost())return;const g=S.g,a=$('app');document.body.da
  if($('d-how').open)howLive();trilha();if((S.st?.err||0)>(a._bad||0)){tone(150,0,.35,.16);tone(142,.05,.4,.16)}a._bad=S.st?.err||0;
  if(phases(a)){tone(523,0,.18);tone(784,.1,.3);if(g||S.fin)falar();if(ended(S))final();scrollTo({top:0})}}
 const isHost=()=>S&&(S.mode==='um'||net?.host||S.host);
-function commit(){if(S.g==='cofre'&&S.st.ph==='intro'){S.st.in=[...S.O];if(S.st.qt>S.O.length)S.st.qt=0}S.host=undefined;store.set('sala',S);S.host=1;paint();push()}
-function push(){if(S&&net?.host){const{host,used,...o}=S;send({k:'st',s:o,t:Date.now()})}}
+function commit(){if(S.g==='cofre'&&S.st.ph==='intro'){S.st.in=[...S.O];if(S.st.qt>S.O.length)S.st.qt=0}S.host=undefined;store.set('sala',S);store.set('usados',S.used);S.host=1;paint();push()}
+function push(){if(S&&net?.host){const{host,used,...o}=S;o.ver=VERSAO;send({k:'st',s:o,t:Date.now()})}}
 function act(id,a,v){const pk=S.g&&S.st.ph;doAct(S,id,a,v);commit()}
 function hostAct(a,v){if(doHost(S,a,v)==='poucos')howTo(S.g);else commit()}
 function tick(){if(MUSICA.tocando==='cofre')trilha();for(const e of document.querySelectorAll('[data-end]')){const r=Math.max(0,Math.ceil((+e.dataset.end-Date.now()-off)/1000)),t=e.dataset.s?String(r):`${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`;if(e.textContent!==t){e.textContent=t;if(r&&r<=10&&isHost())tone(880,0,.08,.05)}}
@@ -85,7 +98,7 @@ function tick(){if(MUSICA.tocando==='cofre')trilha();for(const e of document.que
 setInterval(tick,300);
 
 /* ---------- anfitrião ---------- */
-function openRoom(mode){S={v:1,code:newId(6),mode,lv:2,P:{},O:[],g:null,st:null,used:{},n:0,host:1};ME=null;awake();if(mode==='tv'){start()}else{S.pend=1;$('plt').textContent=mode==='on'?'Seu nome, anfitrião':'Quem vai jogar?';plDlg()}}
+function openRoom(mode){S={v:1,code:newId(6),mode,lv:2,P:{},O:[],g:null,st:null,used:{...store.get('usados'),lw:[]},n:0,host:1};ME=null;awake();if(mode==='tv'){start()}else{S.pend=1;$('plt').textContent=mode==='on'?'Seu nome, anfitrião':'Quem vai jogar?';plDlg()}}
 function start(){delete S.pend;if(S.mode!=='um')connect(S.code,true,{up:()=>{paint();push()},msg:fromPlayer});store.set('me',ME);commit()}
 function plDlg(){$('ple').textContent='';$('pn').value='';$('pk').checked=false;const one=S.pend&&S.mode==='on';$('pladd').hidden=one;$('plok').textContent=one?'Abrir a estação':'Pronto';pll();if(!$('d-pl').open)$('d-pl').showModal();$('pn').focus()}
 const pll=()=>$('pll').innerHTML=S.O.map(i=>`<span class="chip" style="background:#0f4c4a;color:#fff">${esc(nm(S,i))}${isKid(S,i)?' (criança)':''}</span>`).join('');
@@ -114,7 +127,7 @@ function hello(){if(S0)send({k:'oi',id:S0.id,n:S0.n,c:S0.c})}
 function openPhone(code,n,c){const k='eu-'+code,old=store.get(k);S0={code,id:old?.id||newId(5),n,c};store.set(k,S0);store.set('nome',{n,c});awake();S=null;last=0;show('phone');$('pname').textContent=n;$('pnet').textContent='Entrando na estação...';put($('pstage'),'');put($('pme'),'');history.replaceState?.(null,'','#sala-'+code);connect(code,false,{up:()=>{if(isUp())hello();netL()},msg:fromHost})}
 function netL(){$('pnet').textContent=!isUp()?'Sem ligação. Tentando de novo...':!got?'Entrando na estação...':Date.now()-got>16000?'O anfitrião está fora do ar. Esperando...':''}
 setInterval(()=>S0&&netL(),2000);
-function fromHost(o){if(o.k!=='st'||!o.s||!(o.t>last)||(o.s.g&&!GS.includes(o.s.g)))return;last=o.t;got=Date.now();off=o.t-Date.now();if(Math.abs(off)<1500)off=0;S=o.s;const me=S.P[S0.id];document.body.dataset.g=S.g||'';$('phow').hidden=!S.g;$('pname').textContent=(me?.n||S0.n)+(me?.p?`: ${Number(me.p)} ${me.p===1?'ponto':'pontos'}`:'');
+function fromHost(o){if(o.k!=='st'||!o.s||!(o.t>last)||(o.s.g&&!GS.includes(o.s.g)))return;last=o.t;got=Date.now();if(o.s.ver&&/^\d+\.\d+$/.test(o.s.ver)&&maior(o.s.ver,VERSAO)){let ja;try{ja=sessionStorage.getItem('estacao-ver');sessionStorage.setItem('estacao-ver',o.s.ver)}catch{}if(ja!==o.s.ver)return location.reload();nova=o.s.ver;atL()}off=o.t-Date.now();if(Math.abs(off)<1500)off=0;S=o.s;const me=S.P[S0.id];document.body.dataset.g=S.g||'';$('phow').hidden=!S.g;$('pname').textContent=(me?.n||S0.n)+(me?.p?`: ${Number(me.p)} ${me.p===1?'ponto':'pontos'}`:'');
  try{put($('pstage'),S.mode==='on'&&(S.g||S.fin)?`<div id="stage">${stageHTML(false)}</div>`:'');const boss=S.O.find(i=>!S.P[i].loc)===S0.id&&S.mode==='tv'&&S.g?ctlDe(S).map(c=>({...c,ctl:1})):[];drawHand($('pme'),S0.id,boss);if(phases($('phone'))){tone(660,0,.15);try{navigator.vibrate?.(60)}catch{}}tick()}catch(e){console.error(e)}netL()}
 $('pout').onclick=()=>{send({k:'tchau',id:S0.id});const n=net;net=null;setTimeout(()=>n?.cl.forEach(x=>x.end(true)),1000);S0=S=null;got=0;$('phow').hidden=true;document.body.dataset.g='';history.replaceState?.(null,'',location.pathname+location.search);home()};
 $('jf').onsubmit=e=>{e.preventDefault();const c=plain($('jc').value),n=clean($('jn').value);$('je').textContent=!/^[A-Z2-9]{6}$/.test(c)?'O código tem 6 letras e números. Confira com o anfitrião.':!n?'Escreva seu nome.':'';if(!$('je').textContent)openPhone(c,n,$('jk').checked?1:0)};
@@ -135,6 +148,6 @@ $('quit').onclick=()=>{closePriv();self.speechSynthesis?.cancel();hang();S=null;
 $('m-tv').onclick=()=>openRoom('tv');$('m-on').onclick=()=>openRoom('on');$('m-um').onclick=()=>openRoom('um');$('m-in').onclick=()=>openJoin();
 $('resume').onclick=()=>{S=store.get('sala');S.host=1;ME=store.get('me');awake();start()};
 function home(){show('home');$('resume').hidden=!(store.get('sala')?.v===1&&(WEB||store.get('sala').mode==='um'));$('noweb').hidden=WEB;for(const i of['m-tv','m-on','m-in'])$(i).disabled=!WEB}
-function route(){const m=location.hash.match(/^#sala-([A-Z2-9]{6})$/i);if(m&&WEB&&!S&&!S0){const c=m[1].toUpperCase(),o=store.get('eu-'+c);o?openPhone(c,o.n,o.c):openJoin(c)}else if(!S&&!S0)home()}
+function route(){try{if(sessionStorage.getItem('estacao-volta')){sessionStorage.removeItem('estacao-volta');if(store.get('sala')?.v===1&&!S)return $('resume').onclick()}}catch{}const m=location.hash.match(/^#sala-([A-Z2-9]{6})$/i);if(m&&WEB&&!S&&!S0){const c=m[1].toUpperCase(),o=store.get('eu-'+c);o?openPhone(c,o.n,o.c):openJoin(c)}else if(!S&&!S0)home()}
 addEventListener('hashchange',route);route();
 }

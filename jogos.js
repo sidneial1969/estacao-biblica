@@ -5,6 +5,8 @@ const shuffle=a=>{a=[...a];for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]
 const nm=(S,id)=>S.P[id]?.n||'Alguém',isKid=(S,id)=>!!S.P[id]?.k,give=(S,id,n)=>{if(S.P[id])S.P[id].p+=n},LV=['Crianças','Família','Mestre'];
 // sorteia sem repetir até a lista acabar
 function fresh(S,key,ids){const u=S.used[key]||=[];let l=ids.filter(i=>!u.includes(i));if(!l.length){S.used[key]=u.filter(i=>!ids.includes(i));l=ids}const x=l[rnd(l.length)];S.used[key].push(x);return x}
+// sorteia n itens diferentes de uma lista, deixando para o fim os que já saíram em outras partidas
+function novos(S,key,l,ok,n){const r=[];while(r.length<n){const p=range(l.length).filter(i=>ok(l[i])&&!r.includes(i));if(!p.length)break;r.push(fresh(S,key,p))}return r.map(i=>l[i])}
 const all=(S,o)=>S.O.filter(i=>S.st.in.includes(i)).every(i=>o[i]!==undefined),names=(S,a)=>a.length?a.map(i=>nm(S,i)).join(', ').replace(/, ([^,]*)$/,' e $1'):'ninguém';
 const low=t=>t[0].toLowerCase()+t.slice(1);
 const count=(o,v)=>Object.values(o).filter(x=>x===v).length,secs=n=>Date.now()+n*1000;
@@ -90,14 +92,17 @@ cofre:{nome:'O Cofre do Escriba',lema:'Cada um tem um pedaço da senha.',min:1,c
  eqn(S,g){return S.tn?.[g]||this.GR[g][0]},
  selo:S=>S.st.l===4?'<span class="selo">Modo Extremo</span>':'',
  // as trancas de um cofre
- trancas(S){const l=this.nivel(S),x=l===4,C=TXT.cofre,ks=shuffle(['key','lion','dove','sail','harp','wheat','star','grapes']),n=x?5:l===1?3:4,ok=v=>x?v[0]>=2:v[0]<=l&&v[0]>=l-1,pick=shuffle(C.num.filter(v=>x?v[0]===3:ok(v))).slice(0,n),w=C.palavra[l-1],word=w[fresh(S,'w'+l,range(w.length))],use={},R=r=>x?'Procurem em '+r.replace(/\s\d+:.*$/,''):r;
-  let b,sg,sum;do{b=shuffle(C.grande.filter(ok)).slice(0,n);sg=b.map((_,i)=>i===0||l===1?1:Math.random()<.5?1:-1);sum=b.reduce((t,v,i)=>t+v[1]*sg[i],0)}while(sum<1);
+ trancas(S){const l=this.nivel(S),x=l===4,C=TXT.cofre,ks=shuffle(['key','lion','dove','sail','harp','wheat','star','grapes']),n=x?5:l===1?3:4,ok=v=>x?v[0]>=2:v[0]<=l&&v[0]>=l-1,pick=novos(S,'num',C.num,v=>x?v[0]===3:ok(v),n),w=C.palavra[l-1],word=w[fresh(S,'w'+l,range(w.length))],ja=[],
+  // se o livro tem o nome da resposta, a referência entregaria o segredo
+  R=(r,nome)=>nome&&plain(r).includes(plain(nome))?'Esta vem sem referência. Pensem bem!':x?'Procurem em '+r.replace(/\s\d+:.*$/,''):r,
+  letra=c=>{const o=C.letra[c],bom=v=>l>1||!v[3],p=range(o.length).filter(i=>bom(o[i])),q=p.filter(i=>!ja.includes(o[i][0])),v=o[fresh(S,'L'+c,q.length?q:p)];ja.push(v[0]);return v};
+  const b=novos(S,'gr',C.grande,ok,n);let sg,sum;do{sg=b.map((_,i)=>i===0||l===1?1:Math.random()<.5?1:-1);sum=b.reduce((t,v,i)=>t+v[1]*sg[i],0)}while(sum<1);
   const lk=[
    {t:'num',ans:pick.map(v=>v[1]).join(''),sy:ks.slice(0,n),cl:shuffle(pick.map((v,i)=>({i:ks[i],q:v[2],r:R(v[3]),e:shuffle([v[1],v[1]<8?v[1]+2:v[1]-2]).join(' ou ')})))},
-   {t:'pal',ans:word,cl:shuffle([...word].map((c,i)=>{const o=C.letra[c],j=(use[c]=(use[c]??-1)+1)%o.length;return{n:`${i+1}ª letra`,q:o[j][0],r:R(o[j][1])}}))},
+   {t:'pal',ans:word,cl:shuffle([...word].map((c,i)=>{const v=letra(c);return{n:`${i+1}ª letra`,q:v[1],r:R(v[2],v[0])}}))},
    {t:'soma',ans:String(sum),cl:shuffle(b.map((v,i)=>({n:sg[i]>0?'Some':'Tire',q:v[2],r:R(v[3]),e:l===1?String(v[1]):''})))}];
   if(x){// mensagem cifrada: cada letra andou tantas casas quanto a resposta da pista
-   const f=C.cifra[fresh(S,'cf',range(C.cifra.length))],k=shuffle(C.num.filter(v=>v[0]>=2&&v[1]>1&&v[1]<7))[0],AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ';lk.splice(2,0,{t:'cifra',ans:f[0],sy:[...f[0]].map(c=>AZ[(AZ.indexOf(c)+k[1])%26]),cl:shuffle([{n:'O segredo da cifra',q:'Cada letra andou algumas casas para a frente no alfabeto de A a Z. Voltem o mesmo número de casas.',r:'De Z, volta para Y'},{n:'Quantas casas',q:k[2],r:R(k[3])},{n:'Quem é',q:f[1],r:R(f[2])}])});
+   const f=C.cifra[fresh(S,'cf',range(C.cifra.length))],k=novos(S,'num',C.num,v=>v[0]>=2&&v[1]>1&&v[1]<7&&!pick.includes(v),1)[0],AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ';lk.splice(2,0,{t:'cifra',ans:f[0],sy:[...f[0]].map(c=>AZ[(AZ.indexOf(c)+k[1])%26]),cl:shuffle([{n:'O segredo da cifra',q:'Cada letra andou algumas casas para a frente no alfabeto de A a Z. Voltem o mesmo número de casas.',r:'De Z, volta para Y'},{n:'Quantas casas',q:k[2],r:R(k[3])},{n:'Quem é',q:f[1],r:R(f[2],f[0])}])});
    const ev=shuffle(range(TXT.linha.length)).slice(0,5),L=shuffle(['A','B','C','D','E']),o=ev.map((e,i)=>[e,L[i]]).sort((a,b)=>a[0]-b[0]);lk.push({t:'ordem',ans:o.map(v=>v[1]).join(''),cl:shuffle(o).map(([e,z])=>({n:'Letra '+z,q:TXT.linha[e][1],r:''}))})}
   return lk},
  // sl: as salas em jogo (uma, com todos juntos, ou duas, na corrida)
@@ -119,8 +124,8 @@ cofre:{nome:'O Cofre do Escriba',lema:'Cada um tem um pedaço da senha.',min:1,c
   if(s.ph==='times')return`<h1>Corrida dos cofres</h1><p class="lead">${Number(s.eq)} grupos, ${Number(s.eq)} cofres. No celular, escolham o nome da equipe ou troquem de grupo.</p>${this.grupos(S,g=>s.in.filter(i=>S.P[i]&&s.gr[i]===g),()=>'')}${this.pronto(S)?'':'<p class="lead">Cada grupo precisa de pelo menos uma pessoa.</p>'}`;
   const r=s.sl[0],n=k=>k===1?'1 tranca':`${Number(k)} trancas`;
   if(s.ph==='larga')return this.selo(S)+`<h1>Preparar...</h1><div class="clock gig" data-s="1" data-end="${Number(s.end)}" role="timer"></div><p class="lead">Abram a Bíblia. As pistas já vão aparecer nos celulares.</p>`;
-  if(s.eq){const fim=s.ph==='fim',v=s.sl[s.venc];return(fim?`<h1>${v?`Vitória: ${esc(this.eqn(S,s.venc))}!`:'Empate!'}</h1><p class="lead">${v?(v.k>=v.lk.length?`O cofre se abriu! ${v.k+3} pontos para cada um do grupo.`:`O tempo acabou, e este grupo foi mais longe: ${Number(v.k+3)} pontos para cada um.`):'O tempo acabou, e ninguém ficou sozinho na frente.'}</p>`:`${this.selo(S)}${clock(s.end)}<p class="lead" role="status">${esc(s.nota||'Valendo!')}</p>`)+this.grupos(S,g=>s.sl[g].ids.filter(i=>S.P[i]),g=>{const q=s.sl[g];return this.barra(S,q,g)+(fim?`<p>${q.k<q.lk.length?`Faltavam: ${esc(q.lk.slice(q.k).map(x=>x.ans).join(', '))}`:'Cofre aberto!'}</p>`:'')})}
-  if(s.ph==='fim')return`<h1>${s.win?'O cofre se abriu!':'O tempo acabou'}</h1><div class="pan"><p class="lead">${s.win?'O tesouro do escriba era um rolo com uma frase: a palavra de Deus é lâmpada para os pés e luz para o caminho.':`As senhas que faltavam: ${esc(r.lk.slice(r.k).map(x=>x.ans).join(', '))}.`}</p><p class="ref">${s.win?'Salmo 119:105':''}</p></div><p class="lead">${s.win?`Trabalho em equipe: ${r.k+3} pontos para cada um.`:r.k?`Vocês abriram ${n(r.k)}: ${r.k===1?'1 ponto':`${Number(r.k)} pontos`} para cada um.`:'Tentem de novo: agora vocês já sabem como funciona.'}</p>`;
+  if(s.eq){const fim=s.ph==='fim',v=s.sl[s.venc];return(fim?`<h1>${v?`Vitória: ${esc(this.eqn(S,s.venc))}!`:'Empate!'}</h1><p class="lead">${v?(v.k>=v.lk.length?`No rolo estava escrito: ${esc(s.fr?.[0]||'')} (${esc(s.fr?.[1]||'')}) São ${v.k+3} pontos para cada um da equipe.`:`O tempo acabou, e este grupo foi mais longe: ${Number(v.k+3)} pontos para cada um.`):'O tempo acabou, e ninguém ficou sozinho na frente.'}</p>`:`${this.selo(S)}${clock(s.end)}<p class="lead" role="status">${esc(s.nota||'Valendo!')}</p>`)+this.grupos(S,g=>s.sl[g].ids.filter(i=>S.P[i]),g=>{const q=s.sl[g];return this.barra(S,q,g)+(fim?`<p>${q.k<q.lk.length?`Faltavam: ${esc(q.lk.slice(q.k).map(x=>x.ans).join(', '))}`:'Cofre aberto!'}</p>`:'')})}
+  if(s.ph==='fim')return`<h1>${s.win?'O cofre se abriu!':'O tempo acabou'}</h1><div class="pan"><p class="lead">${s.win?`No rolo do escriba estava escrito: ${esc(s.fr?.[0]||TXT.cofre.frases[0][0])}`:`As senhas que faltavam: ${esc(r.lk.slice(r.k).map(x=>x.ans).join(', '))}.`}</p><p class="ref">${s.win?esc(s.fr?.[1]||TXT.cofre.frases[0][1]):''}</p></div><p class="lead">${s.win?`Trabalho em equipe: ${r.k+3} pontos para cada um.`:r.k?`Vocês abriram ${n(r.k)}: ${r.k===1?'1 ponto':`${Number(r.k)} pontos`} para cada um.`:'Tentem de novo: agora vocês já sabem como funciona.'}</p>`;
   return this.selo(S)+this.trilho(r)+clock(s.end)+this.visor(r)+(r.bad?`<p class="lead" role="status">${esc(r.bad)}</p>`:'')},
  fez:()=>null,
  mao(S,id){const s=S.st;if(s.ph==='intro')return[W('Prepare a sua Bíblia. As pistas vão aparecer aqui.')];
@@ -136,7 +141,7 @@ cofre:{nome:'O Cofre do Escriba',lema:'Cada um tem um pedaço da senha.',min:1,c
   if(a==='dicag'&&s.eq&&v===r.k)return this.dica(S,r);if(a!=='cod')return;v=plain(String(v)).slice(0,14);if(!v||v===r.ult)return;
   if(v===r.lk[r.k].ans){r.bad='';r.rev=0;r.k++;r.ult=v;s.k++;r.ids.forEach(i=>give(S,i,1));s.nota=`Avançou: ${this.eqn(S,g)}!`;if(r.k>=r.lk.length)this.acaba(S,g)}
   else{const n=s.l===4?30:15;this.custa(S,r,n);r.bad=`${nm(S,id)} tentou ${v}. Não abriu: ${s.eq?`fechadura travada por ${n} segundos`:`menos ${n} segundos`}.`;s.err=(s.err||0)+1}},
- acaba(S,g){const s=S.st;s.ph='fim';s.venc=g;s.win=g>=0?1:0;if(s.win)s.sl[g].ids.forEach(i=>give(S,i,3))},
+ acaba(S,g){const s=S.st;s.ph='fim';s.fr=novos(S,'fr',TXT.cofre.frases,()=>true,1)[0];s.venc=g;s.win=g>=0?1:0;if(s.win)s.sl[g].ids.forEach(i=>give(S,i,3))},
  pronto:S=>range(S.st.eq).every(g=>S.st.in.some(i=>S.P[i]&&S.st.gr[i]===g)),
  prox(S){const s=S.st;if(s.ph==='intro'){if(s.qt&&s.in.length>=s.qt&&S.mode!=='um'){s.eq=s.qt;s.ph='times';this.sorteia(S)}else this.abre(S)}else if(s.ph==='times'&&this.pronto(S))this.abre(S)},
  host(S,a,v){const s=S.st;if(a==='modo'&&s.ph==='intro'&&(v===0||[2,3,4].includes(v)&&v<=s.in.length&&S.mode!=='um'))s.qt=v;if(a==='extremo'&&s.ph==='intro')S.xt=S.xt?0:1;if(a==='dica'&&s.ph==='jogo'&&!s.eq)this.dica(S,s.sl[0]);if(s.ph==='times'){if(a==='sorteia'){S.tn={};this.sorteia(S)}if(a==='volta'){s.eq=0;s.ph='intro'}}},
