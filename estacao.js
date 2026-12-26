@@ -4,7 +4,7 @@ const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',newId=n=>[...crypto.getRandomValues(n
 const WEB=self.ESTACAO_WEB??/(^|\.)(github\.io|localhost)$/.test(location.hostname),BASE=location.href.split('#')[0];
 let S=null,ME=null,priv=null,privPh='',off=0,voz=store.get('voz')!==false; // S: a sala. ME: meu jogador, quando jogo neste aparelho
 $('hall').innerHTML=HALL();
-const VERSAO='1.3',ANO=2026;$('ver').textContent=`Versão ${VERSAO}, ${ANO}`; // mude aqui a cada versão nova
+const VERSAO='1.4',ANO=2026;$('ver').textContent=`Versão ${VERSAO}, ${ANO}`; // mude aqui a cada versão nova
 
 /* ---------- ligação entre aparelhos ----------
    A mesma do Bingo: três servidores públicos de mensagens ao mesmo tempo (basta um funcionar), com tudo criptografado por uma chave tirada do código da sala. */
@@ -31,6 +31,12 @@ let mus=store.get('mus')!==false;const musL=()=>$('mus').textContent=mus?'Músic
 function trilha(){if(!mus||!S||!isHost()||!S.g||ended(S))return MUSICA.para();MUSICA.toca(S.g);const r=S.g==='cofre'&&!S.ab&&S.st.ph==='jogo'?(S.st.end-Date.now())/1000:999;MUSICA.pressa(r<30?1.5:r<60?1.3:r<120?1.14:1)}
 function final(){if(S.g==='cofre'||S.g==='caravana')(S.st.win?[523,659,784,1047,1319]:[330,311,262,196]).forEach((f,i)=>tone(f,.35+i*.16,.5,.13))}
 $('snd').onclick=()=>{voz=!voz;store.set('voz',voz);sndL();voz?falar():self.speechSynthesis?.cancel()};
+
+/* ---------- tela cheia ---------- o botão só aparece onde o aparelho permite (o Safari do iPhone não permite) */
+const cheia=()=>document.fullscreenElement||document.webkitFullscreenElement,podeFS=document.fullscreenEnabled||document.webkitFullscreenEnabled;
+function fsL(){const c=!!cheia(),t=c?'Sair da tela cheia':'Tela cheia';for(const b of document.querySelectorAll('.fs')){b.hidden=!podeFS;b.title=t;b.setAttribute('aria-label',t);const s=b.querySelector('span');if(s)s.textContent=t;b.querySelector('path').setAttribute('d',c?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')}}
+async function fsT(){const d=document,e=d.documentElement;try{cheia()?await(d.exitFullscreen||d.webkitExitFullscreen).call(d):await(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}catch{}fsL()}
+for(const v of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(v,fsL);for(const b of document.querySelectorAll('.fs'))b.onclick=fsT;fsL();
 
 /* ---------- telas ---------- */
 const show=id=>{for(const m of['home','app','phone','join'])$(m).hidden=m!==id};
