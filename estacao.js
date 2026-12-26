@@ -4,7 +4,7 @@ const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',newId=n=>[...crypto.getRandomValues(n
 const WEB=self.ESTACAO_WEB??/(^|\.)(github\.io|localhost)$/.test(location.hostname),BASE=location.href.split('#')[0];
 let S=null,ME=null,priv=null,privPh='',off=0,voz=store.get('voz')!==false; // S: a sala. ME: meu jogador, quando jogo neste aparelho
 $('hall').innerHTML=HALL();
-const VERSAO='1.6',ANO=2026;$('ver').textContent=`Versão ${VERSAO}, ${ANO}`; // mude aqui a cada versão nova
+const VERSAO='1.7',ANO=2026;$('ver').textContent=`Versão ${VERSAO}, ${ANO}`; // mude aqui a cada versão nova
 
 /* ---------- ligação entre aparelhos ----------
    A mesma do Bingo: três servidores públicos de mensagens ao mesmo tempo (basta um funcionar), com tudo criptografado por uma chave tirada do código da sala. */
@@ -57,7 +57,7 @@ function paint(){if(!S||!isHost())return;const g=S.g,a=$('app');document.body.da
  put($('stage'),stageHTML(true));tick();
  const f=id=>g&&!S.ab&&S.st.in.includes(id)?G[g].fez(S,id):null;
  put($('who'),[...S.O].map(id=>{const d=f(id),t=esc(nm(S,id))+(S.P[id].p&&!(S.g==='cofre'&&S.st.eq&&!ended(S))?` <b>${Number(S.P[id].p)}</b>`:''),um=S.mode==='um'&&g&&!S.ab;return`<button class="chip ${um?(d===false?'ok':''):d?'ok':''} ${alive(id)?'':'off'}" data-pl="${id}">${t}${um&&d===false?' (sua vez)':d?' (pronto)':''}</button>`}).join('')+(!g&&S.mode!=='tv'?`<button class="chip" id="addp">${S.mode==='um'?'Adicionar jogador':'Adicionar quem está sem celular'}</button>`:''));
- put($('ctl'),(S.mode==='um'&&g&&!S.ab?'<p style="width:100%;text-align:center">Toque no nome de quem vai jogar e passe o aparelho.</p>':'')+(g?ctlDe(S).map((c,i)=>`<button class="${i===0&&g!=='cofre'||S.ab||S.st.ph==='intro'?'go':''}" data-ctl="1" data-a="${c.a}" data-v="${esc(JSON.stringify(c.v??null))}">${esc(c.b)}</button>`).join('')+(ended(S)?'<button data-est="fim">Ver o campeão</button>':'')+'<button data-how="'+g+'">Como se joga</button>':S.fin?'<button class="go" data-est="portais">Voltar aos portais</button><button data-est="zero">Começar um placar novo</button>':(S.O.some(i=>S.P[i].p)?'<button data-est="fim">Ver o campeão</button>':'')+(!isUp()&&S.mode!=='um'?`<p role="status">${Date.now()-(net?.t0||0)<12000?'Ligando os celulares...':'Sem ligação com os celulares. Confira a internet.'}</p>`:'')));
+ put($('ctl'),(S.mode==='um'&&g&&!S.ab?'<p style="width:100%;text-align:center">Toque no nome de quem vai jogar e passe o aparelho.</p>':'')+(g?ctlDe(S).filter(c=>!c.cel).map((c,i)=>`<button class="${i===0&&g!=='cofre'||S.ab||S.st.ph==='intro'?'go':''}" data-ctl="1" data-a="${c.a}" data-v="${esc(JSON.stringify(c.v??null))}">${esc(c.b)}</button>`).join('')+(ended(S)?'<button data-est="fim">Ver o campeão</button>':'')+'<button data-how="'+g+'">Como se joga</button>':S.fin?'<button class="go" data-est="portais">Voltar aos portais</button><button data-est="zero">Começar um placar novo</button>':(S.O.some(i=>S.P[i].p)?'<button data-est="fim">Ver o campeão</button>':'')+(!isUp()&&S.mode!=='um'?`<p role="status">${Date.now()-(net?.t0||0)<12000?'Ligando os celulares...':'Sem ligação com os celulares. Confira a internet.'}</p>`:'')));
  $('me').hidden=S.mode!=='on';if(S.mode==='on')drawHand($('me'),ME);
  if(priv){if(g&&!f(priv)&&S.st.ph===privPh)drawHand($('priv').lastElementChild,priv);else closePriv()}
  if($('d-how').open)howLive();trilha();if((S.st?.err||0)>(a._bad||0)){tone(150,0,.35,.16);tone(142,.05,.4,.16)}a._bad=S.st?.err||0;
