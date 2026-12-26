@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Estação Bíblica</title>
+<meta name="claude:search" content="Estação de jogos bíblicos para família e amigos, ilustrada como uma estação de trem com seis portais. Reúne dedução e blefe, caravana cooperativa, dilemas de personagens, cofre com senhas, linha do tempo em silêncio e teatro de sombras. Joga-se com TV e celulares, só online ou num aparelho, em três níveis de dificuldade.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Berkshire+Swash&family=Bree+Serif&family=Cinzel:wght@700&family=Limelight&family=Nunito+Sans:wght@500;700;900&family=Philosopher:wght@700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#0f4c4a;--dk:#072b2b;--ink:#fff;--pan:#fff;--pi:#14282a;--ac:#ffc53d;--ai:#1d1a10;--f:Limelight}
+[data-g=testemunha]{--bg:#6d1230;--dk:#3a0618;--pan:#fbe9e4;--pi:#3a0618;--ac:#ffd166;--f:"Abril Fatface"}
+[data-g=caravana]{--bg:#0d7d8c;--dk:#07424c;--pan:#fff3d9;--pi:#3b2410;--ac:#ff8a2b;--f:"Bree Serif"}
+[data-g=lugar]{--bg:#8f0f1c;--dk:#22070b;--pan:#fffaf0;--pi:#22070b;--ac:#ffe08a;--f:Limelight}
+[data-g=cofre]{--bg:#23404a;--dk:#0d1c22;--pan:#e4ecec;--pi:#10242b;--ac:#e59a45;--f:Cinzel}
+[data-g=linha]{--bg:#2436a8;--dk:#111b5c;--pan:#fff;--pi:#111b5c;--ac:#ff7a66;--f:Philosopher}
+[data-g=cena]{--bg:#3a1c4a;--dk:#1a0b24;--pan:#fff0d2;--pi:#2a1236;--ac:#ffb347;--f:"Berkshire Swash"}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}[hidden]{display:none!important}
+body{margin:0;background:var(--dk);color:var(--ink);font:500 17px/1.45 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--f),Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}[data-g=cofre] :is(h1,h2,h3){font-weight:700}p{margin:0}
+button,input{font:inherit;font-weight:700;min-height:46px;border-radius:10px;border:0;padding:9px 18px}button{cursor:pointer;background:#fff2;color:inherit}
+button.go{background:var(--ac);color:var(--ai);font-weight:900;font-size:1.1em;padding:12px 26px}button:disabled{opacity:.45;cursor:default}
+input{background:#fff;color:#14282a;border:2px solid #6b8585;font-size:18px;width:100%}:focus-visible{outline:4px solid var(--ac);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#home{min-height:100%;position:relative;display:grid;align-content:end;justify-items:center;overflow:hidden;isolation:isolate}
+.hall{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#home .box{width:min(960px,100%);padding:clamp(20px,4vw,40px);text-align:center;display:grid;gap:18px;justify-items:center}
+#home h1{font-size:clamp(40px,8vw,92px);text-shadow:0 4px 0 #04191a}
+#home .sub{font-size:clamp(17px,2vw,22px);max-width:36em}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px;width:100%}
+.modes button{background:#fff;color:#14282a;text-align:left;padding:16px 18px;display:grid;gap:4px;align-content:start}
+.modes button b{font:400 23px/1.1 Limelight,serif}.modes span{font-weight:500;font-size:15px}
+.modes button:first-child{background:var(--ac)}
+.by{font-size:14px;opacity:.9}.by a{color:inherit}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row.c{justify-content:center}
+</style>
+<main id="home">
+<svg class="hall" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMin slice" aria-hidden="true" id="hall"></svg>
+<div class="box">
+<h1>Estação Bíblica</h1>
+<p class="sub">Seis jogos para viver as histórias da Bíblia com a família e os amigos.</p>
+<button class="go" id="resume" hidden>Continuar a estação aberta</button>
+<div class="modes">
+<button id="m-tv"><b>Com a TV</b><span>A cena fica na tela grande, e cada um joga com o próprio celular.</span></button>
+<button id="m-on"><b>Só online</b><span>Sem TV: você é o anfitrião, e cada um vê tudo no celular, de onde estiver.</span></button>
+<button id="m-um"><b>Num aparelho só</b><span>Passem o celular, o tablet ou o computador de mão em mão.</span></button>
+</div>
+<p id="noweb" hidden>Os modos com celulares e QR Code funcionam quando a Estação estiver no endereço próprio dela na internet. Aqui dá para experimentar tudo num aparelho só.</p>
+<div class="row c"><button id="m-in">Entrar com um código</button></div>
+<p class="by">Desenvolvimento: Sidnei de Almeida. Silhuetas: <a href="https://game-icons.net">game-icons.net</a>, CC BY 3.0.</p>
+</div></main>
+
+<style>
+#app{min-height:100%;display:flex;flex-direction:column;background:var(--dk)}
+#bar{display:flex;align-items:center;gap:8px 14px;padding:8px max(16px,2vw);background:var(--dk);flex-wrap:wrap}
+#bar h2{font-size:clamp(20px,2vw,30px);margin-right:auto}#bar button{min-height:44px;padding:6px 14px;font-size:15px}
+#stage{flex:1;position:relative;background:var(--bg);display:grid;align-content:center;justify-items:center;padding:clamp(16px,2.6vw,44px) max(16px,3vw);container-type:inline-size;isolation:isolate;overflow:hidden}
+#stage>.bgart{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#who{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 16px;background:var(--dk)}
+#who:empty,#ctl:empty{display:none}
+.chip{border-radius:99px;padding:5px 15px;background:#fff2;font-weight:700;min-height:0;display:inline-flex;gap:8px;align-items:center}
+.chip.ok{background:var(--ac);color:var(--ai)}.chip.off{opacity:.45}button.chip{min-height:44px}
+#ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:12px 16px 18px;background:var(--dk)}
+#me{padding:0 16px 24px;background:var(--dk)}
+.wide{width:min(1180px,100%);display:grid;gap:clamp(12px,1.8cqi,26px);justify-items:center;text-align:center}
+.wide h1{font-size:clamp(30px,5cqi,76px);text-shadow:0 3px 0 #0005}.wide h3{font-size:clamp(22px,2.6cqi,38px)}
+.lead{font-size:clamp(18px,2.1cqi,32px);max-width:34em;font-weight:700;text-wrap:pretty}
+.pan{background:var(--pan);color:var(--pi);border-radius:16px;padding:clamp(16px,2.2cqi,34px);box-shadow:0 14px 0 -4px #0004;width:100%}
+.ref{font-weight:900;font-size:clamp(14px,1.4cqi,20px);opacity:.85}
+.clock{font:400 clamp(44px,8cqi,120px)/1 var(--f),serif;font-variant-numeric:tabular-nums}
+.ic{width:1em;height:1em;fill:currentColor;flex:none}
+/* estação */
+.hallst{width:min(1360px,100%);display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.hallst.qr{grid-template-columns:minmax(0,1fr) minmax(230px,24cqi)}
+.arches{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.2cqi,18px);align-items:end}
+.arch{padding:0;border-radius:200px 200px 10px 10px;overflow:hidden;background:var(--dk);color:#fff;display:flex;flex-direction:column;box-shadow:0 0 0 6px #d9b26a,0 0 0 9px #0a3535;transition:translate .25s}
+.arch:hover{translate:0 -6px}.arch svg{display:block;width:100%;height:clamp(190px,30cqi,440px)}
+.arch b{font:400 clamp(17px,1.65cqi,25px)/1.1 var(--f),serif;padding:12px 8px 2px;min-height:3.1em;display:grid;place-items:center}.arch span{font-size:14px;font-weight:500;padding:0 10px 14px;line-height:1.3}
+.side{background:#fff;color:#14282a;border-radius:16px;padding:16px;text-align:center;align-self:center;display:grid;gap:8px}.side svg{width:100%;height:auto;display:block}
+.code{font:400 clamp(24px,3cqi,42px)/1 Limelight,serif;letter-spacing:.08em}
+@container(max-width:1000px){.hallst.qr{grid-template-columns:minmax(0,1fr)}.side{order:-1;width:min(300px,100%);justify-self:center}.arches{grid-template-columns:repeat(3,minmax(0,1fr))}.arch svg{height:clamp(130px,34cqi,250px)}}
+@container(max-width:560px){.arches{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lv{display:flex;border-radius:10px;overflow:hidden;background:#fff2}.lv button{border-radius:0;background:none}.lv button[aria-pressed=true]{background:var(--ac);color:var(--ai)}
+/* painel do jogador */
+.ph{width:min(560px,100%);margin:0 auto;display:grid;gap:12px;padding-top:16px}
+.ph h2{font-size:27px}.ph .pan{display:grid;gap:8px;font-size:18px;box-shadow:none;padding:18px}.ph .pan.big{font-size:23px;font-weight:700;line-height:1.3}
+.ph button{background:var(--pan);color:var(--pi);text-align:left;font-size:18px;padding:13px 16px;display:flex;gap:12px;align-items:center;width:100%}
+.ph button .ic{font-size:34px}.ph button.on{background:var(--ac);color:var(--ai);box-shadow:inset 0 0 0 4px var(--ai)}.ph button.go{background:var(--ac);color:var(--ai);justify-content:center;font-size:20px}
+.ph button.ctl{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px #fff8;justify-content:center;font-size:16px}
+.ph input{text-align:center;font-size:30px;text-transform:uppercase;letter-spacing:.15em}
+#phone,#join{min-height:100%;background:var(--bg);padding:16px 16px 40px}
+#phone header{display:flex;gap:10px;align-items:center;max-width:560px;margin:0 auto}#phone header h2{margin-right:auto;font-size:21px}
+#pstage{margin:12px -16px 0;}#pstage #stage{min-height:0}
+dialog{border:0;border-radius:18px;padding:24px;width:min(560px,calc(100vw - 32px));max-height:88vh;overflow:auto;background:var(--pan);color:var(--pi)}dialog::backdrop{background:#000b}
+dialog form,dialog .in{display:grid;gap:14px}dialog button:not(.go){background:#0001;color:inherit;box-shadow:inset 0 0 0 2px currentColor}dialog h2{font-size:32px}dialog ol{margin:0;padding-left:1.3em;display:grid;gap:7px}
+.kid{display:flex;gap:10px;align-items:center;font-weight:700}.kid input{width:26px;height:26px;min-height:0;flex:none}
+.err{color:#a3001f;font-weight:900}
+#priv{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5;padding:20px 16px 40px;display:grid;align-content:center}
+</style>
+<style>
+/* peças de cada jogo */
+.mapa{display:block;width:100%;height:auto}.mapa text{font:700 21px "Nunito Sans",sans-serif;fill:#3b2410}
+[data-g=caravana] .pan:has(.mapa){padding:8px 12px}@container(max-width:640px){.mapa text{font-size:23px}.mapa text:nth-of-type(even){display:none}}
+.med{display:flex;gap:10px;width:100%;max-width:640px}.med div{flex:1;background:var(--dk);border-radius:12px;padding:10px 8px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;justify-content:center;font-size:clamp(20px,2.4cqi,32px)}.med span{font-size:15px;width:100%}.med .low{background:#b3261e}
+.papeis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:12px;width:100%}
+.papel{background:var(--pan);color:var(--pi);border-radius:10px;padding:14px 16px;text-align:left;display:grid;gap:5px;align-content:start}.papel>.ic{font-size:64px}.papel.nao{opacity:.92;box-shadow:inset 0 0 0 3px #c0392b}.papel .ref{font-size:15px}.tres .papel{text-align:center;font-weight:700;font-size:clamp(17px,1.7cqi,24px);align-content:center}
+.sit{font-size:clamp(20px,2.7cqi,40px)}.gigante{width:clamp(110px,17cqi,240px);height:clamp(110px,17cqi,240px);color:var(--ac)}
+.mentira{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:#d11a3a;font-size:clamp(17px,1.8cqi,26px)}.veredito{display:grid;gap:8px}
+.trancas{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.trancas span{padding:6px 16px;border-radius:8px;background:var(--dk);font-weight:700}.trancas .at{background:var(--ac);color:var(--ai)}.trancas .ab{background:#d8f0e6;color:#0d3b2a}
+.discos{display:flex;flex-wrap:wrap;gap:clamp(8px,1.4cqi,20px);justify-content:center}.disco{width:clamp(66px,12cqi,150px);aspect-ratio:1;border-radius:50%;display:grid;place-content:center;justify-items:center;background:radial-gradient(circle at 35% 25%,#ffd59a,#b9702c 60%,#6d3a14);color:#2b1608;box-shadow:0 8px 0 #0006,inset 0 0 0 5px #6d3a14;font-size:clamp(26px,4.4cqi,56px)}.disco b{font:700 .72em/1 Cinzel,serif}.disco i{font:900 15px "Nunito Sans",sans-serif}.disco.larga{width:auto;aspect-ratio:auto;border-radius:99px;padding:.5em 1.2em;font-weight:900}
+.fio{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;width:100%;border-top:14px solid var(--ac);padding-top:14px}.carta{width:clamp(130px,15cqi,190px);min-height:clamp(140px,17cqi,210px);border-radius:12px;padding:12px;display:grid;gap:6px;align-content:center;justify-items:center;background:#fff;color:var(--pi)}.carta span:first-child{font:700 44px/1 Philosopher,serif}.carta.vazia{background:#ffffff1f;color:#fff;box-shadow:inset 0 0 0 2px #fff8}.carta.verso{background:var(--ac);color:var(--ai)}
+.carta.aberta{animation:virar .5s both}.carta i{font-style:normal;font-weight:900;font-size:15px;padding:3px 10px;border-radius:6px}.certa i{background:#cdeedd;color:#0c4a2c}.errada i{background:#ffd9d2;color:#8c1c10}@keyframes virar{from{transform:scaleX(0);opacity:0}}
+.sombra{width:min(100%,1100px);min-height:clamp(250px,min(38cqi,43vh),470px);border-radius:46% 46% 12px 12px/22% 22% 12px 12px;border:clamp(10px,1.4cqi,18px) solid #7b3f1d;background:linear-gradient(transparent 87%,var(--chao) 87.3%),radial-gradient(circle at 50% 38%,#fff6d5,var(--ceu) 72%);display:flex;flex-direction:column;justify-content:space-between;padding:clamp(14px,2.4cqi,34px) clamp(10px,3cqi,48px) 14px;position:relative;box-shadow:0 0 70px #ffb34766}
+.sombra>.lead{position:absolute;inset:0;display:grid;place-content:center;color:#2a1236;padding:30px}
+.alto,.baixo{display:flex;flex-wrap:wrap;justify-content:space-evenly;gap:8px}.sombra figure{margin:0;display:grid;justify-items:center;color:#22102e;width:clamp(76px,12cqi,150px);animation:surge .7s both}.sombra .ic{font-size:clamp(54px,min(10cqi,13vh),128px)}.sombra figcaption{font-weight:900;font-size:clamp(13px,1.3cqi,17px);line-height:1.15;background:#22102e;color:#fff;border-radius:6px;padding:3px 8px;margin-top:4px}
+@keyframes surge{from{transform:translateY(24px);opacity:0}}.sombra .some{animation:some 2.6s 1s both}@keyframes some{35%{transform:translateX(5px) rotate(2deg);opacity:1}to{transform:translateY(60px) scale(.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sombra .some{opacity:.12}}
+.lead{margin-inline:auto}.mapa{max-height:25vh}
+#me{order:1}#foot{order:2;position:sticky;bottom:0;z-index:2;background:var(--dk);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 20px;padding:6px 0;box-shadow:0 -6px 16px #0004}#who,#ctl{padding:7px 12px}
+@media(min-width:1000px){.wide h1{font-size:clamp(30px,min(5cqi,8.4vh),76px)}.sit{font-size:clamp(20px,min(2.7cqi,4.4vh),40px)}.lead:not(.sit){font-size:clamp(18px,min(2.1cqi,3.2vh),32px)}#stage{padding-block:clamp(14px,2.6vh,40px)}.wide{gap:clamp(10px,2vh,24px)}.pan{padding-block:clamp(12px,2vh,28px)}.gigante{width:18vh;height:18vh}}
+@media(max-width:999px){#foot{position:static;box-shadow:none}}
+@media(max-width:700px){#home .box{background:linear-gradient(transparent,#072b2b 60px)}.hall{height:62%}}
+</style>
+<section id="app" hidden>
+<div id="bar"><h2 id="ttl"></h2><div class="lv" id="lvs" role="group" aria-label="Nível"></div><button id="snd"></button><button id="back">Voltar à estação</button><button id="quit">Sair</button></div>
+<div id="stage"></div><div id="me"></div><div id="foot"><div id="who"></div><div id="ctl"></div></div>
+</section>
+<section id="phone" hidden><header><h2 id="pname"></h2><button id="pout">Sair</button></header><p id="pnet" class="ph" role="status"></p><div id="pstage"></div><div id="pme"></div></section>
+<section id="join" hidden><div class="ph"><h1 style="font-size:40px">Estação Bíblica</h1>
+<form id="jf" class="ph"><label for="jc">Código da estação</label><input id="jc" maxlength="8" autocomplete="off" autocapitalize="characters"><label for="jn">Seu nome</label><input id="jn" maxlength="14" autocomplete="off" style="text-transform:none;letter-spacing:0;font-size:22px"><label class="kid"><input type="checkbox" id="jk"> Sou criança (o jogo me dá uma ajudinha)</label><p id="je" role="alert"></p><button class="go">Entrar</button></form></div></section>
+<div id="priv" hidden></div>
+<dialog id="d-pl"><form method="dialog" id="plf"><h2 id="plt">Quem vai jogar?</h2><div id="pll" class="row"></div><label for="pn">Nome</label><input id="pn" maxlength="14" autocomplete="off"><label class="kid"><input type="checkbox" id="pk"> É criança (recebe ajuda durante os jogos)</label><p class="err" id="ple" role="alert"></p><div class="row"><button type="submit" id="pladd">Adicionar</button><button type="button" class="go" id="plok">Pronto</button></div></form></dialog>
+<dialog id="d-how"><div class="in" id="how"></div></dialog>
+<dialog id="d-p"><div class="in" id="pd"></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="mqtt.min.js"></script><script src="icones.js"></script><script src="textos-pt.js"></script>
+<script src="arte.js"></script><script src="jogos.js"></script><script src="estacao.js"></script>
+</body></html>
