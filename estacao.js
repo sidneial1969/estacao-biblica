@@ -4,7 +4,7 @@ const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',newId=n=>[...crypto.getRandomValues(n
 const WEB=self.ESTACAO_WEB??/(^|\.)(github\.io|localhost)$/.test(location.hostname),BASE=location.href.split('#')[0];
 let S=null,ME=null,priv=null,privPh='',off=0,voz=store.get('voz')!==false; // S: a sala. ME: meu jogador, quando jogo neste aparelho
 $('hall').innerHTML=HALL();
-const VERSAO='1.7',ANO=2026;$('ver').textContent=`Versão ${VERSAO}, ${ANO}`; // mude aqui a cada versão nova
+const VERSAO='1.8',ATUALIZADA='25/12/2026 22:55';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
 
 /* ---------- ligação entre aparelhos ----------
    A mesma do Bingo: três servidores públicos de mensagens ao mesmo tempo (basta um funcionar), com tudo criptografado por uma chave tirada do código da sala. */
@@ -44,6 +44,10 @@ const put=(el,h)=>{if(el._h===h)return false;const a=document.activeElement,k=el
 const alive=id=>S.mode==='um'||id===ME||S.P[id]?.loc||Date.now()-(seen[id]||0)<21000,seen={};
 const qr=t=>{try{const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;return`<svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges" role="img" aria-label="QR Code da estação"><path d="${d}"/></svg>`}catch{return''}};
 function stationHTML(host){const withQR=host&&S.mode!=='um';return`<div class="hallst ${withQR?'qr':''}"><div class="wide" style="width:100%"><h1>Escolham o portal</h1><div class="arches">${GS.map(g=>`<button class="arch" data-g="${g}" data-how="${g}">${art(g)}<b>${G[g].nome}</b><span>${G[g].lema}</span></button>`).join('')}</div></div>${withQR?`<div class="side"><b>Leia com o celular e entre</b>${qr(BASE+'#sala-'+S.code)}<div class="code">${esc(S.code)}</div>${S.mode==='on'?'<button id="copy" style="background:#072b2b;color:#fff">Copiar o convite</button>':''}</div>`:''}</div>`}
+// nomes dos portais: o tamanho se ajusta à palavra mais comprida, igual nos seis, para nada ficar cortado
+const regua=document.createElement('canvas').getContext('2d');
+function caber(){let m=99;for(const b of document.querySelectorAll('.arch b')){const s=getComputedStyle(b),w=b.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight);if(w<=0)return;regua.font=`${s.fontWeight} 100px ${s.fontFamily}`;m=Math.min(m,96*w/Math.max(...b.textContent.split(' ').map(p=>regua.measureText(p).width)))}document.documentElement.style.setProperty('--fa',m.toFixed(1)+'px')}
+addEventListener('resize',caber);document.fonts?.addEventListener('loadingdone',caber);
 function stageHTML(host){return S.g&&S.ab?art(S.g,'bgart').replace('</svg>','<rect width="800" height="500" fill="var(--dk)" opacity=".8"/></svg>')+abertura(S):S.g?art(S.g,'bgart').replace('</svg>','<rect width="800" height="500" fill="var(--dk)" opacity=".74"/></svg>')+`<div class="wide">${G[S.g].tela(S)}${ended(S)?placar(S):''}</div>`:S.fin?podio(S):stationHTML(host)}
 function phases(el){const k=S.n+S.g+(S.ab?'ab':'')+(S.fin||'')+(S.st?.ph||'')+(S.st?.i??'')+(S.st?.k??'');if(el._p===k)return false;const f=el._p!==undefined;el._p=k;return f}
 
@@ -54,16 +58,16 @@ const codeKey=()=>S.g+S.st?.k;
 
 function paint(){if(!S||!isHost())return;const g=S.g,a=$('app');document.body.dataset.g=g||'';show('app');put($('ttl'),g?esc(G[g].nome):'Estação Bíblica');$('back').hidden=!g;
  $('lvs').hidden=!!g;put($('lvs'),LV.map((l,i)=>`<button data-lv="${i+1}" aria-pressed="${S.lv===i+1}">${l}</button>`).join(''));
- put($('stage'),stageHTML(true));tick();
+ put($('stage'),stageHTML(true));if(!g)caber();tick();
  const f=id=>g&&!S.ab&&S.st.in.includes(id)?G[g].fez(S,id):null;
  put($('who'),[...S.O].map(id=>{const d=f(id),t=esc(nm(S,id))+(S.P[id].p&&!(S.g==='cofre'&&S.st.eq&&!ended(S))?` <b>${Number(S.P[id].p)}</b>`:''),um=S.mode==='um'&&g&&!S.ab;return`<button class="chip ${um?(d===false?'ok':''):d?'ok':''} ${alive(id)?'':'off'}" data-pl="${id}">${t}${um&&d===false?' (sua vez)':d?' (pronto)':''}</button>`}).join('')+(!g&&S.mode!=='tv'?`<button class="chip" id="addp">${S.mode==='um'?'Adicionar jogador':'Adicionar quem está sem celular'}</button>`:''));
- put($('ctl'),(S.mode==='um'&&g&&!S.ab?'<p style="width:100%;text-align:center">Toque no nome de quem vai jogar e passe o aparelho.</p>':'')+(g?ctlDe(S).filter(c=>!c.cel).map((c,i)=>`<button class="${i===0&&g!=='cofre'||S.ab||S.st.ph==='intro'?'go':''}" data-ctl="1" data-a="${c.a}" data-v="${esc(JSON.stringify(c.v??null))}">${esc(c.b)}</button>`).join('')+(ended(S)?'<button data-est="fim">Ver o campeão</button>':'')+'<button data-how="'+g+'">Como se joga</button>':S.fin?'<button class="go" data-est="portais">Voltar aos portais</button><button data-est="zero">Começar um placar novo</button>':(S.O.some(i=>S.P[i].p)?'<button data-est="fim">Ver o campeão</button>':'')+(!isUp()&&S.mode!=='um'?`<p role="status">${Date.now()-(net?.t0||0)<12000?'Ligando os celulares...':'Sem ligação com os celulares. Confira a internet.'}</p>`:'')));
+ put($('ctl'),(S.mode==='um'&&g&&!S.ab?'<p style="width:100%;text-align:center">Toque no nome de quem vai jogar e passe o aparelho.</p>':'')+(g?ctlDe(S).filter(c=>!c.cel).map((c,i)=>`<button class="${i===0&&g!=='cofre'||S.ab||S.st.ph==='intro'&&i===0?'go':''}" data-ctl="1" data-a="${c.a}" data-v="${esc(JSON.stringify(c.v??null))}">${esc(c.b)}</button>`).join('')+(ended(S)?'<button data-est="fim">Ver o campeão</button>':'')+'<button data-how="'+g+'">Como se joga</button>':S.fin?'<button class="go" data-est="portais">Voltar aos portais</button><button data-est="zero">Começar um placar novo</button>':(S.O.some(i=>S.P[i].p)?'<button data-est="fim">Ver o campeão</button>':'')+(!isUp()&&S.mode!=='um'?`<p role="status">${Date.now()-(net?.t0||0)<12000?'Ligando os celulares...':'Sem ligação com os celulares. Confira a internet.'}</p>`:'')));
  $('me').hidden=S.mode!=='on';if(S.mode==='on')drawHand($('me'),ME);
  if(priv){if(g&&!f(priv)&&S.st.ph===privPh)drawHand($('priv').lastElementChild,priv);else closePriv()}
  if($('d-how').open)howLive();trilha();if((S.st?.err||0)>(a._bad||0)){tone(150,0,.35,.16);tone(142,.05,.4,.16)}a._bad=S.st?.err||0;
  if(phases(a)){tone(523,0,.18);tone(784,.1,.3);if(g||S.fin)falar();if(ended(S))final();scrollTo({top:0})}}
 const isHost=()=>S&&(S.mode==='um'||net?.host||S.host);
-function commit(){S.host=undefined;store.set('sala',S);S.host=1;paint();push()}
+function commit(){if(S.g==='cofre'&&S.st.ph==='intro'){S.st.in=[...S.O];if(S.st.qt>S.O.length)S.st.qt=0}S.host=undefined;store.set('sala',S);S.host=1;paint();push()}
 function push(){if(S&&net?.host){const{host,used,...o}=S;send({k:'st',s:o,t:Date.now()})}}
 function act(id,a,v){const pk=S.g&&S.st.ph;doAct(S,id,a,v);commit()}
 function hostAct(a,v){if(doHost(S,a,v)==='poucos')howTo(S.g);else commit()}
@@ -100,7 +104,7 @@ function hello(){if(S0)send({k:'oi',id:S0.id,n:S0.n,c:S0.c})}
 function openPhone(code,n,c){const k='eu-'+code,old=store.get(k);S0={code,id:old?.id||newId(5),n,c};store.set(k,S0);store.set('nome',{n,c});awake();S=null;last=0;show('phone');$('pname').textContent=n;$('pnet').textContent='Entrando na estação...';put($('pstage'),'');put($('pme'),'');history.replaceState?.(null,'','#sala-'+code);connect(code,false,{up:()=>{if(isUp())hello();netL()},msg:fromHost})}
 function netL(){$('pnet').textContent=!isUp()?'Sem ligação. Tentando de novo...':!got?'Entrando na estação...':Date.now()-got>16000?'O anfitrião está fora do ar. Esperando...':''}
 setInterval(()=>S0&&netL(),2000);
-function fromHost(o){if(o.k!=='st'||!o.s||!(o.t>last)||(o.s.g&&!GS.includes(o.s.g)))return;last=o.t;got=Date.now();off=o.t-Date.now();if(Math.abs(off)<1500)off=0;S=o.s;const me=S.P[S0.id];document.body.dataset.g=S.g||'';$('phow').hidden=!S.g;$('pname').textContent=(me?.n||S0.n)+(me?.p?`: ${Number(me.p)} pontos`:'');
+function fromHost(o){if(o.k!=='st'||!o.s||!(o.t>last)||(o.s.g&&!GS.includes(o.s.g)))return;last=o.t;got=Date.now();off=o.t-Date.now();if(Math.abs(off)<1500)off=0;S=o.s;const me=S.P[S0.id];document.body.dataset.g=S.g||'';$('phow').hidden=!S.g;$('pname').textContent=(me?.n||S0.n)+(me?.p?`: ${Number(me.p)} ${me.p===1?'ponto':'pontos'}`:'');
  try{put($('pstage'),S.mode==='on'&&(S.g||S.fin)?`<div id="stage">${stageHTML(false)}</div>`:'');const boss=S.O.find(i=>!S.P[i].loc)===S0.id&&S.mode==='tv'&&S.g?ctlDe(S).map(c=>({...c,ctl:1})):[];drawHand($('pme'),S0.id,boss);if(phases($('phone'))){tone(660,0,.15);try{navigator.vibrate?.(60)}catch{}}tick()}catch(e){console.error(e)}netL()}
 $('pout').onclick=()=>{send({k:'tchau',id:S0.id});const n=net;net=null;setTimeout(()=>n?.cl.forEach(x=>x.end(true)),1000);S0=S=null;got=0;$('phow').hidden=true;document.body.dataset.g='';history.replaceState?.(null,'',location.pathname+location.search);home()};
 $('jf').onsubmit=e=>{e.preventDefault();const c=plain($('jc').value),n=clean($('jn').value);$('je').textContent=!/^[A-Z2-9]{6}$/.test(c)?'O código tem 6 letras e números. Confira com o anfitrião.':!n?'Escreva seu nome.':'';if(!$('je').textContent)openPhone(c,n,$('jk').checked?1:0)};

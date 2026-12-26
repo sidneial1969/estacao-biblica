@@ -128,7 +128,7 @@ testemunha:[
 ['Foi Filipe quem falou do menino com os pães.','Foi André, irmão de Simão Pedro.','João 6:8-9',5]]}],
 
 /* ---------- A Caravana ----------
-   c: escolhas [texto, água, pão, fé, o que aconteceu com a caravana]; b: o que a Bíblia conta; q: uma pergunta por nível, certa primeiro */
+   c: escolhas, a certa primeiro [texto, água, pão, fé, o que aconteceu com a caravana]; b: o que a Bíblia conta; q: uma pergunta por nível, certa primeiro */
 caravana:[
 {t:'Do Egito a Canaã',r:'Êxodo a Josué',i:'camel',p:[
 {n:'Mar Vermelho',r:'Êxodo 14',x:'O mar está à frente e os carros do faraó vêm atrás. A caravana entra em pânico.',c:[
@@ -197,9 +197,9 @@ b:'Júlio deixou Paulo visitar os amigos e receber cuidados.',q:[
 ['Que cargo Júlio tinha?',['Centurião','Rei','Pescador'],'Atos 27:1'],
 ['A quem Paulo tinha apelado para ser julgado?',['A César','A Herodes','Ao Sinédrio'],'Atos 25:11']]},
 {n:'Mirra',r:'Atos 27',x:'Em Mirra é preciso trocar de navio. Há um grande, carregado de trigo, que vai para a Itália.',c:[
-['Embarcar no navio de trigo',0,2,0,'Pão não vai faltar por um tempo.'],
+['Orar juntos e embarcar no navio de trigo',0,2,1,'O grupo sobe a bordo confiante, e pão não vai faltar.'],
 ['Esperar um navio melhor',-1,-1,0,'Os dias passam, e nenhum navio aparece.'],
-['Orar e animar os companheiros antes de subir',0,0,2,'O grupo sobe a bordo confiante.']],
+['Seguir a pé pela costa',-1,-1,0,'O caminho não acaba nunca, e a comida acaba logo.']],
 b:'O centurião achou um navio de Alexandria que ia para a Itália. Ele levava trigo.',q:[
 ['Em que Paulo viajou?',['Num navio','Num camelo','Numa carruagem'],'Atos 27:2'],
 ['De que cidade era o navio que seguia para a Itália?',['Alexandria','Atenas','Damasco'],'Atos 27:6'],
