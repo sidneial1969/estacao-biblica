@@ -4,7 +4,7 @@ const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',newId=n=>[...crypto.getRandomValues(n
 const WEB=self.ESTACAO_WEB??/(^|\.)(github\.io|localhost)$/.test(location.hostname),BASE=location.href.split('#')[0];
 let S=null,ME=null,priv=null,privPh='',off=0,voz=store.get('voz')!==false; // S: a sala. ME: meu jogador, quando jogo neste aparelho
 $('hall').innerHTML=HALL();
-const VERSAO='1.5',ANO=2026;$('ver').textContent=`Versão ${VERSAO}, ${ANO}`; // mude aqui a cada versão nova
+const VERSAO='1.6',ANO=2026;$('ver').textContent=`Versão ${VERSAO}, ${ANO}`; // mude aqui a cada versão nova
 
 /* ---------- ligação entre aparelhos ----------
    A mesma do Bingo: três servidores públicos de mensagens ao mesmo tempo (basta um funcionar), com tudo criptografado por uma chave tirada do código da sala. */
@@ -28,7 +28,7 @@ function falar(){if(!voz||!self.speechSynthesis)return;speechSynthesis.cancel();
 const sndL=()=>$('snd').textContent=voz?'Voz ligada':'Voz desligada';sndL();
 let mus=store.get('mus')!==false;const musL=()=>$('mus').textContent=mus?'Música ligada':'Música desligada';musL();$('mus').onclick=()=>{mus=!mus;store.set('mus',mus);musL();trilha()};
 // a trilha toca no aparelho do anfitrião (TV ou computador) da abertura até o fim da rodada; no cofre, acelera quando o tempo aperta
-function trilha(){if(!mus||!S||!isHost()||!S.g||ended(S))return MUSICA.para();MUSICA.toca(S.g);const r=S.g==='cofre'&&!S.ab&&S.st.ph==='jogo'?(S.st.end-Date.now())/1000:999;MUSICA.pressa(r<30?1.5:r<60?1.3:r<120?1.14:1)}
+function trilha(){if(!mus||!S||!isHost()||!S.g||ended(S))return MUSICA.para();MUSICA.toca(S.g);const r=S.g==='cofre'&&!S.ab&&S.st.ph==='jogo'?G.cofre.falta(S):999;MUSICA.pressa(r<30?1.5:r<60?1.3:r<120?1.14:1)}
 function final(){if(S.g==='cofre'||S.g==='caravana')(S.st.win?[523,659,784,1047,1319]:[330,311,262,196]).forEach((f,i)=>tone(f,.35+i*.16,.5,.13))}
 $('snd').onclick=()=>{voz=!voz;store.set('voz',voz);sndL();voz?falar():self.speechSynthesis?.cancel()};
 
@@ -47,7 +47,7 @@ function stationHTML(host){const withQR=host&&S.mode!=='um';return`<div class="h
 function stageHTML(host){return S.g&&S.ab?art(S.g,'bgart').replace('</svg>','<rect width="800" height="500" fill="var(--dk)" opacity=".8"/></svg>')+abertura(S):S.g?art(S.g,'bgart').replace('</svg>','<rect width="800" height="500" fill="var(--dk)" opacity=".74"/></svg>')+`<div class="wide">${G[S.g].tela(S)}${ended(S)?placar(S):''}</div>`:S.fin?podio(S):stationHTML(host)}
 function phases(el){const k=S.n+S.g+(S.ab?'ab':'')+(S.fin||'')+(S.st?.ph||'')+(S.st?.i??'')+(S.st?.k??'');if(el._p===k)return false;const f=el._p!==undefined;el._p=k;return f}
 
-function blocks(l){return l.map(b=>b.h?`<h2>${esc(b.h)}</h2>`:b.p?`<div class="pan">${esc(b.p)}</div>`:b.big?`<div class="pan big">${esc(b.big)}${b.r?`<span class="ref">${esc(b.r)}</span>`:''}</div>`:b.pista?`<div class="pan"><div class="row">${b.i?`<span style="font-size:52px;display:flex">${ic(b.i)}</span>`:''}<b>${esc(b.n)}</b></div><b>${esc(b.pista)}</b><span class="ref">${esc(b.r)}</span>${b.e?`<span>${esc(b.e)}</span>`:''}</div>`:b.cod?`<form class="ph" data-cod="${b.a}" style="padding:0"><label for="cod">${esc(b.cod)}</label><input id="cod" data-k="cod" maxlength="${Number(b.max)}" autocomplete="off" autocapitalize="characters"><button class="go">Tentar abrir</button></form>`:b.b?`<button class="${b.go?'go':''} ${b.on?'on':''} ${b.ctl?'ctl':''}" data-a="${esc(b.a)}" data-v="${esc(JSON.stringify(b.v??null))}" data-k="${esc(b.a+b.v)}" ${b.ctl?'data-ctl="1"':''} ${b.dis?'disabled':''} ${b.on!==undefined?`aria-pressed="${!!b.on}"`:''}>${b.i?ic(b.i):''}<span>${esc(b.b)}</span></button>`:'').join('')}
+function blocks(l){return l.map(b=>b.visor!==undefined?(r=>`<div class="visor"><div data-end="${Number(r.tv||S.st.end)}" class="clock ${r.tv?'trava':''}" role="timer"></div>${G.cofre.trilho(r)}${G.cofre.visor(r)}${r.bad?`<p role="status">${esc(r.bad)}</p>`:''}</div>`)(S.st.sl[b.visor]):b.h?`<h2>${esc(b.h)}</h2>`:b.p?`<div class="pan">${esc(b.p)}</div>`:b.big?`<div class="pan big">${esc(b.big)}${b.r?`<span class="ref">${esc(b.r)}</span>`:''}</div>`:b.pista?`<div class="pan"><div class="row">${b.i?`<span style="font-size:52px;display:flex">${ic(b.i)}</span>`:''}<b>${esc(b.n)}</b></div><b>${esc(b.pista)}</b><span class="ref">${esc(b.r)}</span>${b.e?`<span>${esc(b.e)}</span>`:''}</div>`:b.cod?`<form class="ph" data-cod="${b.a}" style="padding:0"><label for="cod">${esc(b.cod)}</label><input id="cod" data-k="cod" maxlength="${Number(b.max)}" autocomplete="off" autocapitalize="characters"><button class="go">Tentar abrir</button></form>`:b.b?`<button class="${b.go?'go':''} ${b.on?'on':''} ${b.ctl?'ctl':''}" data-a="${esc(b.a)}" data-v="${esc(JSON.stringify(b.v??null))}" data-k="${esc(b.a+b.v)}" ${b.ctl?'data-ctl="1"':''} ${b.dis?'disabled':''} ${b.on!==undefined?`aria-pressed="${!!b.on}"`:''}>${b.i?ic(b.i):''}<span>${esc(b.b)}</span></button>`:'').join('')}
 const hand=id=>!S.P[id]?[W('Entrando na estação...')]:!S.g?[W(S.fin?(S.P[id].p?`Você terminou em ${lugarDe(S,id)}º lugar, com ${S.P[id].p} ${S.P[id].p===1?'ponto':'pontos'}.`:'Obrigado por jogar!'):'Você está na estação. Escolham um jogo.')]:!S.st.in.includes(id)?[W('Este jogo já começou. Você entra no próximo.')]:S.ab?[{h:TXT.abertura[S.g].t},W(S.mode==='on'?'Leia a abertura na cena acima. O anfitrião vai começar.':'Acompanhe a abertura na tela.')]:G[S.g].mao(S,id);
 function drawHand(el,id,extra=[]){const old=$('cod')?.value;if(put(el,`<div class="ph">${blocks([...hand(id),...extra])}</div>`)&&old&&el.querySelector('#cod'))el.querySelector('#cod').value=old}
 const codeKey=()=>S.g+S.st?.k;
@@ -56,18 +56,18 @@ function paint(){if(!S||!isHost())return;const g=S.g,a=$('app');document.body.da
  $('lvs').hidden=!!g;put($('lvs'),LV.map((l,i)=>`<button data-lv="${i+1}" aria-pressed="${S.lv===i+1}">${l}</button>`).join(''));
  put($('stage'),stageHTML(true));tick();
  const f=id=>g&&!S.ab&&S.st.in.includes(id)?G[g].fez(S,id):null;
- put($('who'),[...S.O].map(id=>{const d=f(id),t=esc(nm(S,id))+(S.P[id].p?` <b>${Number(S.P[id].p)}</b>`:''),um=S.mode==='um'&&g&&!S.ab;return`<button class="chip ${um?(d===false?'ok':''):d?'ok':''} ${alive(id)?'':'off'}" data-pl="${id}">${t}${um&&d===false?' (sua vez)':d?' (pronto)':''}</button>`}).join('')+(!g&&S.mode!=='tv'?`<button class="chip" id="addp">${S.mode==='um'?'Adicionar jogador':'Adicionar quem está sem celular'}</button>`:''));
+ put($('who'),[...S.O].map(id=>{const d=f(id),t=esc(nm(S,id))+(S.P[id].p&&!(S.g==='cofre'&&S.st.eq&&!ended(S))?` <b>${Number(S.P[id].p)}</b>`:''),um=S.mode==='um'&&g&&!S.ab;return`<button class="chip ${um?(d===false?'ok':''):d?'ok':''} ${alive(id)?'':'off'}" data-pl="${id}">${t}${um&&d===false?' (sua vez)':d?' (pronto)':''}</button>`}).join('')+(!g&&S.mode!=='tv'?`<button class="chip" id="addp">${S.mode==='um'?'Adicionar jogador':'Adicionar quem está sem celular'}</button>`:''));
  put($('ctl'),(S.mode==='um'&&g&&!S.ab?'<p style="width:100%;text-align:center">Toque no nome de quem vai jogar e passe o aparelho.</p>':'')+(g?ctlDe(S).map((c,i)=>`<button class="${i===0&&g!=='cofre'||S.ab||S.st.ph==='intro'?'go':''}" data-ctl="1" data-a="${c.a}" data-v="${esc(JSON.stringify(c.v??null))}">${esc(c.b)}</button>`).join('')+(ended(S)?'<button data-est="fim">Ver o campeão</button>':'')+'<button data-how="'+g+'">Como se joga</button>':S.fin?'<button class="go" data-est="portais">Voltar aos portais</button><button data-est="zero">Começar um placar novo</button>':(S.O.some(i=>S.P[i].p)?'<button data-est="fim">Ver o campeão</button>':'')+(!isUp()&&S.mode!=='um'?`<p role="status">${Date.now()-(net?.t0||0)<12000?'Ligando os celulares...':'Sem ligação com os celulares. Confira a internet.'}</p>`:'')));
  $('me').hidden=S.mode!=='on';if(S.mode==='on')drawHand($('me'),ME);
  if(priv){if(g&&!f(priv)&&S.st.ph===privPh)drawHand($('priv').lastElementChild,priv);else closePriv()}
- if($('d-how').open)howLive();trilha();if(S.st?.bad&&S.st.bad!==a._bad){tone(150,0,.35,.16);tone(142,.05,.4,.16)}a._bad=S.st?.bad;
+ if($('d-how').open)howLive();trilha();if((S.st?.err||0)>(a._bad||0)){tone(150,0,.35,.16);tone(142,.05,.4,.16)}a._bad=S.st?.err||0;
  if(phases(a)){tone(523,0,.18);tone(784,.1,.3);if(g||S.fin)falar();if(ended(S))final();scrollTo({top:0})}}
 const isHost=()=>S&&(S.mode==='um'||net?.host||S.host);
 function commit(){S.host=undefined;store.set('sala',S);S.host=1;paint();push()}
 function push(){if(S&&net?.host){const{host,used,...o}=S;send({k:'st',s:o,t:Date.now()})}}
 function act(id,a,v){const pk=S.g&&S.st.ph;doAct(S,id,a,v);commit()}
 function hostAct(a,v){if(doHost(S,a,v)==='poucos')howTo(S.g);else commit()}
-function tick(){if(MUSICA.tocando==='cofre')trilha();for(const e of document.querySelectorAll('[data-end]')){const r=Math.max(0,Math.ceil((+e.dataset.end-Date.now()-off)/1000)),t=`${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`;if(e.textContent!==t){e.textContent=t;if(r&&r<=10&&isHost())tone(880,0,.08,.05)}}
+function tick(){if(MUSICA.tocando==='cofre')trilha();for(const e of document.querySelectorAll('[data-end]')){const r=Math.max(0,Math.ceil((+e.dataset.end-Date.now()-off)/1000)),t=e.dataset.s?String(r):`${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`;if(e.textContent!==t){e.textContent=t;if(r&&r<=10&&isHost())tone(880,0,.08,.05)}}
  if(S&&isHost()&&S.g&&G[S.g].tick?.(S))commit()}
 setInterval(tick,300);
 

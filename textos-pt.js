@@ -356,7 +356,9 @@ T:[['O discípulo que quis ver as marcas dos cravos','João 20:24-25']],
 U:[['O marido de Bate-Seba que era soldado','2 Samuel 11:3']],
 V:[['A rainha que não quis ir ao banquete do rei','Ester 1:12']],
 Z:[['O homem baixinho que subiu na árvore','Lucas 19:2-4']]},
-palavra:[['LUZ','PAZ','CRUZ','ARCA'],['PEDRA','PASTOR','VIDEIRA','GRACA'],['ALIANCA','REBANHO','PROFETA']]},
+palavra:[['LUZ','PAZ','CRUZ','ARCA'],['PEDRA','PASTOR','VIDEIRA','GRACA'],['ALIANCA','REBANHO','PROFETA'],['SANTUARIO','EVANGELHO','TABERNACULO','CORDEIRO']],
+// modo Extremo: palavra escondida na mensagem cifrada
+cifra:[['ELISEU','O profeta que recebeu a capa de Elias','2 Reis 2:13'],['DEBORA','A juíza que atendia debaixo de uma palmeira','Juízes 4:4-5'],['GIDEAO','O juiz que pôs lã no chão para pedir um sinal','Juízes 6:37'],['NEEMIAS','O copeiro que reconstruiu os muros','Neemias 1:11'],['SILAS','O companheiro de Paulo na prisão de Filipos','Atos 16:25'],['TIMOTEO','O jovem discípulo, filho de Eunice','2 Timóteo 1:5'],['ZACARIAS','O sacerdote que ficou mudo até o filho nascer','Lucas 1:20'],['JONATAS','O filho de Saul que era amigo de Davi','1 Samuel 18:1'],['ESTEVAO','O primeiro mártir da igreja','Atos 7:59']]},
 
 /* ---------- Linha do Tempo Muda ---------- em ordem: [nível, acontecimento, referência, dica de época] */
 linha:[

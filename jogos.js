@@ -78,27 +78,66 @@ lugar:{nome:'No Lugar Dele',lema:'A decisão é sua. De quem era a história?',m
  prox(S){const s=S.st;if(s.ph==='esc'){s.ph='mos';if(s.e[s.who]!==undefined)for(const i in s.e)if(i!==s.who&&s.e[i]===s.e[s.who]){give(S,i,1);give(S,s.who,1)}}else if(s.ph==='mos')s.ph='quem';else if(s.ph==='quem'){s.ph='fim';for(const i in s.q)if(s.q[i]===0)give(S,i,2)}},
  ctl:S=>S.st.ph==='fim'?[{b:'Próxima história',a:'de-novo'}]:[{b:{esc:'Mostrar a escolha',mos:'De quem é a história?',quem:'Revelar'}[S.st.ph],a:'prox'}]},
 
-cofre:{nome:'O Cofre do Escriba',lema:'Cada um tem um pedaço da senha.',min:1,como:["O cofre tem três trancas, e o tempo está correndo.", "Cada celular mostra só algumas pistas. Contem uns aos outros o que receberam.", "Podem e devem abrir a Bíblia: cada pista diz onde procurar.", "Qualquer um pode digitar a senha. Senha errada custa 15 segundos.", "O anfitrião pode pedir uma dica: revela uma parte da senha e custa 30 segundos."],
- fim:"O jogo termina quando a terceira tranca se abre ou quando o tempo acaba: 10 minutos no nível Crianças, 9 no Família e 8 no Mestre.",
- ganha:["Todos ganham ou perdem juntos: vocês vencem se abrirem as três trancas a tempo.", "Cada tranca aberta vale 1 ponto para todos, não importa quem digitou a senha.", "Se o cofre abrir, cada um ganha mais 3 pontos. No total, 6 para cada um."],
- start(S){const l=S.lv,C=TXT.cofre,ks=shuffle(['key','lion','dove','sail','harp','wheat','star','grapes']),n=l===1?3:4,pick=shuffle(C.num.filter(x=>x[0]<=l&&x[0]>=l-1)).slice(0,n),w=C.palavra[l-1],word=w[fresh(S,'w'+l,range(w.length))],use={};
-  let b,sg,sum;do{b=shuffle(C.grande.filter(x=>x[0]<=l&&x[0]>=l-1)).slice(0,n);sg=b.map((_,i)=>i===0||l===1?1:Math.random()<.5?1:-1);sum=b.reduce((t,x,i)=>t+x[1]*sg[i],0)}while(sum<1);
-  S.st={ph:'intro',l,k:0,rev:0,bad:'',lk:[
-   {t:'num',ans:pick.map(x=>x[1]).join(''),sy:ks.slice(0,n),cl:shuffle(pick.map((x,i)=>({i:ks[i],q:x[2],r:x[3],e:shuffle([x[1],x[1]<8?x[1]+2:x[1]-2]).join(' ou ')})))},
-   {t:'pal',ans:word,cl:shuffle([...word].map((c,i)=>{const o=C.letra[c],j=(use[c]=(use[c]??-1)+1)%o.length;return{n:i+1,q:o[j][0],r:o[j][1]}}))},
-   {t:'soma',ans:String(sum),cl:shuffle(b.map((x,i)=>({s:sg[i],q:x[2],r:x[3],e:l===1?String(x[1]):''})))}]}},
- meus(S,id){const c=S.st.lk[S.st.k].cl,l=S.st.in,j=l.indexOf(id),n=l.length;return j<0?[]:j>=c.length?[c[j%c.length]]:c.filter((_,i)=>i%n===j)},
+cofre:{nome:'O Cofre do Escriba',lema:'Cada um tem um pedaço da senha.',min:1,como:["O cofre tem três trancas, e o tempo está correndo.", "Cada celular mostra só algumas pistas. Contem uns aos outros o que receberam.", "Podem e devem abrir a Bíblia: cada pista diz onde procurar. Dividam as tarefas: um procura, outro digita.", "Senha errada custa 15 segundos, e uma dica custa 30.", "Corrida: dá para dividir os jogadores em 2, 3 ou 4 grupos, cada um com o seu cofre. A tela mostra só a barra de progresso de cada grupo. Nela, senha errada trava a fechadura por 15 segundos, e dica, por 30. Na mesma sala, falem baixo!", "Modo Extremo: cinco trancas, com uma mensagem cifrada e uma linha do tempo embaralhada. As pistas dizem só o livro, sem o versículo, e a senha errada custa 30 segundos."],
+ fim:"O jogo termina quando a última tranca se abre ou quando o tempo acaba: 10 minutos no nível Crianças, 9 no Família, 8 no Mestre e 10 no Extremo. Na corrida, termina assim que um grupo abre o cofre.",
+ ganha:["Todos juntos: o grupo inteiro vence se abrir todas as trancas a tempo.", "Corrida: vence o grupo que abrir o cofre primeiro. Se o tempo acabar, vence quem abriu mais trancas.", "Cada tranca aberta vale 1 ponto para todos do grupo, não importa quem digitou a senha.", "O grupo que vence ganha mais 3 pontos para cada um."],
+ GR:[['Grupo do Leão','lion'],['Grupo do Cordeiro','sheep'],['Grupo da Pomba','dove'],['Grupo do Camelo','camel']],
+ nivel:S=>S.xt?4:S.lv,
+ // as trancas de um cofre
+ trancas(S){const l=this.nivel(S),x=l===4,C=TXT.cofre,ks=shuffle(['key','lion','dove','sail','harp','wheat','star','grapes']),n=x?5:l===1?3:4,ok=v=>x?v[0]>=2:v[0]<=l&&v[0]>=l-1,pick=shuffle(C.num.filter(v=>x?v[0]===3:ok(v))).slice(0,n),w=C.palavra[l-1],word=w[fresh(S,'w'+l,range(w.length))],use={},R=r=>x?'Procurem em '+r.replace(/\s\d+:.*$/,''):r;
+  let b,sg,sum;do{b=shuffle(C.grande.filter(ok)).slice(0,n);sg=b.map((_,i)=>i===0||l===1?1:Math.random()<.5?1:-1);sum=b.reduce((t,v,i)=>t+v[1]*sg[i],0)}while(sum<1);
+  const lk=[
+   {t:'num',ans:pick.map(v=>v[1]).join(''),sy:ks.slice(0,n),cl:shuffle(pick.map((v,i)=>({i:ks[i],q:v[2],r:R(v[3]),e:shuffle([v[1],v[1]<8?v[1]+2:v[1]-2]).join(' ou ')})))},
+   {t:'pal',ans:word,cl:shuffle([...word].map((c,i)=>{const o=C.letra[c],j=(use[c]=(use[c]??-1)+1)%o.length;return{n:`${i+1}ª letra`,q:o[j][0],r:R(o[j][1])}}))},
+   {t:'soma',ans:String(sum),cl:shuffle(b.map((v,i)=>({n:sg[i]>0?'Some':'Tire',q:v[2],r:R(v[3]),e:l===1?String(v[1]):''})))}];
+  if(x){// mensagem cifrada: cada letra andou tantas casas quanto a resposta da pista
+   const f=C.cifra[fresh(S,'cf',range(C.cifra.length))],k=shuffle(C.num.filter(v=>v[0]>=2&&v[1]>1&&v[1]<7))[0],AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ';lk.splice(2,0,{t:'cifra',ans:f[0],sy:[...f[0]].map(c=>AZ[(AZ.indexOf(c)+k[1])%26]),cl:shuffle([{n:'O segredo da cifra',q:'Cada letra andou algumas casas para a frente no alfabeto de A a Z. Voltem o mesmo número de casas.',r:'De Z, volta para Y'},{n:'Quantas casas',q:k[2],r:R(k[3])},{n:'Quem é',q:f[1],r:R(f[2])}])});
+   const ev=shuffle(range(TXT.linha.length)).slice(0,5),L=shuffle(['A','B','C','D','E']),o=ev.map((e,i)=>[e,L[i]]).sort((a,b)=>a[0]-b[0]);lk.push({t:'ordem',ans:o.map(v=>v[1]).join(''),cl:shuffle(o).map(([e,z])=>({n:'Letra '+z,q:TXT.linha[e][1],r:''}))})}
+  return lk},
+ // sl: as salas em jogo (uma, com todos juntos, ou duas, na corrida)
+ start(S){S.st={ph:'intro',l:S.lv,k:0,eq:0,venc:-1,sl:[]}},
+ sorteia(S){const g={};shuffle(S.st.in).forEach((id,i)=>g[id]=i%S.st.eq);S.st.gr=g},
+ abre(S){const s=S.st,sala=(ids,lk)=>({ids,lk,k:0,rev:0,bad:'',tv:0,ult:''}),a=this.trancas(S);s.l=this.nivel(S);
+  // na mesma sala (com TV), senhas diferentes para ninguém copiar de ouvido; à distância, cofres iguais
+  s.sl=s.eq?range(s.eq).map(g=>sala(s.in.filter(i=>s.gr[i]===g),g&&S.mode!=='on'?this.trancas(S):JSON.parse(JSON.stringify(a)))):[sala([...s.in],a)];if(s.eq){s.ph='larga';s.end=secs(5)}else this.vale(S)},
+ vale(S){const s=S.st;s.ph='jogo';s.end=secs([600,540,480,600][s.l-1])},
+ minha:(S,id)=>S.st.sl.findIndex(r=>r.ids.includes(id)),
+ meus(r,id){const c=r.lk[r.k].cl,j=r.ids.indexOf(id),n=r.ids.length;return j<0?[]:j>=c.length?[c[j%c.length]]:c.filter((_,i)=>i%n===j)},
+ trilho:r=>`<div class="trancas">${r.lk.map((_,i)=>`<span class="${i<r.k?'ab':i===r.k?'at':''}">Tranca ${i+1}${i<r.k?': aberta':''}</span>`).join('')}</div>`,
+ visor(r){const k=r.lk[r.k],a=k.ans;return`<h3>${{num:'Cada desenho vale um número. Descubram a senha.',pal:'A primeira letra de cada resposta forma uma palavra.',soma:'Façam a conta com todas as pistas.',cifra:'Decifrem a mensagem do escriba.',ordem:'Ponham as letras em ordem, do acontecimento mais antigo ao mais recente.'}[k.t]}</h3><div class="discos">${k.t==='soma'?`<div class="disco larga">${r.rev?`termina em ${esc(a.slice(-1))}`:'?'}</div>`:[...a].map((c,i)=>`<div class="disco">${k.t==='num'?ic(k.sy[i]):k.t==='cifra'?`<i class="cf">${esc(k.sy[i])}</i>`:`<i>${i+1}ª</i>`}<b>${i<r.rev?esc(c):'?'}</b></div>`).join('')}</div>`},
+ // na corrida, a tela mostra só a barra: ninguém vê senhas nem pistas do outro grupo
+ grupos(S,ids,meio){return`<div class="duelo n${Number(S.st.eq)} ${S.st.ph==='fim'?'acabou':''}">${range(S.st.eq).map(g=>`<section class="g${g} ${S.st.venc===g?'venceu':''}"><h2>${ic(this.GR[g][1])}<span>${this.GR[g][0]}</span></h2><p class="gente">${esc(ids(g).map(i=>nm(S,i)).join(', '))||'Ninguém ainda'}</p>${meio(g)}</section>`).join('')}</div>`},
+ barra(r,g){const p=Math.round(100*r.k/r.lk.length);return`<div class="barra" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="${this.GR[g][0]}"><div style="width:${p}%"></div><span style="left:${p}%">${ic(this.GR[g][1])}</span></div>`},
  tela(S){const s=S.st;if(s.ph==='intro')return`<h1>O Cofre do Escriba</h1><p class="lead">Um escriba guardou um tesouro atrás de três trancas. As pistas estão espalhadas entre vocês. Peguem uma Bíblia!</p>`;
-  if(s.ph==='fim')return`<h1>${s.win?'O cofre se abriu!':'O tempo acabou'}</h1><div class="pan"><p class="lead">${s.win?'O tesouro do escriba era um rolo com uma frase: a palavra de Deus é lâmpada para os pés e luz para o caminho.':`As senhas que faltavam: ${esc(s.lk.slice(s.k).map(x=>x.ans).join(', '))}.`}</p><p class="ref">${s.win?'Salmo 119:105':''}</p></div><p class="lead">${s.win?'Trabalho em equipe: 6 pontos para cada um.':s.k?`Vocês abriram ${s.k===1?'1 tranca: 1 ponto':`${Number(s.k)} trancas: ${Number(s.k)} pontos`} para cada um.`:'Tentem de novo: agora vocês já sabem como funciona.'}</p>`;
-  const k=s.lk[s.k],a=k.ans;return`<div class="trancas">${s.lk.map((_,i)=>`<span class="${i<s.k?'ab':i===s.k?'at':''}">Tranca ${i+1}${i<s.k?': aberta':''}</span>`).join('')}</div>${clock(s.end)}<h3>${{num:'Cada desenho vale um número. Descubram a senha.',pal:'A primeira letra de cada resposta forma uma palavra.',soma:'Façam a conta com todas as pistas.'}[k.t]}</h3><div class="discos">${k.t==='soma'?`<div class="disco larga">${s.rev?`termina em ${esc(a.slice(-1))}`:'?'}</div>`:[...a].map((c,i)=>`<div class="disco">${k.t==='num'?ic(k.sy[i]):`<i>${i+1}ª</i>`}<b>${i<s.rev?esc(c):'?'}</b></div>`).join('')}</div>${s.bad?`<p class="lead" role="status">${esc(s.bad)}</p>`:''}`},
+  if(s.ph==='times')return`<h1>Corrida dos cofres</h1><p class="lead">${Number(s.eq)} grupos, ${Number(s.eq)} cofres. Quem abre primeiro? Para trocar de grupo, usem o celular.</p>${this.grupos(S,g=>s.in.filter(i=>S.P[i]&&s.gr[i]===g),()=>'')}${this.pronto(S)?'':'<p class="lead">Cada grupo precisa de pelo menos uma pessoa.</p>'}`;
+  const r=s.sl[0],n=k=>k===1?'1 tranca':`${Number(k)} trancas`;
+  if(s.ph==='larga')return`<h1>Preparar...</h1><div class="clock gig" data-s="1" data-end="${Number(s.end)}" role="timer"></div><p class="lead">Abram a Bíblia. As pistas já vão aparecer nos celulares.</p>`;
+  if(s.eq){const fim=s.ph==='fim',v=s.sl[s.venc];return(fim?`<h1>${v?`${this.GR[s.venc][0]} venceu!`:'Empate!'}</h1><p class="lead">${v?(v.k>=v.lk.length?`O cofre se abriu! ${v.k+3} pontos para cada um do grupo.`:`O tempo acabou, e este grupo foi mais longe: ${Number(v.k+3)} pontos para cada um.`):'O tempo acabou, e ninguém ficou sozinho na frente.'}</p>`:`${clock(s.end)}<p class="lead" role="status">${esc(s.nota||'Valendo!')}</p>`)+this.grupos(S,g=>s.sl[g].ids.filter(i=>S.P[i]),g=>{const q=s.sl[g];return this.barra(q,g)+(fim?`<p>${q.k<q.lk.length?`Faltavam: ${esc(q.lk.slice(q.k).map(x=>x.ans).join(', '))}`:'Cofre aberto!'}</p>`:'')})}
+  if(s.ph==='fim')return`<h1>${s.win?'O cofre se abriu!':'O tempo acabou'}</h1><div class="pan"><p class="lead">${s.win?'O tesouro do escriba era um rolo com uma frase: a palavra de Deus é lâmpada para os pés e luz para o caminho.':`As senhas que faltavam: ${esc(r.lk.slice(r.k).map(x=>x.ans).join(', '))}.`}</p><p class="ref">${s.win?'Salmo 119:105':''}</p></div><p class="lead">${s.win?`Trabalho em equipe: ${r.k+3} pontos para cada um.`:r.k?`Vocês abriram ${n(r.k)}: ${r.k===1?'1 ponto':`${Number(r.k)} pontos`} para cada um.`:'Tentem de novo: agora vocês já sabem como funciona.'}</p>`;
+  return this.trilho(r)+clock(s.end)+this.visor(r)+(r.bad?`<p class="lead" role="status">${esc(r.bad)}</p>`:'')},
  fez:()=>null,
- mao(S,id){const s=S.st;if(s.ph==='intro')return[W('Prepare a sua Bíblia. As pistas vão aparecer aqui.')];if(s.ph==='fim')return[W(s.win?'Vocês conseguiram! 6 pontos para cada um.':'Foi por pouco. Tentem outra vez.')];
-  const k=s.lk[s.k],kid=isKid(S,id);return[{h:'Suas pistas'},...this.meus(S,id).map(c=>({pista:c.q,r:c.r,i:c.i,n:c.n?`${c.n}ª letra`:c.s?(k.cl.length&&c.s>0?'Some':'Tire'):'',e:kid&&c.e?`Ajuda: ${c.e}`:''})),{cod:k.t==='pal'?'Palavra':'Senha',a:'cod',max:k.ans.length+2}]},
- agir(S,id,a,v){const s=S.st;if(a!=='cod'||s.ph!=='jogo')return;v=plain(String(v)).slice(0,10);if(!v)return;if(v===s.lk[s.k].ans){s.bad='';s.rev=0;s.k++;s.in.forEach(i=>give(S,i,1));if(s.k>=s.lk.length){s.ph='fim';s.win=1;s.in.forEach(i=>give(S,i,3))}}else{s.end-=15000;s.bad=`${nm(S,id)} tentou ${v}. Não abriu: menos 15 segundos.`}},
- prox(S){const s=S.st;if(s.ph==='intro'){s.ph='jogo';s.end=secs([600,540,480][s.l-1])}},
- host(S,a){const s=S.st;if(a==='dica'&&s.ph==='jogo'){const m=s.lk[s.k].t==='soma'?1:s.lk[s.k].ans.length-1;if(s.rev<m){s.rev++;s.end-=30000}}},
- tick(S){const s=S.st;if(s.ph==='jogo'&&Date.now()>s.end){s.ph='fim';s.win=0;return true}},
- ctl(S){return S.st.ph==='fim'?AGAIN:S.st.ph==='intro'?[{b:'Começar o tempo',a:'prox'}]:[{b:'Pedir dica (menos 30 segundos)',a:'dica'}]}},
+ mao(S,id){const s=S.st;if(s.ph==='intro')return[W('Prepare a sua Bíblia. As pistas vão aparecer aqui.')];
+  if(s.ph==='times')return[{h:`Você está no ${this.GR[s.gr[id]]?.[0]||'grupo'}`},...range(s.eq).filter(g=>g!==s.gr[id]).map(g=>({b:'Mudar para o '+this.GR[g][0].replace('Grupo','grupo'),i:this.GR[g][1],a:'troca',v:g}))];
+  const g=this.minha(S,id),r=s.sl[g];if(!r)return[W('Você entra no próximo jogo.')];
+  if(s.ph==='fim')return[W(s.eq?(s.venc===g?'Seu grupo venceu a corrida!':s.venc<0?'Empate! Que tal um desempate?':'Outro grupo chegou antes. Peçam a revanche!'):s.win?`Vocês conseguiram! ${r.k+3} pontos para cada um.`:'Foi por pouco. Tentem outra vez.')];
+  if(s.ph==='larga')return[{h:this.GR[g][0]},W('Preparar... As pistas vão aparecer aqui!')];
+  const k=r.lk[r.k],kid=isKid(S,id);return[...(s.eq?[{h:this.GR[g][0]},{visor:g}]:[]),{h:'Suas pistas'},...this.meus(r,id).map(c=>({pista:c.q,r:c.r,i:c.i,n:c.n||'',e:kid&&c.e?`Ajuda: ${c.e}`:''})),...(r.tv?[W('A fechadura travou! Aproveitem para conferir as pistas.')]:[{cod:k.t==='pal'||k.t==='cifra'?'Palavra':k.t==='ordem'?'Letras em ordem':'Senha',a:'cod',max:k.ans.length+2},...(s.eq?[{b:'Pedir dica (trava por 30 segundos)',a:'dicag',v:r.k}]:[])])]},
+ // custo de um erro ou dica: na corrida trava a fechadura do grupo; com todos juntos, tira tempo do relógio
+ custa(S,r,n){if(S.st.eq)r.tv=secs(n);else S.st.end-=n*1000},
+ dica(S,r){const m=r.lk[r.k].t==='soma'?1:r.lk[r.k].ans.length-1;if(r.rev<m){r.rev++;this.custa(S,r,30)}},
+ agir(S,id,a,v){const s=S.st;if(a==='troca'&&s.ph==='times'&&id in s.gr&&range(s.eq).includes(v)){s.gr[id]=v;return}if(s.ph!=='jogo')return;const g=this.minha(S,id),r=s.sl[g];if(!r||r.tv)return;
+  if(a==='dicag'&&s.eq&&v===r.k)return this.dica(S,r);if(a!=='cod')return;v=plain(String(v)).slice(0,14);if(!v||v===r.ult)return;
+  if(v===r.lk[r.k].ans){r.bad='';r.rev=0;r.k++;r.ult=v;s.k++;r.ids.forEach(i=>give(S,i,1));s.nota=`O ${this.GR[g][0].replace('Grupo','grupo')} avançou!`;if(r.k>=r.lk.length)this.acaba(S,g)}
+  else{const n=s.l===4?30:15;this.custa(S,r,n);r.bad=`${nm(S,id)} tentou ${v}. Não abriu: ${s.eq?`fechadura travada por ${n} segundos`:`menos ${n} segundos`}.`;s.err=(s.err||0)+1}},
+ acaba(S,g){const s=S.st;s.ph='fim';s.venc=g;s.win=g>=0?1:0;if(s.win)s.sl[g].ids.forEach(i=>give(S,i,3))},
+ pronto:S=>range(S.st.eq).every(g=>S.st.in.some(i=>S.P[i]&&S.st.gr[i]===g)),
+ prox(S,v){const s=S.st;if(s.ph==='intro'){if([2,3,4].includes(v)&&s.in.length>=v&&S.mode!=='um'){s.eq=v;s.ph='times';this.sorteia(S)}else this.abre(S)}else if(s.ph==='times'&&this.pronto(S))this.abre(S)},
+ host(S,a){const s=S.st;if(a==='extremo'&&s.ph==='intro')S.xt=S.xt?0:1;if(a==='dica'&&s.ph==='jogo'&&!s.eq)this.dica(S,s.sl[0]);if(s.ph==='times'){if(a==='sorteia')this.sorteia(S);if(a==='volta'){s.eq=0;s.ph='intro'}}},
+ // segundos que faltam, para a trilha acelerar
+ falta:S=>(S.st.end-Date.now())/1000,
+ tick(S){const s=S.st,t=Date.now();if(s.ph==='larga'&&t>s.end){this.vale(S);return true}if(s.ph!=='jogo')return;let m=false;for(const r of s.sl)if(r.tv&&t>r.tv){r.tv=0;m=true}
+  if(t>s.end){m=true;const M=Math.max(...s.sl.map(r=>r.k)),l=s.sl.filter(r=>r.k===M);this.acaba(S,s.eq&&l.length===1?s.sl.indexOf(l[0]):-1)}return m},
+ ctl(S){const s=S.st,p=S.ab?'abrir':'prox',X={b:S.xt?'Modo Extremo: ligado':'Modo Extremo: desligado',a:'extremo'};return s.ph==='fim'?AGAIN:s.ph==='intro'?(s.in.length>1&&S.mode!=='um'?[{b:'Todos juntos',a:p},...[2,3,4].filter(n=>n<=s.in.length).map(n=>({b:`${n} grupos`,a:p,v:n})),X]:[{b:'Começar o tempo',a:p},X]):s.ph==='times'?[{b:'Começar a corrida',a:'prox'},{b:'Sortear de novo',a:'sorteia'},{b:'Voltar',a:'volta'}]:s.eq?[]:[{b:'Pedir dica (menos 30 segundos)',a:'dica'}]}},
 
 linha:{nome:'Linha do Tempo Muda',lema:'Coloquem tudo em ordem. Sem falar!',min:2,como:["Cada um recebe acontecimentos da Bíblia.", "O grupo precisa colocar todos em ordem, do mais antigo ao mais recente, sem dizer uma palavra.", "Valem gestos, caretas e mímica. Quando achar que é a sua vez, toque em \"Colocar agora\".", "Quem joga à distância pode ligar a câmera e desligar o microfone."],
  fim:"O jogo termina quando a última carta é colocada. Então a tela vira as cartas e mostra o lugar certo de cada uma.",
@@ -131,7 +170,7 @@ cena:{nome:'A Cena que se Desfaz',lema:'O que a Bíblia diz, e o que a gente ima
 };
 // abertura: a história do jogo, contada antes da primeira rodada
 const abertura=S=>{const a=TXT.abertura[S.g];return`<div class="wide abre"><div class="medalha">${ic(a.i)}</div><div class="conto"><h1>${esc(a.t)}</h1>${a.p.map((t,i)=>`<p class="lead" style="animation-delay:${.5+i*1.6}s">${esc(t)}</p>`).join('')}${a.r?`<p class="ref">${esc(a.r)}</p>`:''}</div></div>`};
-const ctlDe=S=>S.ab?[{b:S.g==='cofre'?'Começar o tempo':'Começar',a:'abrir'}]:G[S.g].ctl(S);
+const ctlDe=S=>S.ab&&S.g!=='cofre'?[{b:'Começar',a:'abrir'}]:G[S.g].ctl(S);
 const GS=['testemunha','caravana','lugar','cofre','linha','cena'];
 function begin(S,g){S.g=g;S.fin=0;S.n++;G[g].start(S);S.st.in=[...S.O];S.st.p0=Object.fromEntries(S.O.map(i=>[i,S.P[i].p]))}
 // placar no fim de cada rodada e pódio da estação
@@ -141,5 +180,5 @@ function podio(S){const l=rank(S).filter(i=>S.P[i].p>0),c=l.filter(i=>lugarDe(S,
  return`<div class="wide"><h1>${c.length>1?'Empate no topo!':esc(nm(S,c[0]))+' venceu!'}</h1><p class="lead">${c.length>1?`${esc(names(S,c))} dividem o primeiro lugar.`:'Parabéns a todos que jogaram.'}</p><div class="podio">${o.map(i=>`<div class="d${lugarDe(S,i)}"><h3>${esc(nm(S,i))}</h3><div><b>${lugarDe(S,i)}º</b><span>${Number(S.P[i].p)} ${S.P[i].p===1?'ponto':'pontos'}</span></div></div>`).join('')}</div>${l.length>3?`<div class="placar">${l.slice(3).map(i=>`<span>${lugarDe(S,i)}º ${esc(nm(S,i))}: ${Number(S.P[i].p)}</span>`).join('')}</div>`:''}</div>`}
 // toda jogada passa por aqui, no aparelho do anfitrião
 function doAct(S,id,a,v){if(!S.g||S.ab||!S.P[id]||!S.st.in.includes(id))return;G[S.g].agir(S,id,a,v)}
-function doHost(S,a,v){const g=G[S.g];if(!g)return;if(S.ab){if(a==='abrir'){S.ab=0;if(S.g==='cofre')g.prox(S)}return}if(a==='de-novo'){if(S.O.length>=g.min)begin(S,S.g);else return'poucos'}else if(a==='prox')g.prox(S,v);else g.host?.(S,a)}
+function doHost(S,a,v){const g=G[S.g];if(!g)return;if(S.ab){if(a==='extremo'&&S.g==='cofre')g.host(S,a);if(a==='abrir'){S.ab=0;if(S.g==='cofre')g.prox(S,v)}return}if(a==='de-novo'){if(S.O.length>=g.min)begin(S,S.g);else return'poucos'}else if(a==='prox')g.prox(S,v);else g.host?.(S,a)}
 if(typeof module!=='undefined')module.exports={G,GS,begin,doAct,doHost,ended,placar,podio,abertura,ctlDe};
