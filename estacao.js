@@ -4,6 +4,7 @@ const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',newId=n=>[...crypto.getRandomValues(n
 const WEB=self.ESTACAO_WEB??/(^|\.)(github\.io|localhost)$/.test(location.hostname),BASE=location.href.split('#')[0];
 let S=null,ME=null,priv=null,privPh='',off=0,voz=store.get('voz')!==false; // S: a sala. ME: meu jogador, quando jogo neste aparelho
 $('hall').innerHTML=HALL();
+const VERSAO='1.1',ANO=2026;$('ver').textContent=`Versão ${VERSAO}, ${ANO}`; // mude aqui a cada versão nova
 
 /* ---------- ligação entre aparelhos ----------
    A mesma do Bingo: três servidores públicos de mensagens ao mesmo tempo (basta um funcionar), com tudo criptografado por uma chave tirada do código da sala. */
@@ -32,11 +33,11 @@ const put=(el,h)=>{if(el._h===h)return false;const a=document.activeElement,k=el
 const alive=id=>S.mode==='um'||id===ME||Date.now()-(seen[id]||0)<21000,seen={};
 const qr=t=>{try{const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;return`<svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges" role="img" aria-label="QR Code da estação"><path d="${d}"/></svg>`}catch{return''}};
 function stationHTML(host){const withQR=host&&S.mode!=='um';return`<div class="hallst ${withQR?'qr':''}"><div class="wide" style="width:100%"><h1>Escolham o portal</h1><div class="arches">${GS.map(g=>`<button class="arch" data-g="${g}" data-how="${g}">${art(g)}<b>${G[g].nome}</b><span>${G[g].lema}</span></button>`).join('')}</div></div>${withQR?`<div class="side"><b>Leia com o celular e entre</b>${qr(BASE+'#sala-'+S.code)}<div class="code">${esc(S.code)}</div>${S.mode==='on'?'<button id="copy" style="background:#072b2b;color:#fff">Copiar o convite</button>':''}</div>`:''}</div>`}
-function stageHTML(host){return S.g?art(S.g,'bgart').replace('</svg>','<rect width="800" height="500" fill="var(--dk)" opacity=".74"/></svg>')+`<div class="wide">${G[S.g].tela(S)}</div>`:stationHTML(host)}
-function phases(el){const k=S.n+S.g+(S.st?.ph||'')+(S.st?.i??'')+(S.st?.k??'');if(el._p===k)return false;const f=el._p!==undefined;el._p=k;return f}
+function stageHTML(host){return S.g?art(S.g,'bgart').replace('</svg>','<rect width="800" height="500" fill="var(--dk)" opacity=".74"/></svg>')+`<div class="wide">${G[S.g].tela(S)}${ended(S)?placar(S):''}</div>`:S.fin?podio(S):stationHTML(host)}
+function phases(el){const k=S.n+S.g+(S.fin||'')+(S.st?.ph||'')+(S.st?.i??'')+(S.st?.k??'');if(el._p===k)return false;const f=el._p!==undefined;el._p=k;return f}
 
 function blocks(l){return l.map(b=>b.h?`<h2>${esc(b.h)}</h2>`:b.p?`<div class="pan">${esc(b.p)}</div>`:b.big?`<div class="pan big">${esc(b.big)}${b.r?`<span class="ref">${esc(b.r)}</span>`:''}</div>`:b.pista?`<div class="pan"><div class="row">${b.i?`<span style="font-size:52px;display:flex">${ic(b.i)}</span>`:''}<b>${esc(b.n)}</b></div><b>${esc(b.pista)}</b><span class="ref">${esc(b.r)}</span>${b.e?`<span>${esc(b.e)}</span>`:''}</div>`:b.cod?`<form class="ph" data-cod="${b.a}" style="padding:0"><label for="cod">${esc(b.cod)}</label><input id="cod" data-k="cod" maxlength="${Number(b.max)}" autocomplete="off" autocapitalize="characters"><button class="go">Tentar abrir</button></form>`:b.b?`<button class="${b.go?'go':''} ${b.on?'on':''} ${b.ctl?'ctl':''}" data-a="${esc(b.a)}" data-v="${esc(JSON.stringify(b.v??null))}" data-k="${esc(b.a+b.v)}" ${b.ctl?'data-ctl="1"':''} ${b.dis?'disabled':''} ${b.on!==undefined?`aria-pressed="${!!b.on}"`:''}>${b.i?ic(b.i):''}<span>${esc(b.b)}</span></button>`:'').join('')}
-const hand=id=>!S.P[id]?[W('Entrando na estação...')]:!S.g?[W('Você está na estação. Escolham um jogo.')]:!S.st.in.includes(id)?[W('Este jogo já começou. Você entra no próximo.')]:G[S.g].mao(S,id);
+const hand=id=>!S.P[id]?[W('Entrando na estação...')]:!S.g?[W(S.fin?(S.P[id].p?`Você terminou em ${lugarDe(S,id)}º lugar, com ${S.P[id].p} ${S.P[id].p===1?'ponto':'pontos'}.`:'Obrigado por jogar!'):'Você está na estação. Escolham um jogo.')]:!S.st.in.includes(id)?[W('Este jogo já começou. Você entra no próximo.')]:G[S.g].mao(S,id);
 function drawHand(el,id,extra=[]){const old=$('cod')?.value;if(put(el,`<div class="ph">${blocks([...hand(id),...extra])}</div>`)&&old&&el.querySelector('#cod'))el.querySelector('#cod').value=old}
 const codeKey=()=>S.g+S.st?.k;
 
@@ -45,10 +46,10 @@ function paint(){if(!S||!isHost())return;const g=S.g,a=$('app');document.body.da
  put($('stage'),stageHTML(true));tick();
  const f=id=>g&&S.st.in.includes(id)?G[g].fez(S,id):null;
  put($('who'),[...S.O].map(id=>{const d=f(id),t=esc(nm(S,id))+(S.P[id].p?` <b>${Number(S.P[id].p)}</b>`:''),um=S.mode==='um'&&g;return`<button class="chip ${um?(d===false?'ok':''):d?'ok':''} ${alive(id)?'':'off'}" data-pl="${id}">${t}${um&&d===false?' (sua vez)':d?' (pronto)':''}</button>`}).join('')+(!g&&S.mode!=='tv'?`<button class="chip" id="addp">${S.mode==='um'?'Adicionar jogador':'Adicionar quem está sem celular'}</button>`:''));
- put($('ctl'),(S.mode==='um'&&g?'<p style="width:100%;text-align:center">Toque no nome de quem vai jogar e passe o aparelho.</p>':'')+(g?G[g].ctl(S).map((c,i)=>`<button class="${i===0&&g!=='cofre'||S.st.ph==='intro'?'go':''}" data-ctl="1" data-a="${c.a}" data-v="${esc(JSON.stringify(c.v??null))}">${esc(c.b)}</button>`).join('')+'<button data-how="'+g+'">Como se joga</button>':!isUp()&&S.mode!=='um'?`<p role="status">${Date.now()-(net?.t0||0)<12000?'Ligando os celulares...':'Sem ligação com os celulares. Confira a internet.'}</p>`:''));
+ put($('ctl'),(S.mode==='um'&&g?'<p style="width:100%;text-align:center">Toque no nome de quem vai jogar e passe o aparelho.</p>':'')+(g?G[g].ctl(S).map((c,i)=>`<button class="${i===0&&g!=='cofre'||S.st.ph==='intro'?'go':''}" data-ctl="1" data-a="${c.a}" data-v="${esc(JSON.stringify(c.v??null))}">${esc(c.b)}</button>`).join('')+(ended(S)?'<button data-est="fim">Ver o campeão</button>':'')+'<button data-how="'+g+'">Como se joga</button>':S.fin?'<button class="go" data-est="portais">Voltar aos portais</button><button data-est="zero">Começar um placar novo</button>':(S.O.some(i=>S.P[i].p)?'<button data-est="fim">Ver o campeão</button>':'')+(!isUp()&&S.mode!=='um'?`<p role="status">${Date.now()-(net?.t0||0)<12000?'Ligando os celulares...':'Sem ligação com os celulares. Confira a internet.'}</p>`:'')));
  $('me').hidden=S.mode!=='on';if(S.mode==='on')drawHand($('me'),ME);
  if(priv){if(g&&!f(priv)&&S.st.ph===privPh)drawHand($('priv').lastElementChild,priv);else closePriv()}
- if(phases(a)){tone(523,0,.18);tone(784,.1,.3);if(g)falar();scrollTo({top:0})}}
+ if(phases(a)){tone(523,0,.18);tone(784,.1,.3);if(g||S.fin)falar();scrollTo({top:0})}}
 const isHost=()=>S&&(S.mode==='um'||net?.host||S.host);
 function commit(){S.host=undefined;store.set('sala',S);S.host=1;paint();push()}
 function push(){if(S&&net?.host){const{host,used,...o}=S;send({k:'st',s:o,t:Date.now()})}}
@@ -72,7 +73,7 @@ function fromPlayer(o){if(!S||!okId(o.id))return;const P=S.P[o.id];if(o.k==='tch
  const was=seen[o.id]&&alive(o.id);seen[o.id]=Date.now();if(o.k==='a'&&o.n===S.n&&o.f===S.st?.ph){o.ctl?S.O.find(i=>!S.P[i].loc)===o.id&&G[S.g].ctl(S).some(c=>c.a===o.a)&&hostAct(o.a,o.v):act(o.id,o.a,o.v);return}
  if(!P||!was)commit();else if(o.k==='oi')push()}
 setInterval(()=>{if(net?.host&&S){push();paint()}else if(net&&S0)hello()},5000);
-function howTo(g,poucos){const x=G[g],few=isHost()&&S.O.length<x.min;$('d-how').dataset.g=g;$('how').innerHTML=`<h2>${x.nome}</h2><ol>${x.como.map(t=>`<li>${t}</li>`).join('')}</ol>${few?`<p class="err">Este jogo precisa de pelo menos ${x.min} jogador${x.min>1?'es':''}. ${S.O.length?`Agora ${S.O.length>1?'são '+S.O.length:'é 1'}.`:'Ninguém entrou ainda.'}</p>`:''}<div class="row">${!S.g&&isHost()?`<button class="go" id="play" ${few?'disabled':''}>Jogar no nível ${LV[S.lv-1]}</button>`:''}<button data-close>Fechar</button></div>`;$('d-how').showModal()}
+function howTo(g,poucos){const x=G[g],few=isHost()&&S.O.length<x.min;$('d-how').dataset.g=g;$('how').innerHTML=`<h2>${x.nome}</h2><ol>${x.como.map(t=>`<li>${t}</li>`).join('')}</ol><h3>Quando termina</h3><p>${x.fim}</p><h3>Quem ganha</h3><ul>${x.ganha.map(t=>`<li>${t}</li>`).join('')}</ul><p>O placar aparece no fim da rodada, e os pontos se somam aos dos outros jogos. Quando quiserem parar, o anfitrião toca em "Ver o campeão".</p>${few?`<p class="err">Este jogo precisa de pelo menos ${x.min} jogador${x.min>1?'es':''}. ${S.O.length?`Agora ${S.O.length>1?'são '+S.O.length:'é 1'}.`:'Ninguém entrou ainda.'}</p>`:''}<div class="row">${!S.g&&isHost()?`<button class="go" id="play" ${few?'disabled':''}>Jogar no nível ${LV[S.lv-1]}</button>`:''}<button data-close>Fechar</button></div>`;$('d-how').showModal();$('d-how').scrollTop=0}
 function plMenu(id){const p=S.P[id];$('pd').innerHTML=`<h2>${esc(p.n)}</h2><label class="kid"><input type="checkbox" id="pdk" ${p.k?'checked':''}> É criança (recebe ajuda durante os jogos)</label><div class="row">${id!==ME?`<button data-tira="${id}">Tirar da estação</button>`:''}<button data-close>Fechar</button></div>`;$('pdk').onchange=e=>{p.k=e.target.checked?1:0;commit()};$('d-p').showModal()}
 function openPriv(id){const e=$('priv');priv=null;e.hidden=false;e.innerHTML=`<div class="ph" style="text-align:center"><h1 style="font-size:44px">${esc(nm(S,id))}</h1><p>Só ${esc(nm(S,id))} olha a tela agora.</p><button class="go" id="sou">Sou eu, pode mostrar</button><button class="ctl" data-shut>Voltar</button></div>`;$('sou').focus();$('sou').onclick=()=>{priv=id;privPh=S.st.ph;e.innerHTML=`<div class="ph"><button class="ctl" data-shut style="order:2">Fechar e passar o aparelho</button></div><div></div>`;e._h='';drawHand(e.lastElementChild,id)}}
 function closePriv(){priv=null;$('priv').hidden=true;$('priv').innerHTML=''}
@@ -84,7 +85,7 @@ function openPhone(code,n,c){const k='eu-'+code,old=store.get(k);S0={code,id:old
 function netL(){$('pnet').textContent=!isUp()?'Sem ligação. Tentando de novo...':!got?'Entrando na estação...':Date.now()-got>16000?'O anfitrião está fora do ar. Esperando...':''}
 setInterval(()=>S0&&netL(),2000);
 function fromHost(o){if(o.k!=='st'||!o.s||!(o.t>last)||(o.s.g&&!GS.includes(o.s.g)))return;last=o.t;got=Date.now();off=o.t-Date.now();if(Math.abs(off)<1500)off=0;S=o.s;const me=S.P[S0.id];document.body.dataset.g=S.g||'';$('phow').hidden=!S.g;$('pname').textContent=(me?.n||S0.n)+(me?.p?`: ${Number(me.p)} pontos`:'');
- try{put($('pstage'),S.mode==='on'&&S.g?`<div id="stage">${stageHTML(false)}</div>`:'');const boss=S.O.find(i=>!S.P[i].loc)===S0.id&&S.mode==='tv'&&S.g?G[S.g].ctl(S).map(c=>({...c,ctl:1})):[];drawHand($('pme'),S0.id,boss);if(phases($('phone'))){tone(660,0,.15);try{navigator.vibrate?.(60)}catch{}}tick()}catch(e){console.error(e)}netL()}
+ try{put($('pstage'),S.mode==='on'&&(S.g||S.fin)?`<div id="stage">${stageHTML(false)}</div>`:'');const boss=S.O.find(i=>!S.P[i].loc)===S0.id&&S.mode==='tv'&&S.g?G[S.g].ctl(S).map(c=>({...c,ctl:1})):[];drawHand($('pme'),S0.id,boss);if(phases($('phone'))){tone(660,0,.15);try{navigator.vibrate?.(60)}catch{}}tick()}catch(e){console.error(e)}netL()}
 $('pout').onclick=()=>{send({k:'tchau',id:S0.id});const n=net;net=null;setTimeout(()=>n?.cl.forEach(x=>x.end(true)),1000);S0=S=null;got=0;$('phow').hidden=true;document.body.dataset.g='';history.replaceState?.(null,'',location.pathname+location.search);home()};
 $('jf').onsubmit=e=>{e.preventDefault();const c=plain($('jc').value),n=clean($('jn').value);$('je').textContent=!/^[A-Z2-9]{6}$/.test(c)?'O código tem 6 letras e números. Confira com o anfitrião.':!n?'Escreva seu nome.':'';if(!$('je').textContent)openPhone(c,n,$('jk').checked?1:0)};
 function openJoin(c=''){show('join');$('jc').value=c;const m=store.get('nome');if(m){$('jn').value=m.n||'';$('jk').checked=!!m.c}(c?$('jn'):$('jc')).focus()}
@@ -92,14 +93,14 @@ function openJoin(c=''){show('join');$('jc').value=c;const m=store.get('nome');i
 /* ---------- toques ---------- */
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-cod]');if(!f)return;e.preventDefault();const i=f.querySelector('input'),v=i.value;i.value='';if(!v)return;const id=priv||(isHost()?ME:S0?.id);isHost()?act(id,'cod',v):send({k:'a',id,a:'cod',v,n:S.n,f:S.st.ph})});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
- if('close' in d)return t.closest('dialog').close();if('shut' in d)return closePriv();if(d.lv){S.lv=+d.lv;return commit()}
+ if(d.est){closePriv();S.g=null;S.st=null;S.fin=d.est==='fim'?1:0;if(d.est==='zero')for(const i of S.O)S.P[i].p=0;self.speechSynthesis?.cancel();return commit()}if('close' in d)return t.closest('dialog').close();if('shut' in d)return closePriv();if(d.lv){S.lv=+d.lv;return commit()}
  if(t.id==='play'){const g=$('d-how').dataset.g;$('d-how').close();begin(S,g);return commit()}
  if(t.id==='phow')return S?.g&&howTo(S.g);if(d.how)return isHost()&&howTo(d.how);if(t.id==='addp'){$('plt').textContent='Quem vai jogar?';return plDlg()}
  if(d.tira){delete S.P[d.tira];S.O=S.O.filter(i=>i!==d.tira);$('d-p').close();return commit()}
  if(d.pl)return S.g&&S.P[d.pl].loc&&d.pl!==ME?openPriv(d.pl):!S.g&&plMenu(d.pl);
  if(t.id==='copy'){const L=BASE+'#sala-'+S.code;navigator.clipboard?.writeText(`Venha jogar na Estação Bíblica! ${L} (código ${S.code})`).then(()=>t.textContent='Convite copiado',()=>t.textContent=S.code);return}
  if(d.a){const v=JSON.parse(d.v);if(isHost())return d.ctl?hostAct(d.a,v):act(priv||ME,d.a,v);send({k:'a',id:S0.id,a:d.a,v,n:S.n,f:S.st.ph,ctl:d.ctl?1:0});if(!d.ctl&&d.a!=='peca')t.classList.add('on')}});
-$('back').onclick=()=>{closePriv();S.g=null;S.st=null;self.speechSynthesis?.cancel();commit()};
+$('back').onclick=()=>{closePriv();S.fin=0;S.g=null;S.st=null;self.speechSynthesis?.cancel();commit()};
 $('quit').onclick=()=>{closePriv();self.speechSynthesis?.cancel();hang();S=null;document.body.dataset.g='';home()};
 $('m-tv').onclick=()=>openRoom('tv');$('m-on').onclick=()=>openRoom('on');$('m-um').onclick=()=>openRoom('um');$('m-in').onclick=()=>openJoin();
 $('resume').onclick=()=>{S=store.get('sala');S.host=1;ME=store.get('me');awake();start()};
