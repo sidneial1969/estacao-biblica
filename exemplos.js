@@ -29,7 +29,7 @@ linha(){const i=t=>TXT.linha.findIndex(e=>e[1]===t),x=i('Deus cria o mundo'),y=i
 cena(){const b={c:0,pal:{a:[2,0,3,1],b:[0,3,1,2],c:[1,2,0,3]},ch:{a:[0]},ok:{}},t={a:[0,2],b:[0,3],c:[1,0]};return[
  ['O palco começa vazio. Cada um escolhe as peças que acha que estão no texto.',sala('cena',{...b,ph:'monta'}),'a'],
  ['A cena aparece completa. O que será que vai sumir?',sala('cena',{...b,ph:'cheia',ch:t})],
- ['O que não está no texto se desfaz, e a tela explica cada peça.',sala('cena',{...b,ph:'desfaz',ch:t},{a:1,b:1,c:2})]]}};
+ ['O que não está no texto se desfaz, e a tela explica cada peça. No celular, cada um vê o que errou.',sala('cena',{...b,ph:'desfaz',ch:t},{a:1,b:1,c:2}),'b']]}};
 // troca o conteúdo só enquanto desenha
 const comExemplo=(g,f)=>{const x=TXT.exemplo[g],v=TXT[g];if(!x||g==='cofre')return f();TXT[g]=x;try{return f()}finally{TXT[g]=v}};
 const parado=h=>h.replace(/ data-end="[^"]*"([^>]*)>/g,'$1>7:42').replace(/ (id|data-(a|v|k|ctl|cod|how))="[^"]*"/g,'');
