@@ -129,6 +129,9 @@ cena:{nome:'A Cena que se Desfaz',lema:'O que a Bíblia diz, e o que a gente ima
  prox(S){const s=S.st;if(s.ph==='monta')s.ph='cheia';else if(s.ph==='cheia'){s.ph='desfaz';const c=this.c(S);for(const i of s.in)give(S,i,(s.ch[i]||[]).filter(x=>c.e[x][3]).length)}},
  ctl:S=>S.st.ph==='desfaz'?[{b:'Outra cena',a:'de-novo'}]:[{b:S.st.ph==='monta'?'Acender as luzes':'Desfazer o que não está no texto',a:'prox'}]}
 };
+// abertura: a história do jogo, contada antes da primeira rodada
+const abertura=S=>{const a=TXT.abertura[S.g];return`<div class="wide abre"><div class="medalha">${ic(a.i)}</div><div class="conto"><h1>${esc(a.t)}</h1>${a.p.map((t,i)=>`<p class="lead" style="animation-delay:${.5+i*1.6}s">${esc(t)}</p>`).join('')}${a.r?`<p class="ref">${esc(a.r)}</p>`:''}</div></div>`};
+const ctlDe=S=>S.ab?[{b:S.g==='cofre'?'Começar o tempo':'Começar',a:'abrir'}]:G[S.g].ctl(S);
 const GS=['testemunha','caravana','lugar','cofre','linha','cena'];
 function begin(S,g){S.g=g;S.fin=0;S.n++;G[g].start(S);S.st.in=[...S.O];S.st.p0=Object.fromEntries(S.O.map(i=>[i,S.P[i].p]))}
 // placar no fim de cada rodada e pódio da estação
@@ -137,6 +140,6 @@ const placar=S=>`<div class="placar"><b>Placar</b>${rank(S).map(i=>{const d=S.P[
 function podio(S){const l=rank(S).filter(i=>S.P[i].p>0),c=l.filter(i=>lugarDe(S,i)===1);if(!c.length)return'<div class="wide"><h1>Ainda não há pontos</h1></div>';const top=l.slice(0,3),o=top.length>1?[top[1],top[0],...top.slice(2)]:top;
  return`<div class="wide"><h1>${c.length>1?'Empate no topo!':esc(nm(S,c[0]))+' venceu!'}</h1><p class="lead">${c.length>1?`${esc(names(S,c))} dividem o primeiro lugar.`:'Parabéns a todos que jogaram.'}</p><div class="podio">${o.map(i=>`<div class="d${lugarDe(S,i)}"><h3>${esc(nm(S,i))}</h3><div><b>${lugarDe(S,i)}º</b><span>${Number(S.P[i].p)} ${S.P[i].p===1?'ponto':'pontos'}</span></div></div>`).join('')}</div>${l.length>3?`<div class="placar">${l.slice(3).map(i=>`<span>${lugarDe(S,i)}º ${esc(nm(S,i))}: ${Number(S.P[i].p)}</span>`).join('')}</div>`:''}</div>`}
 // toda jogada passa por aqui, no aparelho do anfitrião
-function doAct(S,id,a,v){if(!S.g||!S.P[id]||!S.st.in.includes(id))return;G[S.g].agir(S,id,a,v)}
-function doHost(S,a,v){const g=G[S.g];if(!g)return;if(a==='de-novo'){if(S.O.length>=g.min)begin(S,S.g);else return'poucos'}else if(a==='prox')g.prox(S,v);else g.host?.(S,a)}
-if(typeof module!=='undefined')module.exports={G,GS,begin,doAct,doHost,ended,placar,podio};
+function doAct(S,id,a,v){if(!S.g||S.ab||!S.P[id]||!S.st.in.includes(id))return;G[S.g].agir(S,id,a,v)}
+function doHost(S,a,v){const g=G[S.g];if(!g)return;if(S.ab){if(a==='abrir'){S.ab=0;if(S.g==='cofre')g.prox(S)}return}if(a==='de-novo'){if(S.O.length>=g.min)begin(S,S.g);else return'poucos'}else if(a==='prox')g.prox(S,v);else g.host?.(S,a)}
+if(typeof module!=='undefined')module.exports={G,GS,begin,doAct,doHost,ended,placar,podio,abertura,ctlDe};

@@ -1,0 +1,29 @@
+// Trilhas feitas para a Estação, tocadas nota por nota pelo navegador: sem arquivos de áudio e sem música de outros autores.
+// Cada compasso tem 16 passos. bx: baixo, me: melodia (semitons acima da raiz), bu: bumbo, ch: chocalho, tc: o "tchan" no fim da frase
+{
+const _=null,x=1;
+const TRILHA={
+cofre:{bpm:92,raiz:45,ac:[0,0,-4,1],bx:[0,_,_,_,_,_,0,_,_,_,_,_,0,_,_,_],me:[0,_,3,_,6,_,3,_,0,_,3,_,7,_,6,_],bu:[x,_,_,x,_,_,_,_,x,_,_,x,_,_,_,_],ch:[_,_,x,_,_,_,x,_,_,_,x,_,_,_,x,_],on:'triangle',oi:24,tc:[0,6,11],vol:.8},
+testemunha:{bpm:100,raiz:43,ac:[0,0,5,-1],bx:[0,_,_,_,3,_,_,_,6,_,_,_,5,_,_,_],me:[_,_,7,_,_,_,6,_,_,_,_,_,3,_,_,_],bu:[x,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_],ch:[_,_,_,_,x,_,_,_,_,_,_,_,x,_,_,_],on:'triangle',oi:24,tc:[0,3,8],vol:.75},
+caravana:{bpm:104,raiz:50,ac:[0,0,1,0],bx:[0,_,_,_,_,_,0,_,0,_,_,_,_,_,_,_],me:[0,_,1,_,4,_,5,4,1,_,4,_,1,_,0,_],m2:[7,_,8,_,7,_,5,_,4,_,5,4,1,_,0,_],bu:[x,_,_,_,_,_,_,_,x,_,_,_,_,_,_,_],ch:[_,_,x,_,_,_,x,_,_,_,_,_,x,_,x,_],on:'sawtooth',oi:12,vol:.55},
+lugar:{bpm:66,raiz:48,ac:[0,-4,-7,-2],bx:[0,_,_,_,_,_,_,_,7,_,_,_,_,_,_,_],me:[0,_,7,_,12,_,15,_,12,_,7,_,_,_,_,_],bu:[],ch:[],on:'sine',oi:12,vol:.9},
+linha:{bpm:56,raiz:52,ac:[0,5,-3,-5],bx:[0,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_],me:[12,_,_,_,_,_,19,_,_,_,16,_,_,_,_,_],m2:[_,_,14,_,_,_,_,_,21,_,_,_,_,_,19,_],bu:[],ch:[],on:'sine',oi:12,vol:.8},
+cena:{bpm:84,raiz:53,ac:[0,-3,5,-5],bx:[0,_,_,_,_,_,7,_,_,_,_,_,_,_,_,_],me:[12,_,16,_,19,_,_,_,16,_,14,_,12,_,_,_],m2:[19,_,_,_,16,_,14,_,12,_,_,_,14,_,_,_],bu:[],ch:[],on:'triangle',oi:12,vol:.6}};
+let ac,saida,filtro,ruido,relogio=0,T=null,passo=0,prox=0,quem='',ritmo=1;
+const hz=m=>440*2**((m-69)/12);
+function abrir(){if(ac)return;ac=new AudioContext();saida=ac.createGain();saida.gain.value=0;filtro=ac.createBiquadFilter();filtro.type='lowpass';filtro.frequency.value=2400;const eco=ac.createDelay(1),volta=ac.createGain(),mix=ac.createGain();eco.delayTime.value=.33;volta.gain.value=.32;mix.gain.value=.3;
+ filtro.connect(saida);filtro.connect(eco);eco.connect(volta).connect(eco);eco.connect(mix).connect(saida);saida.connect(ac.destination);ruido=ac.createBuffer(1,ac.sampleRate*.1,ac.sampleRate);const d=ruido.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)}
+function nota(f,t,d,tipo,v,f2){const o=ac.createOscillator(),g=ac.createGain();o.type=tipo;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(filtro);o.start(t);o.stop(t+d+.03)}
+function chiado(t,v){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=ruido;g.gain.value=v;s.connect(g).connect(saida);s.start(t);s.stop(t+.06)}
+function tocar(p,t){const i=p%16,c=Math.floor(p/16),r=T.raiz+T.ac[c%4],b=T.bx[i],m=(c%2&&T.m2||T.me)[i],lento=T.bpm<70;if(b!=null)nota(hz(r+b-12),t,lento?2.4:.55,'triangle',.3);if(m!=null)nota(hz(r+m+T.oi),t,lento?1.7:T.on==='sawtooth'?.3:.24,T.on,T.on==='sawtooth'?.055:.12);
+ if(T.bu[i])nota(120,t,.2,'sine',.5,42);if(T.ch[i])chiado(t,.05);if(T.tc&&c%4===3&&(i===8||i===11||i===14))for(const n of T.tc)nota(hz(r+n),t,i===14?1.3:.28,'sawtooth',.085)}
+function girar(){if(!T||!ac)return;const d=60/(T.bpm*ritmo)/4;if(prox<ac.currentTime)prox=ac.currentTime+.06;while(prox<ac.currentTime+.35){tocar(passo++,prox);prox+=d}
+ saida.gain.setTargetAtTime(T.vol*(self.speechSynthesis?.speaking?.4:1.05),ac.currentTime,.25)}
+self.MUSICA={
+ // toca a trilha do jogo g; chamar de novo com o mesmo jogo não recomeça
+ toca(g){if(!TRILHA[g])return this.para();try{abrir();if(ac.state==='suspended')ac.resume();if(quem!==g){quem=g;T=TRILHA[g];passo=0;ritmo=1;prox=ac.currentTime+.1}if(!relogio)relogio=setInterval(girar,90)}catch{}},
+ para(){T=null;quem='';clearInterval(relogio);relogio=0;if(ac)saida.gain.setTargetAtTime(0,ac.currentTime,.25)},
+ // o relógio apertando: a trilha acelera
+ pressa(r){ritmo=r},
+ get tocando(){return quem},get volume(){return ac?saida.gain.value:0}};
+}

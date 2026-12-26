@@ -9,7 +9,7 @@ Jogar: https://sidneial1969.github.io/estacao-biblica/
 - **Num aparelho só:** passando de mão em mão.
 - Três níveis (Crianças, Família e Mestre), e ajuda extra para quem entra como criança.
 
-Arquivos: `textos-pt.js` (histórias e perguntas), `jogos.js` (regras), `arte.js` (cenários), `icones.js` (silhuetas), `estacao.js` (telas e ligação entre aparelhos).
+Arquivos: `textos-pt.js` (histórias e perguntas), `jogos.js` (regras), `musica.js` (trilhas próprias, tocadas pelo navegador), `arte.js` (cenários), `icones.js` (silhuetas), `estacao.js` (telas e ligação entre aparelhos).
 
 Desenvolvimento: Sidnei de Almeida
 
