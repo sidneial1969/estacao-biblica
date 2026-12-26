@@ -12,7 +12,7 @@ const AGAIN=[{b:'Jogar outra vez',a:'de-novo'}],W=t=>({p:t}),plain=t=>t.normaliz
 const clock=e=>`<div class="clock" data-end="${Number(e)}" role="timer"></div>`;
 
 const G={
-testemunha:{nome:'A Testemunha Falsa',lema:'Alguém recebeu um detalhe errado. Quem?',min:3,como:["Cada um recebe um detalhe secreto da mesma história. O detalhe de um de vocês está errado.", "Quando todos leem, começa o relógio. Contem o que viram, na ordem da tela, e façam perguntas. Ainda não vale abrir a Bíblia.", "Depois, cada um vota em quem está com a versão falsa. Nem ela sabe que é ela, por isso dá para votar em si mesmo.", "No nível Mestre é diferente: a testemunha falsa sabe e tenta enganar todo mundo."],
+testemunha:{nome:'A Testemunha Falsa',rodadas:1,lema:'Alguém recebeu um detalhe errado. Quem?',min:3,como:["Cada um recebe um detalhe secreto da mesma história. O detalhe de um de vocês está errado.", "Quando todos leem, começa o relógio. Contem o que viram, na ordem da tela, e façam perguntas. Ainda não vale abrir a Bíblia.", "Depois, cada um vota em quem está com a versão falsa. Nem ela sabe que é ela, por isso dá para votar em si mesmo.", "No nível Mestre é diferente: a testemunha falsa sabe e tenta enganar todo mundo."],
  fim:"A rodada termina quando todos votam. A tela mostra quem estava com o detalhe errado, como foi de verdade e onde conferir na Bíblia.",
  ganha:["Quem votou na testemunha falsa ganha 2 pontos.", "Se ela receber metade dos votos ou menos, ela escapa e ganha 3 pontos."],
  start(S){const s=fresh(S,'t',range(TXT.testemunha.length)),h=TXT.testemunha[s],f=h.f[S.lv-1],o=shuffle(S.O),v=shuffle(range(h.v.length).filter(i=>i!==f[3])),a={};o.slice(1).forEach((id,i)=>a[id]=v[i%v.length]);a[o[0]]=-1;S.st={ph:'ver',l:S.lv,s,a,liar:o[0],ord:shuffle(S.O),ok:{},vt:{},hi:{}}},
@@ -32,7 +32,7 @@ testemunha:{nome:'A Testemunha Falsa',lema:'Alguém recebeu um detalhe errado. Q
   if(a==='voto'&&s.ph==='voto'&&s.in.includes(v)&&s.vt[id]===undefined){s.vt[id]=v;if(all(S,s.vt))this.prox(S)}
   if(a==='dica'&&isKid(S,id)&&!s.hi[id])s.hi[id]=shuffle(s.in.filter(i=>i!==id&&i!==s.liar))[0]},
  prox(S){const s=S.st;if(s.ph==='ver'){s.ph='fala';s.end=secs(45+s.in.length*20)}else if(s.ph==='fala')s.ph='voto';else if(s.ph==='voto'){s.ph='fim';s.win=s.in.filter(i=>s.vt[i]===s.liar&&(i!==s.liar||s.l<3));s.win.forEach(i=>give(S,i,2));const n=Object.keys(s.vt).length;s.esc=n>0&&count(s.vt,s.liar)<=n/2;if(s.esc)give(S,s.liar,3)}},
- ctl:S=>S.st.ph==='fim'?AGAIN:[{b:{ver:'Todos leram: conversar',fala:'Ir para a votação',voto:'Encerrar a votação'}[S.st.ph],a:'prox'}]},
+ ctl:S=>S.st.ph==='fim'?[{b:'Próxima rodada',a:'de-novo'}]:[{b:{ver:'Todos leram: conversar',fala:'Ir para a votação',voto:'Encerrar a votação'}[S.st.ph],a:'prox'}]},
 
 caravana:{nome:'A Caravana',lema:'Uma viagem, muitas crises, todos juntos.',min:1,como:["Vocês viajam juntos, com água, pão e fé. A partir da segunda parada, cada trecho gasta 1 de água e 1 de pão.", "Em cada parada há uma crise da Bíblia. Todos votam no que fazer, e a maioria decide. No empate, vale o voto do guia.", "Depois, o guia da vez responde uma pergunta. Ela não vale pontos, mas, se ele acertar, a caravana ganha mantimentos. O guia muda a cada parada.", "Quem é criança recebe perguntas do nível Crianças."],
  fim:"O jogo termina na última parada, ou antes, se água, pão ou fé chegar a zero.",
@@ -64,7 +64,7 @@ caravana:{nome:'A Caravana',lema:'Uma viagem, muitas crises, todos juntos.',min:
   else if(s.ph==='resp'){s.gd++;if(s.i+1>=this.R(S).p.length){s.ph='fim';s.win=1;s.in.forEach(i=>give(S,i,3))}else{s.i++;this.crise(S)}}},
  ctl:S=>S.st.ph==='rota'?[...(S.st.sel>=0?[{b:'Partir nesta rota',a:'prox'}]:[]),...TXT.caravana.map((r,i)=>({b:r.t,a:'rota',v:i,cel:1,on:S.st.sel===i}))]:S.st.ph==='fim'?AGAIN:[{b:{crise:'Encerrar a votação',efeito:'Continuar',perg:'Pular a pergunta',resp:'Seguir viagem'}[S.st.ph],a:'prox'}]},
 
-lugar:{nome:'No Lugar Dele',lema:'A decisão é sua. De quem era a história?',min:2,como:["Uma pessoa é o protagonista da vez. Ela vive uma situação da Bíblia sem saber de quem é.", "Ela escolhe em segredo o que faria. Os outros tentam adivinhar a escolha. Vale ser sincero!", "Depois, todos tentam descobrir quem viveu aquilo na Bíblia."],
+lugar:{nome:'No Lugar Dele',rodadas:1,lema:'A decisão é sua. De quem era a história?',min:2,como:["Uma pessoa é o protagonista da vez. Ela vive uma situação da Bíblia sem saber de quem é.", "Ela escolhe em segredo o que faria. Os outros tentam adivinhar a escolha. Vale ser sincero!", "Depois, todos tentam descobrir quem viveu aquilo na Bíblia."],
  fim:"A rodada termina quando a tela revela o personagem e o que ele fez. Na próxima história, o protagonista é outro. Joguem até todos passarem pelo palco.",
  ganha:["Quem adivinha a escolha ganha 1 ponto, e o protagonista ganha 1 por pessoa que acertou.", "Quem descobre o personagem ganha 2 pontos."],
  start(S){const c=fresh(S,'l',range(TXT.lugar.length).filter(i=>TXT.lugar[i].n===S.lv)),w=fresh(S,'lw',[...S.O]);S.st={ph:'esc',l:S.lv,c,who:w,co:shuffle([0,1,2]),qo:shuffle([0,1,2,3]),k2:1+rnd(3),e:{},q:{}}},
@@ -155,7 +155,7 @@ linha:{nome:'Linha do Tempo Muda',lema:'Coloquem tudo em ordem. Sem falar!',min:
  host(S,a){if(a==='desfaz'&&S.st.ph==='mesa')S.st.line.pop()},
  ctl:S=>S.st.ph==='fim'?AGAIN:[...(S.st.line.length?[{b:'Devolver a última carta',a:'desfaz'}]:[]),{b:'Encerrar e revelar',a:'prox'}]},
 
-cena:{nome:'A Cena que se Desfaz',lema:'O que a Bíblia diz, e o que a gente imagina.',min:1,como:["O teatro de sombras começa vazio. Cada um escolhe as peças que acha que estão no texto daquela história.", "Quando todos terminam, a cena aparece completa.", "Conversem: o que vai sumir? Então tudo o que não está no texto se desfaz.", "No nível Mestre, as peças são bem mais difíceis de julgar."],
+cena:{nome:'A Cena que se Desfaz',rodadas:1,lema:'O que a Bíblia diz, e o que a gente imagina.',min:1,como:["O teatro de sombras começa vazio. Cada um escolhe as peças que acha que estão no texto daquela história.", "Quando todos terminam, a cena aparece completa.", "Conversem: o que vai sumir? Então tudo o que não está no texto se desfaz.", "No nível Mestre, as peças são bem mais difíceis de julgar."],
  fim:"A rodada termina quando a cena se desfaz. A tela explica cada peça e diz onde conferir.",
  ganha:["Cada peça sua que fica na cena vale 1 ponto. As que somem não tiram pontos."],
  start(S){const c=fresh(S,'c',range(TXT.cena.length)),E=TXT.cena[c].e,pal={};for(const id of S.O){const k=isKid(S,id),l=k?1:S.lv,n=k||l===1?4:6,p=range(E.length).filter(i=>E[i][0]<=l),t=shuffle(p.filter(i=>E[i][3])),f=shuffle(p.filter(i=>!E[i][3]));let a=[...t.slice(0,2),...f.slice(0,2)];a=[...a,...shuffle(p.filter(i=>!a.includes(i))).slice(0,n-a.length)];pal[id]=shuffle(a)}S.st={ph:'monta',l:S.lv,c,pal,ch:{},ok:{}}},
@@ -176,6 +176,8 @@ cena:{nome:'A Cena que se Desfaz',lema:'O que a Bíblia diz, e o que a gente ima
 const abertura=S=>{const a=TXT.abertura[S.g];return`<div class="wide abre"><div class="medalha">${ic(a.i)}</div><div class="conto"><h1>${esc(a.t)}</h1>${a.p.map((t,i)=>`<p class="lead" style="animation-delay:${.5+i*1.6}s">${esc(t)}</p>`).join('')}${a.r?`<p class="ref">${esc(a.r)}</p>`:''}</div></div>`};
 const ctlDe=S=>S.ab?[{b:'Começar',a:'abrir'}]:G[S.g].ctl(S);
 const GS=['testemunha','caravana','lugar','cofre','linha','cena'];
+// cada jogo começa do zero; nos jogos de rodadas curtas (rodadas:1), os pontos somam de uma rodada para a outra
+const zera=S=>{for(const i of S.O)S.P[i].p=0};
 function begin(S,g){S.g=g;S.fin=0;S.n++;G[g].start(S);S.st.in=[...S.O];S.st.p0=Object.fromEntries(S.O.map(i=>[i,S.P[i].p]))}
 // placar no fim de cada rodada e pódio da estação
 const ended=S=>!!S.g&&['fim','desfaz'].includes(S.st.ph),rank=S=>[...S.O].sort((a,b)=>S.P[b].p-S.P[a].p),lugarDe=(S,id)=>1+S.O.filter(i=>S.P[i].p>S.P[id].p).length;
@@ -184,5 +186,5 @@ function podio(S){const l=rank(S).filter(i=>S.P[i].p>0),c=l.filter(i=>lugarDe(S,
  return`<div class="wide"><h1>${c.length>1?'Empate no topo!':esc(nm(S,c[0]))+' venceu!'}</h1><p class="lead">${c.length>1?`${esc(names(S,c))} dividem o primeiro lugar.`:'Parabéns a todos que jogaram.'}</p><div class="podio">${o.map(i=>`<div class="d${lugarDe(S,i)}"><h3>${esc(nm(S,i))}</h3><div><b>${lugarDe(S,i)}º</b><span>${Number(S.P[i].p)} ${S.P[i].p===1?'ponto':'pontos'}</span></div></div>`).join('')}</div>${l.length>3?`<div class="placar">${l.slice(3).map(i=>`<span>${lugarDe(S,i)}º ${esc(nm(S,i))}: ${Number(S.P[i].p)}</span>`).join('')}</div>`:''}</div>`}
 // toda jogada passa por aqui, no aparelho do anfitrião
 function doAct(S,id,a,v){if(!S.g||S.ab||!S.P[id]||!S.st.in.includes(id))return;G[S.g].agir(S,id,a,v)}
-function doHost(S,a,v){const g=G[S.g];if(!g)return;if(S.ab){if(a==='abrir'){S.ab=0}return}if(a==='de-novo'){if(S.O.length>=g.min)begin(S,S.g);else return'poucos'}else if(a==='prox')g.prox(S,v);else g.host?.(S,a,v)}
-if(typeof module!=='undefined')module.exports={G,GS,begin,doAct,doHost,ended,placar,podio,abertura,ctlDe};
+function doHost(S,a,v){const g=G[S.g];if(!g)return;if(S.ab){if(a==='abrir'){S.ab=0}return}if(a==='de-novo'){if(S.O.length<g.min)return'poucos';if(!g.rodadas)zera(S);begin(S,S.g)}else if(a==='prox')g.prox(S,v);else g.host?.(S,a,v)}
+if(typeof module!=='undefined')module.exports={G,GS,begin,doAct,doHost,zera,ended,placar,podio,abertura,ctlDe};
