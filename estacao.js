@@ -4,7 +4,7 @@ const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',newId=n=>[...crypto.getRandomValues(n
 const WEB=self.ESTACAO_WEB??/(^|\.)(github\.io|localhost)$/.test(location.hostname),BASE=location.href.split('#')[0];
 let S=null,ME=null,priv=null,privPh='',off=0,voz=store.get('voz')!==false; // S: a sala. ME: meu jogador, quando jogo neste aparelho
 $('hall').innerHTML=HALL();
-const VERSAO='2.2',ATUALIZADA='25/12/2026 23:25';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
+const VERSAO='2.3',ATUALIZADA='25/12/2026 23:29';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
 
 /* ---------- ligação entre aparelhos ----------
    A mesma do Bingo: três servidores públicos de mensagens ao mesmo tempo (basta um funcionar), com tudo criptografado por uma chave tirada do código da sala. */
@@ -37,6 +37,15 @@ const cheia=()=>document.fullscreenElement||document.webkitFullscreenElement,pod
 function fsL(){const c=!!cheia(),t=c?'Sair da tela cheia':'Tela cheia';for(const b of document.querySelectorAll('.fs')){b.hidden=!podeFS;b.title=t;b.setAttribute('aria-label',t);const s=b.querySelector('span');if(s)s.textContent=t;b.querySelector('path').setAttribute('d',c?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')}}
 async function fsT(){const d=document,e=d.documentElement;try{cheia()?await(d.exitFullscreen||d.webkitExitFullscreen).call(d):await(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}catch{}fsL()}
 for(const v of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(v,fsL);for(const b of document.querySelectorAll('.fs'))b.onclick=fsT;fsL();
+
+/* ---------- instalar como aplicativo ---------- */
+const instalado=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,UA=navigator.userAgent,meu=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1?'i-ios':/Android/.test(UA)?'i-and':'i-pc';
+let convite=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();convite=e;$('inst-ja').hidden=false});
+addEventListener('appinstalled',()=>{convite=null;$('d-inst').close();for(const b of document.querySelectorAll('.inst'))b.hidden=true});
+for(const b of document.querySelectorAll('.inst')){b.hidden=instalado;b.onclick=()=>{$('d-inst').showModal();$('d-inst').scrollTop=0}}
+// o aparelho de quem está lendo vem primeiro, em destaque
+{const m=$(meu);m.classList.add('meu');$('i-ios').parentNode.insertBefore(m,$('i-ios').parentNode.querySelector('section'))}
+$('inst-ja').onclick=async()=>{if(!convite)return;const c=convite;convite=null;$('inst-ja').hidden=true;try{await c.prompt()}catch{}};
 
 /* ---------- telas ---------- */
 const show=id=>{for(const m of['home','app','phone','join'])$(m).hidden=m!==id};
