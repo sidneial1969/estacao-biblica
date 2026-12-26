@@ -1,7 +1,7 @@
 // Exemplos de telas para as instruções. São desenhados pelas mesmas funções dos jogos, com uma partida de mentira.
 // As histórias daqui (TXT.exemplo) não entram nas partidas, para não entregar respostas.
 {
-const N={a:'Ana',b:'Pedro',c:'Lia'},sala=(g,st,p={})=>({mode:'tv',lv:2,xt:0,g,n:0,fin:0,used:{},O:['a','b','c'],P:Object.fromEntries(Object.entries(N).map(([i,n])=>[i,{n,k:0,p:p[i]||0}])),st:{in:['a','b','c'],p0:{},l:2,...st}});
+const N={a:'Ana',b:'Pedro',c:'Lia'},sala=(g,st,p={})=>({mode:'tv',lv:2,xt:0,g,n:0,fin:0,used:{},O:['a','b','c'],tn:{0:'Os Valentes',1:'Equipe da Lia'},P:Object.fromEntries(Object.entries(N).map(([i,n])=>[i,{n,k:0,p:p[i]||0}])),st:{in:['a','b','c'],p0:{},l:2,...st}});
 const E={
 testemunha(){const b={s:0,a:{a:0,b:-1,c:1},liar:'b',ord:['a','c','b'],ok:{},vt:{},hi:{}};return[
  ['Cada celular mostra um detalhe secreto. Um deles está errado.',sala('testemunha',{...b,ph:'ver'}),'b'],
@@ -20,8 +20,9 @@ lugar(){const b={c:0,who:'a',co:[1,0,2],qo:[2,0,3,1],k2:1,e:{},q:{}};return[
  ['A tela revela o personagem e o que ele fez.',sala('lugar',{...b,ph:'fim',q:{a:0,b:0,c:2}},{a:3,b:3})]]},
 cofre(){const lk=TXT.exemplo.cofre,r=(ids,k)=>({ids,lk:[lk,lk,lk],k,rev:0,bad:'',tv:0,ult:''}),b={k:0,qt:0,eq:0,venc:-1,end:0};return[
  ['Escolham como jogar: todos juntos ou em grupos.',sala('cofre',{...b,ph:'intro'})],
- ['A tela mostra a tranca, e cada celular mostra só algumas pistas. Descubram e digitem a senha.',sala('cofre',{...b,ph:'jogo',sl:[r(['a','b','c'],0)]}),'a'],
- ['Na corrida, a tela mostra só a barra de progresso de cada grupo.',sala('cofre',{...b,ph:'jogo',eq:2,nota:'O grupo do Leão avançou!',sl:[r(['a'],2),r(['b','c'],1)]})]]},
+ ['Em grupos, cada equipe escolhe o seu nome pelo celular. Ele aparece na tela.',sala('cofre',{...b,ph:'times',eq:2,gr:{a:0,b:1,c:1}}),'a'],
+ ['Todos juntos: a tela mostra a tranca, e cada celular mostra só algumas pistas. Descubram e digitem a senha.',sala('cofre',{...b,ph:'jogo',sl:[r(['a','b','c'],0)]}),'a'],
+ ['Na corrida, a tela mostra só a barra de progresso de cada equipe.',sala('cofre',{...b,ph:'jogo',eq:2,nota:'Avançou: Os Valentes!',sl:[r(['a'],2),r(['b','c'],1)]})]]},
 linha(){const i=t=>TXT.linha.findIndex(e=>e[1]===t),x=i('Deus cria o mundo'),y=i('Davi vence Golias'),z=i('Jesus nasce em Belém'),b={h:{a:[x],b:[y],c:[z]},ev:[x,y,z]};return[
  ['Cada um recebe a sua carta. Sem falar, toque em "Colocar agora" quando achar que é a sua vez.',sala('linha',{...b,ph:'mesa',line:[['a',x]]}),'b'],
  ['No fim, as cartas viram e mostram o lugar certo de cada uma.',sala('linha',{...b,ph:'fim',line:[['a',x],['c',z],['b',y]]},{a:1})]]},
