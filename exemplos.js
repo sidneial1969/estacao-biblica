@@ -31,6 +31,13 @@ cena(){const b={c:0,pal:{a:[2,0,3,1],b:[0,3,1,2],c:[1,2,0,3]},ch:{a:[0]},ok:{}},
  ['A cena aparece completa. O que será que vai sumir?',sala('cena',{...b,ph:'cheia',ch:t})],
  ['O que não está no texto se desfaz, e a tela explica cada peça. No celular, cada um vê o que errou.',sala('cena',{...b,ph:'desfaz',ch:t},{a:1,b:1,c:2}),'b'],
  ['Modo Extremo: quem terminar primeiro acende as luzes, e a escolha acaba para todos.',sala('cena',{...b,ph:'monta',x:1,l:3,mx:{a:3},ch:{a:[0,1,3]}}),'a']]}};
+E.nuvem=()=>{const pe=(a,b,c)=>[{ids:['a'],pos:a[0],mana:a[1]},{ids:['b'],pos:b[0],mana:b[1]},{ids:['c'],pos:c[0],mana:c[1]}],q={q:-1,o:[1,0,2],fora:[]},b={i:4,eq:0,qt:0,sig:2,noite:0,cx:5,cd:5,jo:{},res:[],end:1},j={0:{n:0},1:{n:2,...q,ok:1},2:{n:1,...q,ok:0}};return[
+ ['Escolham como jogar: cada um por si ou em equipes.',sala('nuvem',{...b,ph:'intro',pe:[]})],
+ ['A nuvem dá um sinal. Em segredo, cada um decide: acampar ou andar.',sala('nuvem',{...b,ph:'marcha',jo:{0:{n:0}},pe:pe([5,1],[3,2],[4,1])}),'b'],
+ ['Quem quer andar responde uma pergunta na hora. Se errar e tiver maná, tenta de novo.',sala('nuvem',{...b,ph:'marcha',jo:{0:{n:0},1:{n:2,...q}},pe:pe([5,1],[3,2],[4,1])}),'b'],
+ ['A nuvem se levantou: quem acertou anda. Pedro caiu em Elim, uma casa verde, e ganhou maná.',sala('nuvem',{...b,ph:'nuvem',lev:1,jo:j,pe:pe([5,1],[5,3],[4,0]),res:[{n:0,de:5,via:[5],ef:''},{n:2,ok:1,de:3,via:[3,4,5],ef:5},{n:1,ok:0,de:4,via:[4],ef:''}]}),'b'],
+ ['Se a nuvem fica parada, quem acampou ganha maná, e quem saiu sem ela volta.',sala('nuvem',{...b,noite:1,i:6,ph:'nuvem',lev:0,sig:1,jo:j,cx:5,pe:pe([5,2],[2,2],[3,0]),res:[{n:0,m:1,de:5,via:[5],ef:''},{n:2,ok:1,de:3,via:[3,2],ef:''},{n:1,ok:0,de:4,via:[4,3],ef:''}]}),'a'],
+ ['Quem entra primeiro em Canaã vence e ganha 5 pontos a mais.',sala('nuvem',{...b,ph:'fim',venc:[1],win:1,cx:15,pe:pe([12,1],[15,0],[11,2])},{a:12,b:20,c:11})]]};
 // troca o conteúdo só enquanto desenha
 const comExemplo=(g,f)=>{const x=TXT.exemplo[g],v=TXT[g];if(!x||g==='cofre')return f();TXT[g]=x;try{return f()}finally{TXT[g]=v}};
 const parado=h=>h.replace(/ data-end="[^"]*"([^>]*)>/g,'$1>7:42').replace(/ (id|data-(a|v|k|ctl|cod|how))="[^"]*"/g,'');

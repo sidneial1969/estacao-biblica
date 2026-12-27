@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-versao="2.9"><head><meta charset="utf-8">
+<html lang="pt-BR" data-versao="3.0"><head><meta charset="utf-8">
 <title>Estação Bíblica</title>
-<meta name="claude:search" content="Estação de jogos bíblicos para família e amigos, ilustrada como uma estação de trem com seis portais. Reúne dedução e blefe, caravana cooperativa, dilemas de personagens, cofre com senhas, linha do tempo em silêncio e teatro de sombras. Joga-se com TV e celulares, só online ou num aparelho, em três níveis de dificuldade.">
+<meta name="claude:search" content="Estação de jogos bíblicos para família e amigos, ilustrada como uma estação de trem com vários portais. Reúne dedução e blefe, caravana cooperativa, dilemas de personagens, cofre com senhas, linha do tempo em silêncio e teatro de sombras. Joga-se com TV e celulares, só online ou num aparelho, em três níveis de dificuldade.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="favicon.ico?v=1" sizes="32x32"><link rel="icon" href="icone.svg?v=1" type="image/svg+xml"><link rel="apple-touch-icon" href="icone-180.png?v=1">
 <link rel="manifest" href="manifest.webmanifest?v=1"><meta name="theme-color" content="#072b2b"><meta name="apple-mobile-web-app-title" content="Estação Bíblica">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Berkshire+Swash&family=Bree+Serif&family=Cinzel:wght@700&family=Limelight&family=Nunito+Sans:wght@500;700;900&family=Philosopher:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Baloo+2:wght@700&family=Berkshire+Swash&family=Bree+Serif&family=Cinzel:wght@700&family=Limelight&family=Nunito+Sans:wght@500;700;900&family=Philosopher:wght@700&display=swap">
 <style>
 :root{color-scheme:light;--bg:#0f4c4a;--dk:#072b2b;--ink:#fff;--pan:#fff;--pi:#14282a;--ac:#ffc53d;--ai:#1d1a10;--f:Limelight}
 [data-g=testemunha]{--bg:#6d1230;--dk:#3a0618;--pan:#fbe9e4;--pi:#3a0618;--ac:#ffd166;--f:"Abril Fatface"}
@@ -13,6 +13,8 @@
 [data-g=lugar]{--bg:#8f0f1c;--dk:#22070b;--pan:#fffaf0;--pi:#22070b;--ac:#ffe08a;--f:Limelight}
 [data-g=cofre]{--bg:#23404a;--dk:#0d1c22;--pan:#e4ecec;--pi:#10242b;--ac:#e59a45;--f:Cinzel}
 [data-g=linha]{--bg:#2436a8;--dk:#111b5c;--pan:#fff;--pi:#111b5c;--ac:#ff7a66;--f:Philosopher}
+[data-g=nuvem]{--bg:#2f6f9f;--dk:#14304d;--pan:#fff7e6;--pi:#3a2410;--ac:#ffcf5c;--f:"Baloo 2"}
+[data-g=nuvem] :is(h1,h2,h3){font-weight:700}
 [data-g=cena]{--bg:#3a1c4a;--dk:#1a0b24;--pan:#fff0d2;--pi:#2a1236;--ac:#ffb347;--f:"Berkshire Swash"}
 *{box-sizing:border-box;min-width:0}html{--ro:30px;scroll-padding-bottom:calc(var(--ro) + 12px)}[hidden]{display:none!important}
 body{margin:0;padding-bottom:var(--ro);background:var(--dk);color:var(--ink);font:500 17px/1.45 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
@@ -41,7 +43,7 @@ input{background:#fff;color:#14282a;border:2px solid #6b8585;font-size:18px;widt
 <svg class="hall" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMin slice" aria-hidden="true" id="hall"></svg>
 <div class="box">
 <h1>Estação Bíblica</h1>
-<p class="sub">Seis jogos para viver as histórias da Bíblia com a família e os amigos.</p>
+<p class="sub">Sete jogos para viver as histórias da Bíblia com a família e os amigos.</p>
 <button class="go" id="resume" hidden>Continuar a estação aberta</button>
 <div class="modes">
 <button id="m-tv"><b>Com a TV</b><span>A cena fica na tela grande, e cada um joga com o próprio celular.</span></button>
@@ -75,14 +77,13 @@ input{background:#fff;color:#14282a;border:2px solid #6b8585;font-size:18px;widt
 /* estação */
 .hallst{width:min(1360px,100%);display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
 .hallst.qr{grid-template-columns:minmax(0,1fr) minmax(230px,24cqi)}
-.arches{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.2cqi,18px);grid-auto-rows:1fr;align-items:stretch}
-.arch{padding:0;border-radius:200px 200px 10px 10px;overflow:hidden;background:var(--dk);color:#fff;display:flex;flex-direction:column;justify-content:flex-start;height:100%;box-shadow:0 0 0 6px #d9b26a,0 0 0 9px #0a3535;transition:box-shadow .25s}
-.arch:hover{box-shadow:0 0 0 6px #ffe3a0,0 0 0 9px #0a3535,0 0 26px 8px #ffd98a88}.arch svg{display:block;flex:none;width:100%;height:clamp(190px,30cqi,440px)}
-.arch b{font:400 min(clamp(17px,1.65cqi,25px),var(--fa,99px))/1.1 var(--f),serif;padding:12px 8px 2px;min-height:4.1em;display:grid;place-items:center}.arch span{font-size:14px;font-weight:500;padding:0 10px 14px;line-height:1.3}
+.arches{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(14px,1.7cqi,24px)}
+.arch{flex:0 0 calc((100% - 3*clamp(14px,1.7cqi,24px))/4 - 1px);padding:0;border-radius:200px 200px 10px 10px;overflow:hidden;background:var(--dk);color:#fff;display:flex;flex-direction:column;justify-content:flex-start;box-shadow:0 0 0 6px #d9b26a,0 0 0 9px #0a3535;transition:box-shadow .25s}
+.arch:hover{box-shadow:0 0 0 6px #ffe3a0,0 0 0 9px #0a3535,0 0 26px 8px #ffd98a88}.arch svg{display:block;flex:none;width:100%;height:clamp(100px,15.5vh,220px)}
+.arch b{font:400 min(clamp(17px,1.65cqi,25px),var(--fa,99px))/1.1 var(--f),serif;padding:8px 8px 2px;min-height:2.7em;display:grid;place-items:center}.arch span{font-size:14px;font-weight:500;padding:0 10px 10px;line-height:1.25}
 .side{background:#fff;color:#14282a;border-radius:16px;padding:16px;text-align:center;align-self:center;display:grid;gap:8px}.side svg{width:100%;height:auto;display:block}
 .code{font:400 clamp(24px,3cqi,42px)/1 Limelight,serif;letter-spacing:.08em}
-@container(max-width:1000px){.hallst.qr{grid-template-columns:minmax(0,1fr)}.side{order:-1;width:min(300px,100%);justify-self:center}.arches{grid-template-columns:repeat(3,minmax(0,1fr))}.arch svg{height:clamp(130px,34cqi,250px)}}
-@container(max-width:560px){.arches{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container(max-width:1000px){.hallst.qr{grid-template-columns:minmax(0,1fr)}.side{order:-1;width:min(300px,100%);justify-self:center}}@container(max-width:760px){.arch{flex-basis:calc((100% - 2*14px)/3 - 1px)}.arch svg{height:clamp(84px,21cqi,150px)}.arch span{display:none}.arch b{padding-bottom:8px}}
 .lv{display:flex;border-radius:10px;overflow:hidden;background:#fff2}.lv button{border-radius:0;background:none}.lv button[aria-pressed=true]{background:var(--ac);color:var(--ai)}
 /* painel do jogador */
 .ph{width:min(560px,100%);margin:0 auto;display:grid;gap:12px;padding-top:16px}
@@ -148,6 +149,23 @@ dialog h3{font-size:22px;margin-top:4px}dialog ul{margin:0;padding-left:1.3em;di
 .sombra.muitas figure{width:clamp(62px,8.6cqi,112px)}.sombra.muitas .ic{font-size:clamp(40px,min(6.6cqi,8.5vh),80px)}.sombra.muitas.curta .ic{font-size:clamp(38px,6.5vh,64px)}
 .ph:has(>.meio){grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.ph:has(>.meio)>:not(.meio){grid-column:1/-1}.ph button.meio{flex-direction:column;justify-content:center;text-align:center;gap:5px;padding:9px 6px;font-size:16px;line-height:1.15;min-height:92px}.ph button.fixo{position:sticky;bottom:calc(var(--ro) + 8px);z-index:1;box-shadow:0 0 0 7px var(--bg);opacity:1}.ph button.fixo:disabled{background:#8d7a99;color:#2a1236}
 .wide:has(.curta){gap:10px}@media(min-width:1000px){.wide:has(.curta) h1{font-size:44px}.sombra.curta{min-height:20vh;padding-top:10px}.sombra.curta .ic,.sombra.muitas.curta .ic{font-size:6vh}}
+/* Siga a Nuvem */
+.mapao{width:100%;display:grid;justify-items:center}.tab{display:block;width:100%;max-width:min(1180px,calc(49vh*2.222));height:auto;border-radius:clamp(14px,2.8cqi,34px);box-shadow:0 9px 0 #0a1c30,0 22px 34px #0006,inset 0 0 0 4px #fff}.menor .tab{max-width:min(1180px,calc(37vh*2.222))}
+.tab text{font:700 17px "Baloo 2","Nunito Sans",sans-serif;text-anchor:middle;fill:#4a2a10}.rot rect{fill:#fffaf0;opacity:.94}.tab .pn{font-size:17px;fill:#fff;paint-order:stroke;stroke:#0005;stroke-width:3px}
+.nuvi{animation:boia 5s ease-in-out infinite alternate}@keyframes boia{from{transform:translateY(-3px)}to{transform:translateY(5px)}}
+.s1 .nuvi{animation:mexe 1.7s ease-in-out infinite alternate}@keyframes mexe{from{transform:translate(-10px,3px) rotate(-2deg)}to{transform:translate(10px,-5px) rotate(2deg)}}
+.s2 .nuvi{animation:agita .55s ease-in-out infinite alternate}.treme .nuvi{animation:agita .22s ease-in-out infinite alternate}@keyframes agita{from{transform:translate(-8px,2px) rotate(-3deg) scale(1.02,.98)}to{transform:translate(8px,-8px) rotate(3deg) scale(.98,1.04)}}
+.foi{animation:sobe 2.6s cubic-bezier(.4,0,.2,1) both}@keyframes sobe{0%{transform:translate(var(--v))}35%{transform:translate(var(--v)) translateY(-46px)}100%{transform:translateY(-18px)}}.ficou{animation:senta .9s cubic-bezier(.3,1.6,.5,1) both}@keyframes senta{from{transform:translateY(-22px)}to{transform:translateY(12px)}}
+.chao.foi{animation:segue 2.6s cubic-bezier(.4,0,.2,1) both}@keyframes segue{0%{transform:translate(var(--v))}35%{transform:translate(var(--v)) scale(1.12)}100%{transform:none}}.chao.ficou{animation:aperta .9s ease-out both}@keyframes aperta{from{transform:scale(1.1)}}.brilho{animation:brilha 2.2s ease-in-out infinite alternate}@keyframes brilha{from{opacity:.3}to{opacity:.52}}
+.anda{animation:trilha 2s 1.5s ease-in-out both}@keyframes trilha{0%{transform:translate(var(--p0))}25%{transform:translate(var(--p1))}50%{transform:translate(var(--p2))}75%{transform:translate(var(--p3))}100%{transform:translate(var(--p4))}}.pula{animation:pulo calc(2s/var(--n)) 1.5s ease-in-out var(--n)}@keyframes pulo{50%{transform:translateY(-34px)}}
+.ntopo{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 22px;width:100%}.ntopo .lead,.ntopo .chip{margin:0}.ntopo .chip{background:var(--dk)}.ntopo .clock{font-size:clamp(34px,3.6cqi,54px)}.wide .ntopo h3{font-size:clamp(24px,2.7cqi,38px)}.ntopo .lead{font-size:clamp(16px,1.5cqi,22px)!important}
+.tribos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,46%),1fr));gap:10px;width:100%;max-width:1180px}.tribos>div{background:var(--pan);color:var(--pi);border-radius:18px;padding:8px 14px 10px;text-align:left;box-shadow:0 5px 0 var(--c2),inset 0 0 0 3px var(--c1);line-height:1.25}.tribos b{display:flex;gap:8px;align-items:center;font:700 clamp(17px,1.6cqi,22px)/1.2 "Baloo 2",sans-serif}.tribos b i{width:18px;height:18px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 28%,#fff,var(--c1) 35%,var(--c2))}.tribos p{font-size:clamp(14px,1.25cqi,17px);font-weight:700}.onde{font-size:14px;display:flex;justify-content:space-between;gap:8px;align-items:center}.mana{display:inline-flex;align-items:center;gap:4px;font-weight:900}.mana .ic{font-size:18px;color:#b8701c}.tribos .ja{background:#dff5d6}.tribos .venceu{background:#ffe9a8}
+.k0{--c1:#ff8f70;--c2:#c93a2b}.k1{--c1:#7cc4ff;--c2:#1f62b8}.k2{--c1:#ffe07a;--c2:#c98a10}.k3{--c1:#9be39a;--c2:#2b8a4b}.k4{--c1:#d9a8ff;--c2:#7a3fb8}.k5{--c1:#ffb3d1;--c2:#bf3a78}
+@container(max-width:640px){.rot{display:none}.tab .pn{font-size:21px}}.mi .tab{max-width:min(100%,800px)}.mi .menor .tab{max-width:640px}.mi .ntopo .lead{font-size:20px!important}[data-g=nuvem] .ph button,[data-g=nuvem] .ph .pan{border-radius:20px}[data-g=nuvem] .ph button{box-shadow:0 4px 0 #0b2138}
+@media(max-width:999px){.tab,.menor .tab{max-width:100%}}
+.casas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:10px}.casas>div{display:flex;gap:12px;align-items:center;border-radius:16px;padding:10px 14px}.casas .ic{font-size:34px}.casas .ref{font-size:14px}.boa{background:#d8f3d2}.ruim{background:#ffd9ce}.azul{background:#d3effa}
+/* QR Code enquanto o jogo não começa */
+.comqr{display:grid;grid-template-columns:minmax(0,1fr) clamp(170px,17cqi,250px);gap:clamp(16px,2.4cqi,40px);align-items:center;width:min(1360px,100%)}.comqr .medalha{width:clamp(90px,14cqi,190px)}.comqr .abre{gap:clamp(20px,3cqi,44px)}.comqr .side{font-size:16px;padding:14px}.comqr .code{font-size:clamp(22px,2.3cqi,34px)}@container(max-width:760px){.comqr{grid-template-columns:minmax(0,1fr)}.comqr .side{width:min(210px,100%);justify-self:center}}
 .podio{display:flex;align-items:flex-end;justify-content:center;gap:clamp(6px,1cqi,14px);width:min(760px,100%)}.podio>div{flex:1;max-width:240px}.podio h3{margin-bottom:10px;overflow-wrap:anywhere}.podio>div>div{background:#d9b26a;color:#1d1a10;border-radius:200px 200px 0 0;display:grid;align-content:center;justify-items:center;font-weight:700;padding:20px 6px 8px}.podio b{font:400 clamp(34px,5cqi,64px)/1.1 Limelight,serif}.d1>div{height:clamp(190px,38vh,340px);background:var(--ac)!important}.d2>div{height:clamp(150px,29vh,260px)}.d3>div{height:clamp(125px,22vh,200px)}
 .lead{margin-inline:auto}.mapa{max-height:25vh}
 #me{order:1}#foot{order:2;position:sticky;bottom:var(--ro);z-index:2;background:var(--dk);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 20px;padding:6px 0;box-shadow:0 -6px 16px #0004}#who,#ctl{padding:7px 12px}
@@ -181,6 +199,6 @@ dialog h3{font-size:22px;margin-top:4px}dialog ul{margin:0;padding-left:1.3em;di
 <footer id="autor"><span class="x">Estação Bíblica</span><span>Feito por Sidnei de Almeida</span><span id="ver"></span><button id="atz">Atualizar</button></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="mqtt.min.js?v=202612262047"></script><script src="icones.js?v=202612262047"></script><script src="textos-pt.js?v=202612262047"></script>
-<script src="arte.js?v=202612262047"></script><script src="jogos.js?v=202612262047"></script><script src="exemplos.js?v=202612262047"></script><script src="musica.js?v=202612262047"></script><script src="estacao.js?v=202612262047"></script>
+<script src="mqtt.min.js?v=202612262225"></script><script src="icones.js?v=202612262225"></script><script src="textos-pt.js?v=202612262225"></script>
+<script src="arte.js?v=202612262225"></script><script src="jogos.js?v=202612262225"></script><script src="exemplos.js?v=202612262225"></script><script src="musica.js?v=202612262225"></script><script src="estacao.js?v=202612262225"></script>
 </body></html>
