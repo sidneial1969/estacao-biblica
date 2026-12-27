@@ -43,7 +43,7 @@ E.pastor=()=>{const n=(x,y,v,s,k,e=-1)=>({x,y,v,s,n:k,q:-1,o:k===3?[1,0,2]:[0,2]
  ['Na encruzilhada, cada placa é uma resposta. O pastor vê a certa e chama a ovelha.',sala('pastor',{...b,ph:'bif'}),'b'],
  ['O lobo recebe uma placa errada para defender, fingindo que é o pastor.',sala('pastor',{...b,ph:'bif'}),'c'],
  ['A ovelha ouve todo mundo e escolhe no celular dela.',sala('pastor',{...b,ph:'bif'}),'a'],
- ['Errou? Ela entra no vale escuro, e uma lanterna se apaga.',sala('pastor',{...b,ph:'mostra',ln:2,res:{ok:0,q:-1,v:1,ov:'a'},nos:[n(0,0,0,4,3,0),n(980,-290,1,5,2)]},{c:1})],
+ ['Errou? Ela entra no vale escuro, e 1 das 3 lanternas se apaga. O contador fica no alto da tela.',sala('pastor',{...b,ph:'mostra',ln:2,res:{ok:0,q:-1,v:1,ov:'a'},nos:[n(0,0,0,4,3,0),n(980,-290,1,5,2)]},{c:1})],
  ['No vale há outra encruzilhada. Se acertar, ela volta ao caminho certo.',sala('pastor',{...b,ph:'bif',ln:2,nos:[n(980,-290,1,5,2)]}),'a'],
  ['Quando ela chega ao aprisco, vencem a ovelha, o pastor e o rebanho.',sala('pastor',{...b,ph:'mostra',ln:2,pr:5,res:{ok:1,q:-1,v:0,ov:'a'},nos:[{...n(0,0,0,9,3),fim:1}]})],
  ['No fim, a ovelha dá o palpite, e a tela revela quem era quem.',sala('pastor',{...b,ph:'fim',win:1,pal:'b'},{a:11,b:11,c:1})]]};
