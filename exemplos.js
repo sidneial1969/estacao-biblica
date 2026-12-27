@@ -38,6 +38,15 @@ E.nuvem=()=>{const pe=(a,b,c)=>[{ids:['a'],pos:a[0],mana:a[1]},{ids:['b'],pos:b[
  ['A nuvem se levantou: quem acertou anda. Pedro caiu em Elim, uma casa verde, e ganhou maná.',sala('nuvem',{...b,ph:'nuvem',lev:1,jo:j,pe:pe([5,1],[5,3],[4,0]),res:[{n:0,de:5,via:[5],ef:''},{n:2,ok:1,de:3,via:[3,4,5],ef:5},{n:1,ok:0,de:4,via:[4],ef:''}]}),'b'],
  ['Se a nuvem fica parada, quem acampou ganha maná, e quem saiu sem ela volta.',sala('nuvem',{...b,noite:1,i:6,ph:'nuvem',lev:0,sig:1,jo:j,cx:5,pe:pe([5,2],[2,2],[3,0]),res:[{n:0,m:1,de:5,via:[5],ef:''},{n:2,ok:1,de:3,via:[3,2],ef:''},{n:1,ok:0,de:4,via:[4,3],ef:''}]}),'a'],
  ['Quem entra primeiro em Canaã vence e ganha 5 pontos a mais.',sala('nuvem',{...b,ph:'fim',venc:[1],win:1,cx:15,pe:pe([12,1],[15,0],[11,2])},{a:12,b:20,c:11})]]};
+E.pastor=()=>{const n=(x,y,v,s,k,e=-1)=>({x,y,v,s,n:k,q:-1,o:k===3?[1,0,2]:[0,2],e}),b={um:0,coop:0,ov:'a',pa:'b',lo:['c'],rb:[],ok:{},al:{c:1},ln:3,pr:1,N:5,i:2,end:1,av:'',nos:[n(0,0,0,4,3)]};return[
+ ['O jogo sorteia os papéis. Todos sabem quem é a ovelha, mas não quem é o pastor nem quem é lobo.',sala('pastor',{...b,ph:'papel'}),'c'],
+ ['Na encruzilhada, cada placa é uma resposta. O pastor vê a certa e chama a ovelha.',sala('pastor',{...b,ph:'bif'}),'b'],
+ ['O lobo recebe uma placa errada para defender, fingindo que é o pastor.',sala('pastor',{...b,ph:'bif'}),'c'],
+ ['A ovelha ouve todo mundo e escolhe no celular dela.',sala('pastor',{...b,ph:'bif'}),'a'],
+ ['Errou? Ela entra no vale escuro, e uma lanterna se apaga.',sala('pastor',{...b,ph:'mostra',ln:2,res:{ok:0,q:-1,v:1,ov:'a'},nos:[n(0,0,0,4,3,0),n(980,-290,1,5,2)]},{c:1})],
+ ['No vale há outra encruzilhada. Se acertar, ela volta ao caminho certo.',sala('pastor',{...b,ph:'bif',ln:2,nos:[n(980,-290,1,5,2)]}),'a'],
+ ['Quando ela chega ao aprisco, vencem a ovelha, o pastor e o rebanho.',sala('pastor',{...b,ph:'mostra',ln:2,pr:5,res:{ok:1,q:-1,v:0,ov:'a'},nos:[{...n(0,0,0,9,3),fim:1}]})],
+ ['No fim, a ovelha dá o palpite, e a tela revela quem era quem.',sala('pastor',{...b,ph:'fim',win:1,pal:'b'},{a:11,b:11,c:1})]]};
 // troca o conteúdo só enquanto desenha
 const comExemplo=(g,f)=>{const x=TXT.exemplo[g],v=TXT[g];if(!x||g==='cofre')return f();TXT[g]=x;try{return f()}finally{TXT[g]=v}};
 const parado=h=>h.replace(/ data-end="[^"]*"([^>]*)>/g,'$1>7:42').replace(/ (id|data-(a|v|k|ctl|cod|how))="[^"]*"/g,'');

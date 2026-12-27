@@ -4,7 +4,7 @@ const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',newId=n=>[...crypto.getRandomValues(n
 const WEB=self.ESTACAO_WEB??/(^|\.)(github\.io|localhost)$/.test(location.hostname),BASE=location.href.split('#')[0];
 let S=null,ME=null,priv=null,privPh='',off=0,voz=store.get('voz')!==false; // S: a sala. ME: meu jogador, quando jogo neste aparelho
 $('hall').innerHTML=HALL();
-const VERSAO='3.0',ATUALIZADA='26/12/2026 22:25';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
+const VERSAO='3.1',ATUALIZADA='26/12/2026 22:57';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
 
 /* ---------- ligação entre aparelhos ----------
    A mesma do Bingo: três servidores públicos de mensagens ao mesmo tempo (basta um funcionar), com tudo criptografado por uma chave tirada do código da sala. */
@@ -28,8 +28,8 @@ function falar(){if(!voz||!self.speechSynthesis)return;speechSynthesis.cancel();
 const sndL=()=>$('snd').textContent=voz?'Voz ligada':'Voz desligada';sndL();
 let mus=store.get('mus')!==false;const musL=()=>$('mus').textContent=mus?'Música ligada':'Música desligada';musL();$('mus').onclick=()=>{mus=!mus;store.set('mus',mus);musL();trilha()};
 // a trilha toca no aparelho do anfitrião (TV ou computador) da abertura até o fim da rodada; no cofre, acelera quando o tempo aperta
-function trilha(){if(!mus||!S||!isHost()||!S.g||ended(S))return MUSICA.para();MUSICA.toca(S.g);const s=S.st;if(S.g==='nuvem'&&!S.ab){const r=s.ph==='marcha'&&s.end?(s.end-Date.now())/1000:999;return MUSICA.pressa(s.ph==='olhar'?1.9:r<10?1.6:r<25?1.3:1)}const r=S.g==='cofre'&&!S.ab&&s.ph==='jogo'?G.cofre.falta(S):999;MUSICA.pressa(r<30?1.5:r<60?1.3:r<120?1.14:1)}
-function final(){if(['cofre','caravana','nuvem'].includes(S.g))(S.st.win?[523,659,784,1047,1319]:[330,311,262,196]).forEach((f,i)=>tone(f,.35+i*.16,.5,.13))}
+function trilha(){if(!mus||!S||!isHost()||!S.g||ended(S))return MUSICA.para();const s=S.st,vale=S.g==='pastor'&&!S.ab&&s.ph!=='anda'&&s.nos?.at(-1)?.v;MUSICA.toca(S.g==='pastor'&&!S.ab&&(vale||s.ph==='anda'&&MUSICA.tocando==='vale')?'vale':S.g);if(S.g==='pastor'&&!S.ab){const r=s.ph==='bif'&&s.end?(s.end-Date.now())/1000:999;return MUSICA.pressa(r<10?1.5:r<22?1.25:1)}if(S.g==='nuvem'&&!S.ab){const r=s.ph==='marcha'&&s.end?(s.end-Date.now())/1000:999;return MUSICA.pressa(s.ph==='olhar'?1.9:r<10?1.6:r<25?1.3:1)}const r=S.g==='cofre'&&!S.ab&&s.ph==='jogo'?G.cofre.falta(S):999;MUSICA.pressa(r<30?1.5:r<60?1.3:r<120?1.14:1)}
+function final(){if(['cofre','caravana','nuvem','pastor'].includes(S.g))(S.st.win?[523,659,784,1047,1319]:[330,311,262,196]).forEach((f,i)=>tone(f,.35+i*.16,.5,.13))}
 $('snd').onclick=()=>{voz=!voz;store.set('voz',voz);sndL();voz?falar():self.speechSynthesis?.cancel()};
 
 /* ---------- tela cheia ---------- o botão só aparece onde o aparelho permite (o Safari do iPhone não permite) */
@@ -96,7 +96,7 @@ function commit(){chegou(S);S.host=undefined;store.set('sala',S);store.set('sala
 function push(){if(S&&net?.host){const{host,used,...o}=S;o.ver=VERSAO;send({k:'st',s:o,t:Date.now()})}}
 function act(id,a,v){const pk=S.g&&S.st.ph;doAct(S,id,a,v);commit()}
 function hostAct(a,v){if(doHost(S,a,v)==='poucos')howTo(S.g);else commit()}
-function tick(){if(['cofre','nuvem'].includes(MUSICA.tocando))trilha();for(const e of document.querySelectorAll('[data-end]')){const r=Math.max(0,Math.ceil((+e.dataset.end-Date.now()-off)/1000)),t=e.dataset.s?String(r):`${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`;if(e.textContent!==t){e.textContent=t;if(r&&r<=10&&isHost())tone(880,0,.08,.05)}}
+function tick(){if(['cofre','nuvem','pastor','vale'].includes(MUSICA.tocando))trilha();for(const e of document.querySelectorAll('[data-end]')){const r=Math.max(0,Math.ceil((+e.dataset.end-Date.now()-off)/1000)),t=e.dataset.s?String(r):`${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`;if(e.textContent!==t){e.textContent=t;if(r&&r<=10&&isHost())tone(880,0,.08,.05)}}
  if(S&&isHost()&&S.g&&G[S.g].tick?.(S))commit()}
 setInterval(tick,300);
 

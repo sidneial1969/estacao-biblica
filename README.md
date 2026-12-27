@@ -1,6 +1,6 @@
 # Estação Bíblica
 
-Estação de jogos bíblicos para a família e os amigos: A Testemunha Falsa, A Caravana, No Lugar Dele, O Cofre do Escriba, Linha do Tempo Muda e A Cena que se Desfaz.
+Estação de jogos bíblicos para a família e os amigos: A Testemunha Falsa, A Caravana, No Lugar Dele, O Cofre do Escriba, Linha do Tempo Muda, A Cena que se Desfaz, Siga a Nuvem e A Voz do Pastor.
 
 Jogar: https://sidneial1969.github.io/estacao-biblica/
 
