@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-versao="3.6"><head><meta charset="utf-8">
+<html lang="pt-BR" data-versao="3.7"><head><meta charset="utf-8">
 <title>Estação Bíblica</title>
 <meta name="claude:search" content="Estação de jogos bíblicos para família e amigos, ilustrada como uma estação de trem com vários portais. Reúne dedução e blefe, caravana cooperativa, dilemas de personagens, cofre com senhas, linha do tempo em silêncio e teatro de sombras. Joga-se com TV e celulares, só online ou num aparelho, em três níveis de dificuldade.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -42,9 +42,8 @@ input{background:#fff;color:#14282a;border:2px solid #6b8585;font-size:18px;widt
 </style>
 <button id="ligasom" hidden>Toque aqui para ligar o som</button>
 <main id="home">
-<div class="hall" id="hall" aria-hidden="true"></div>
+<div class="hall"><div id="hall" aria-hidden="true"></div><h1><span>Estação</span> <span>Bíblica</span></h1></div>
 <div class="box">
-<h1>Estação Bíblica</h1>
 <p class="sub">Oito jogos para viver as histórias da Bíblia com a família e os amigos.</p>
 <button class="go" id="resume" hidden>Continuar a estação aberta</button>
 <div class="modes">
@@ -185,13 +184,18 @@ dialog h3{font-size:22px;margin-top:4px}dialog ul{margin:0;padding-left:1.3em;di
 #stage .crts,.mi .crts{display:none}.arch .crts{display:inline!important}
 #phone{background-image:radial-gradient(ellipse at 50% 0,#ffffff2e,#fff0 55%),radial-gradient(ellipse at 50% 110%,#0008,#0000 60%)}
 /* volume e vida: capa, portais, quadros e botões */
-.hall,.salaobg{overflow:hidden;background:#0b3b46}.cam{position:absolute;inset:-3%;width:106%;height:106%;transition:transform .35s ease-out}.cam.fundo{transform:translate(calc(var(--px,0)*-14px),calc(var(--py,0)*-8px))}.cam.salao{transform:translate(calc(var(--px,0)*-34px),calc(var(--py,0)*-18px))}.cam.livro{transform:translate(calc(var(--px,0)*46px),calc(var(--py,0)*26px))}
-.hall::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 46% 40% at 50% 92%,#041b1bf5 30%,#041b1b99 65%,#0000),linear-gradient(#0000 74%,#041b1bcc)}.salaobg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#04262b8c,#03161ae0 85%)}
-.cam.trem{transform:translate(calc(var(--px,0)*-62px),calc(var(--py,0)*-28px))}.cam.relogio{transform:translate(calc(var(--px,0)*24px),calc(var(--py,0)*14px))}.cam.trem{overflow:visible}.placa{transform-box:fill-box;transform-origin:50% 100%}@media(max-aspect-ratio:3/2){.placa{transform:translateX(-14px) scale(.8)}}@media(max-aspect-ratio:1/1) and (min-width:701px){.cam.trem{transform-origin:50% 45.2%;transform:scale(.46)}.placa{transform:none}}.vapor{transform-box:fill-box;transform-origin:50% 100%;animation:vapor 5.2s linear infinite}@keyframes vapor{0%{transform:translate(0,40px) scale(.3);opacity:0}20%{opacity:.9}100%{transform:translate(60px,-170px) scale(1.7);opacity:0}}
+.hall,.salaobg{overflow:hidden;background:#0b3b46;container-type:size}.salaobg.bgart{container-type:size}
+.cena3,.hall h1{--w:max(100cqw,177.78cqh);--cx:.5;--cy:.0698;--cr:.0506}.cena3{position:absolute;left:50%;top:0;width:var(--w);aspect-ratio:16/9;translate:-50% 0;transform:scale(1.02) translate(calc(var(--px,0)*-16px),calc(var(--py,0)*-8px));transform-origin:50% 0;transition:transform .4s ease-out}.cena3 img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pont{position:absolute;left:calc(var(--cx)*100%);top:calc(var(--w)*var(--cy));width:calc(var(--w)*var(--cr)*1.72);aspect-ratio:1;translate:-50% -50%;fill:#1c1006}
+.farol,.vap{position:absolute;border-radius:50%;left:48.3%;top:39.3%;translate:-50% -50%}.farol{width:15%;aspect-ratio:1;background:radial-gradient(#fffbe6cc,#ffe08a66 22%,#ffb84a00 68%);mix-blend-mode:screen;animation:clarao 1.6s ease-in-out infinite alternate}
+.vap{left:49.9%;top:31%;width:9%;aspect-ratio:1;background:radial-gradient(#fffaf0d9,#f3e6d280 45%,#f3e6d200 70%);animation:vapor 6.5s linear infinite}@keyframes vapor{0%{transform:translate(0,30%) scale(.25);opacity:0}12%{opacity:.85}60%{opacity:.4}100%{transform:translate(95%,-150%) scale(2.5);opacity:0}}
+.hall::after{content:'';position:absolute;inset:0;background:linear-gradient(#0000 52%,#041b1b8c 76%,#041b1bf0 96%)}.salaobg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#04262b99,#03161ae6 85%)}
+#home .hall h1{position:absolute;z-index:1;left:0;right:0;top:calc(var(--w)*var(--cy));translate:0 -50%;display:grid;grid-template-columns:1fr 1fr;column-gap:calc(var(--w)*var(--cr)*2.75);font-size:calc(var(--w)*.05);line-height:1.1;margin:0;white-space:nowrap}#home h1 span{filter:none!important}#home h1 span:first-child{text-align:right}#home h1 span:last-child{text-align:left}
+#home .box{width:min(1120px,100%);padding-block:16px;gap:12px}#home .sub{font-weight:700}@media(min-aspect-ratio:1/1){#home .sub{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#home .box{gap:10px;padding-block:10px 8px}}.modes button{padding:11px 16px 12px;gap:2px}.modes button b{font-size:21px}.modes span{font-size:14px;line-height:1.3}#home .by{font-size:12.5px;margin:0}
+@media(max-aspect-ratio:1/1){.cena3,.hall h1{--w:max(100cqw,75cqh);--cy:.298;--cr:.0837}.cena3{aspect-ratio:3/4}.farol{left:46.8%;top:42.9%;width:20%}.vap{left:49%;top:39.2%;width:12%}#home .hall h1{font-size:calc(var(--w)*.083);column-gap:calc(var(--w)*var(--cr)*2.6)}}
 .side{position:relative}.side .relo{position:absolute;left:50%;bottom:calc(100% - 4px);translate:-50% 0;width:min(134px,14vh);height:auto;filter:drop-shadow(0 8px 10px #000a)}@container(max-width:1000px){.side .relo{display:none}}
-.raios{transform-origin:800px 330px;animation:girar 70s linear infinite}@keyframes girar{to{transform:rotate(360deg)}}.flutua{animation:flutua 4.5s ease-in-out infinite alternate}@keyframes flutua{from{transform:translateY(6px)}to{transform:translateY(-12px)}}
 .poeira{position:absolute;inset:0}.poeira i{position:absolute;width:var(--t);height:var(--t);border-radius:50%;background:#fff3c4;box-shadow:0 0 9px 3px #ffd98a99;animation:poeira 9s linear infinite}@keyframes poeira{0%{transform:translate(0,60px);opacity:0}25%,70%{opacity:.9}100%{transform:translate(34px,-120px);opacity:0}}
-#home h1,.wide>h1:has(+.arches){text-shadow:none!important;color:transparent;background:linear-gradient(#fffbe6 18%,#ffd873 48%,#e09a2c 62%,#fff0b8 88%);-webkit-background-clip:text;background-clip:text;text-shadow:none;filter:drop-shadow(0 2px 0 #a8681a) drop-shadow(0 3px 0 #6b3d0a) drop-shadow(0 3px 0 #3d2004) drop-shadow(0 12px 12px #000c);padding-block:.08em}
+#home h1{color:transparent;text-shadow:none!important;filter:drop-shadow(0 2px 0 #a8681a) drop-shadow(0 3px 0 #6b3d0a) drop-shadow(0 3px 0 #3d2004) drop-shadow(0 8px 10px #000d)}#home h1 span,.wide>h1:has(+.arches){text-shadow:none!important;color:transparent;background:linear-gradient(#fffbe6 18%,#ffd873 48%,#e09a2c 62%,#fff0b8 88%);-webkit-background-clip:text;background-clip:text;text-shadow:none;filter:drop-shadow(0 2px 0 #a8681a) drop-shadow(0 3px 0 #6b3d0a) drop-shadow(0 3px 0 #3d2004) drop-shadow(0 12px 12px #000c);padding-block:.08em}
 #home .sub{text-shadow:0 2px 6px #000}.modes button{border-radius:18px;transition:transform .18s,box-shadow .18s;background:linear-gradient(#fff,#e6efec);box-shadow:inset 0 2px 0 #fff,0 7px 0 #8fa7a4,0 20px 26px #0009}.modes button:first-child{background:linear-gradient(#ffe08a,#f5ad28);box-shadow:inset 0 2px 0 #fff6d2,0 7px 0 #a0660c,0 20px 26px #0009}.modes button:hover{transform:translateY(-5px)}.modes button:active{transform:translateY(5px)}
 .arches{perspective:1500px}.arch b{padding-inline:2px!important}#ligasom{position:fixed;left:50%;bottom:calc(var(--ro) + 84px);translate:-50% 0;z-index:9;background:linear-gradient(#ffe08a,#f5ad28);color:#22130a;font-size:22px;font-weight:900;padding:16px 30px;border-radius:99px;box-shadow:0 6px 0 #a0660c,0 16px 30px #000c;animation:paira 1s ease-in-out infinite alternate}#ligasom[hidden]{display:none}
 .arch{position:relative;border:6px solid #0000;border-radius:200px 200px 20px 20px;background:linear-gradient(var(--dk),var(--dk)) padding-box,linear-gradient(150deg,#fff6cf,#e2ad48 28%,#8a5312 52%,#ffe39a 74%,#7a470e) border-box;box-shadow:0 8px 0 #5e3708,0 9px 0 1px #2b1802,0 24px 26px #000b;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out,box-shadow .25s;animation:paira 5s ease-in-out infinite alternate}.arch:nth-child(3n+1){animation-delay:-1.7s}.arch:nth-child(3n+2){animation-delay:-3.4s}.arch:nth-child(4n){animation-delay:-4.3s}@keyframes paira{from{translate:0 2px}to{translate:0 -5px}}
@@ -246,7 +250,7 @@ dialog h3{font-size:22px;margin-top:4px}dialog ul{margin:0;padding-left:1.3em;di
 #me{order:1}#foot{order:2;position:sticky;bottom:var(--ro);z-index:2;background:var(--dk);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 20px;padding:6px 0;box-shadow:0 -6px 16px #0004}#who,#ctl{padding:7px 12px}
 @media(min-width:1000px){.wide h1{font-size:clamp(30px,min(5cqi,8.4vh),76px)}.sit{font-size:clamp(20px,min(2.7cqi,4.4vh),40px)}.lead:not(.sit){font-size:clamp(18px,min(2.1cqi,3.2vh),32px)}#stage{padding-block:clamp(14px,2.6vh,40px)}.wide{gap:clamp(10px,2vh,24px)}.pan{padding-block:clamp(12px,2vh,28px)}.gigante{width:18vh;height:18vh}}
 @media(max-width:999px){#foot{position:static;box-shadow:none}}
-@media(max-width:700px){#home .box{background:linear-gradient(#0000 200px,#072b2b 380px)}.hall{height:620px}#home .box{padding-top:250px!important}}
+@media(max-width:700px) and (max-aspect-ratio:1/1){.hall{height:min(133.4vw,68vh)}#home .box{padding-top:min(104vw,51vh)!important}#home{background:#072b2b}.modes button{padding:9px 14px 10px}}
 </style>
 <section id="app" hidden>
 <div id="bar"><h2 id="ttl"></h2><div class="lv" id="lvs" role="group" aria-label="Nível"></div><button class="fs" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg><span></span></button><button id="mus"></button><button id="snd"></button><button id="back">Escolher outro jogo</button><button id="quit">Sair</button></div>
@@ -274,6 +278,6 @@ dialog h3{font-size:22px;margin-top:4px}dialog ul{margin:0;padding-left:1.3em;di
 <footer id="autor"><span class="x">Estação Bíblica</span><span>Feito por Sidnei de Almeida</span><span id="ver"></span><button id="atz">Atualizar</button></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="mqtt.min.js?v=202612290013"></script><script src="icones.js?v=202612290013"></script><script src="textos-pt.js?v=202612290013"></script>
-<script src="arte.js?v=202612290013"></script><script src="jogos.js?v=202612290013"></script><script src="exemplos.js?v=202612290013"></script><script src="musica.js?v=202612290013"></script><script src="estacao.js?v=202612290013"></script>
+<script src="mqtt.min.js?v=202612290054"></script><script src="icones.js?v=202612290054"></script><script src="textos-pt.js?v=202612290054"></script>
+<script src="arte.js?v=202612290054"></script><script src="jogos.js?v=202612290054"></script><script src="exemplos.js?v=202612290054"></script><script src="musica.js?v=202612290054"></script><script src="estacao.js?v=202612290054"></script>
 </body></html>
