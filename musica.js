@@ -1,5 +1,24 @@
 // Trilhas feitas para a Estação, tocadas nota por nota pelo navegador: sem arquivos de áudio e sem música de outros autores.
 // Cada compasso tem 16 passos. bx: baixo, me: melodia (semitons acima da raiz), bu: bumbo, ch: chocalho, tc: o "tchan" no fim da frase
+// SOM: um só motor de áudio para trilhas, toques e avisos. No iPad e no iPhone, o som só sai depois de um toque na tela,
+// e o modo silencioso cala a página, a não ser que ela se declare como reprodução de mídia (audioSession e um áudio mudo tocando)
+{
+let ctx,mudo,falaSolta=0,ja=0,tocado=0;
+const maca=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+function silencio(){const n=8000,b=new Uint8Array(44+n),d=new DataView(b.buffer),t=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));t(0,'RIFF');d.setUint32(4,36+n,true);t(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);t(36,'data');d.setUint32(40,n,true);b.fill(128,44);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+self.SOM={falou:0,aoLigar:null,
+ ctx(){return ctx||=new(self.AudioContext||self.webkitAudioContext)()},
+ ligado:()=>tocado&&ctx?.state==='running',
+ // chamada dentro de cada toque: tem de ser na hora, sem espera, senão o iPad recusa
+ solta(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+  try{const c=this.ctx();if(c.state!=='running')c.resume();if(!ja){const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0)}}catch{}
+  if(maca)try{if(!mudo){mudo=new Audio(silencio());mudo.loop=true;mudo.setAttribute('playsinline','')}if(mudo.paused)mudo.play().catch(()=>{})}catch{}
+  if(!falaSolta&&self.speechSynthesis)try{falaSolta=1;speechSynthesis.getVoices();if(!speechSynthesis.speaking){const u=new SpeechSynthesisUtterance(' ');u.lang='pt-BR';u.volume=0;speechSynthesis.speak(u)}}catch{}
+  tocado=1;if(!ja){ja=1;this.aoLigar?.()}}};
+for(const e of['touchend','click','keydown'])addEventListener(e,()=>SOM.solta(),{capture:true,passive:true});
+// ao voltar de outro aplicativo, o iPad deixa o som parado: liga de novo
+document.addEventListener('visibilitychange',()=>{if(document.hidden){mudo?.pause()}else{ja=0;falaSolta=0;ctx?.resume?.()}});
+}
 {
 const _=null,x=1;
 const TRILHA={
@@ -14,7 +33,7 @@ vale:{bpm:72,raiz:43,ac:[0,1,0,-1],bx:[0,_,_,0,_,_,_,_,0,_,_,0,_,_,_,_],me:[_,_,
 cena:{bpm:84,raiz:53,ac:[0,-3,5,-5],bx:[0,_,_,_,_,_,7,_,_,_,_,_,_,_,_,_],me:[12,_,16,_,19,_,_,_,16,_,14,_,12,_,_,_],m2:[19,_,_,_,16,_,14,_,12,_,_,_,14,_,_,_],bu:[],ch:[],on:'triangle',oi:12,vol:.6}};
 let ac,saida,filtro,ruido,relogio=0,T=null,passo=0,prox=0,quem='',ritmo=1;
 const hz=m=>440*2**((m-69)/12);
-function abrir(){if(ac)return;ac=new AudioContext();saida=ac.createGain();saida.gain.value=0;filtro=ac.createBiquadFilter();filtro.type='lowpass';filtro.frequency.value=2400;const eco=ac.createDelay(1),volta=ac.createGain(),mix=ac.createGain();eco.delayTime.value=.33;volta.gain.value=.32;mix.gain.value=.3;
+function abrir(){if(ac)return;ac=SOM.ctx();saida=ac.createGain();saida.gain.value=0;filtro=ac.createBiquadFilter();filtro.type='lowpass';filtro.frequency.value=2400;const eco=ac.createDelay(1),volta=ac.createGain(),mix=ac.createGain();eco.delayTime.value=.33;volta.gain.value=.32;mix.gain.value=.3;
  filtro.connect(saida);filtro.connect(eco);eco.connect(volta).connect(eco);eco.connect(mix).connect(saida);saida.connect(ac.destination);ruido=ac.createBuffer(1,ac.sampleRate*.1,ac.sampleRate);const d=ruido.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)}
 function nota(f,t,d,tipo,v,f2){const o=ac.createOscillator(),g=ac.createGain();o.type=tipo;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(filtro);o.start(t);o.stop(t+d+.03)}
 function chiado(t,v){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=ruido;g.gain.value=v;s.connect(g).connect(saida);s.start(t);s.stop(t+.06)}
@@ -24,7 +43,7 @@ function girar(){if(!T||!ac)return;const d=60/(T.bpm*ritmo)/4;if(prox<ac.current
  saida.gain.setTargetAtTime(T.vol*(self.speechSynthesis?.speaking?.4:1.05),ac.currentTime,.25)}
 self.MUSICA={
  // toca a trilha do jogo g; chamar de novo com o mesmo jogo não recomeça
- toca(g){if(!TRILHA[g])return this.para();try{abrir();if(ac.state==='suspended')ac.resume();if(quem!==g){quem=g;T=TRILHA[g];passo=0;ritmo=1;prox=ac.currentTime+.1}if(!relogio)relogio=setInterval(girar,90)}catch{}},
+ toca(g){if(!TRILHA[g])return this.para();try{abrir();if(ac.state!=='running')ac.resume();if(quem!==g){quem=g;T=TRILHA[g];passo=0;ritmo=1;prox=ac.currentTime+.1}if(!relogio)relogio=setInterval(girar,90)}catch{}},
  para(){T=null;quem='';clearInterval(relogio);relogio=0;if(ac)saida.gain.setTargetAtTime(0,ac.currentTime,.25)},
  // o relógio apertando: a trilha acelera
  pressa(r){ritmo=r},

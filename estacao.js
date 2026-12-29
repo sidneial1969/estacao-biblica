@@ -4,7 +4,7 @@ const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',newId=n=>[...crypto.getRandomValues(n
 const WEB=self.ESTACAO_WEB??/(^|\.)(github\.io|localhost)$/.test(location.hostname),BASE=location.href.split('#')[0];
 let S=null,ME=null,priv=null,privPh='',off=0,voz=store.get('voz')!==false; // S: a sala. ME: meu jogador, quando jogo neste aparelho
 $('hall').innerHTML=HALL();
-const VERSAO='3.4',ATUALIZADA='28/12/2026 23:02';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
+const VERSAO='3.5',ATUALIZADA='28/12/2026 23:56';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
 
 /* ---------- ligação entre aparelhos ----------
    A mesma do Bingo: três servidores públicos de mensagens ao mesmo tempo (basta um funcionar), com tudo criptografado por uma chave tirada do código da sala. */
@@ -23,14 +23,21 @@ addEventListener('visibilitychange',()=>{if(document.hidden)return;awake();net?.
 let wl;async function awake(){try{wl=await navigator.wakeLock.request('screen')}catch{}}
 
 /* ---------- som e voz ---------- */
-let ac;function tone(f,t=0,d=.25,v=.09){try{ac||=new AudioContext();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}catch{}}
-function falar(){if(!voz||!self.speechSynthesis)return;speechSynthesis.cancel();if(S.g==='linha'&&S.st.ph==='mesa'&&!S.ab)return;const t=[...$('stage').querySelectorAll('h1,h3,.lead')].filter(e=>!e.closest('.papeis')).map(e=>e.textContent.trim().replace(/([^.!?:])$/,'$1.')).join(' ');const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';const v=speechSynthesis.getVoices().find(v=>/^pt[-_]BR/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}
+function tone(f,t=0,d=.25,v=.09){try{const ac=SOM.ctx();if(ac.state!=='running')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}catch{}}
+/* a fala vai em frases curtas, uma depois da outra: o Chrome emudece com textos longos ou quando fala logo depois de um cancelamento */
+let falas=[],falaT;function calar(){clearTimeout(falaT);falas=[];self.speechSynthesis?.cancel()}
+function pedacos(t){const o=[];for(const f of t.match(/[^.!?:]+[.!?:]+["”)]*|[^.!?:]+$/g)||[]){let p=f.trim();while(p.length>150){const v=p.lastIndexOf(',',150),k=v>40?v+1:p.lastIndexOf(' ',150);if(k<1)break;o.push(p.slice(0,k).trim());p=p.slice(k).trim()}if(p)o.push(p)}return o}
+function dizer(t){if(!voz||!self.speechSynthesis)return;calar();const vs=speechSynthesis.getVoices().filter(v=>/^pt[-_]BR/i.test(v.lang)),lista=pedacos(t);let k=0,erros=0;const vez=falas=[];
+ const fala=()=>{if(falas!==vez||k>=lista.length)return;const u=new SpeechSynthesisUtterance(lista[k]);let foi=0;vez.push(u);u.lang='pt-BR';/* se uma voz falhar, tenta a próxima do aparelho */const v=vs[erros%(vs.length||1)];if(v)u.voice=v;const segue=ok=>{if(foi||falas!==vez)return;foi=1;clearTimeout(falaT);if(ok){k++;fala()}else if(++erros<4){speechSynthesis.cancel();falaT=setTimeout(fala,150)}};
+  u.onstart=()=>{SOM.falou=1;clearTimeout(falaT);falaT=setTimeout(()=>segue(true),4000+lista[k].length*160)};u.onend=()=>segue(true);u.onerror=e=>segue(/interrupted|canceled/.test(e.error)&&falas!==vez);speechSynthesis.resume();speechSynthesis.speak(u);falaT=setTimeout(()=>segue(false),3500)};
+ falaT=setTimeout(fala,120)}
+function falar(){if(!voz||!self.speechSynthesis)return;calar();if(S.g==='linha'&&S.st.ph==='mesa'&&!S.ab)return;dizer([...$('stage').querySelectorAll('h1,h3,.lead')].filter(e=>!e.closest('.papeis')).map(e=>e.textContent.trim().replace(/([^.!?:])$/,'$1.')).join(' '))}
 const sndL=()=>$('snd').textContent=voz?'Voz ligada':'Voz desligada';sndL();
 let mus=store.get('mus')!==false;const musL=()=>$('mus').textContent=mus?'Música ligada':'Música desligada';musL();$('mus').onclick=()=>{mus=!mus;store.set('mus',mus);musL();trilha()};
 // a trilha toca no aparelho do anfitrião (TV ou computador) da abertura até o fim da rodada; no cofre, acelera quando o tempo aperta
 function trilha(){if(!mus||!S||!isHost()||!S.g||ended(S))return MUSICA.para();const s=S.st,vale=S.g==='pastor'&&!S.ab&&s.ph!=='anda'&&s.nos?.at(-1)?.v;MUSICA.toca(S.g==='pastor'&&!S.ab&&(vale||s.ph==='anda'&&MUSICA.tocando==='vale')?'vale':S.g);if(S.g==='pastor'&&!S.ab){const r=s.ph==='bif'&&s.end?(s.end-Date.now())/1000:999;return MUSICA.pressa(r<10?1.5:r<22?1.25:1)}if(S.g==='nuvem'&&!S.ab){const r=s.ph==='marcha'&&s.end?(s.end-Date.now())/1000:999;return MUSICA.pressa(s.ph==='olhar'?1.9:r<10?1.6:r<25?1.3:1)}const r=S.g==='cofre'&&!S.ab&&s.ph==='jogo'?G.cofre.falta(S):999;MUSICA.pressa(r<30?1.5:r<60?1.3:r<120?1.14:1)}
 function final(){if(['cofre','caravana','nuvem','pastor'].includes(S.g))(S.st.win?[523,659,784,1047,1319]:[330,311,262,196]).forEach((f,i)=>tone(f,.35+i*.16,.5,.13))}
-$('snd').onclick=()=>{voz=!voz;store.set('voz',voz);sndL();voz?falar():self.speechSynthesis?.cancel()};
+$('snd').onclick=()=>{voz=!voz;store.set('voz',voz);sndL();voz?falar():calar()};
 
 /* ---------- tela cheia ---------- o botão só aparece onde o aparelho permite (o Safari do iPhone não permite) */
 const cheia=()=>document.fullscreenElement||document.webkitFullscreenElement,podeFS=document.fullscreenEnabled||document.webkitFullscreenEnabled;
@@ -65,7 +72,7 @@ const show=id=>{for(const m of['home','app','phone','join'])$(m).hidden=m!==id};
 const put=(el,h)=>{if(el._h===h)return false;const a=document.activeElement,k=el.contains(a)&&a.dataset?.k;el._h=h;el.innerHTML=h;if(k)[...el.querySelectorAll('[data-k]')].find(x=>x.dataset.k===k)?.focus();return true};
 const alive=id=>S.mode==='um'||id===ME||S.P[id]?.loc||Date.now()-(seen[id]||0)<21000,seen={};
 const qr=t=>{try{const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;return`<svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges" role="img" aria-label="QR Code da estação"><path d="${d}"/></svg>`}catch{return''}};
-function stationHTML(host){const withQR=host&&S.mode!=='um';return`<div class="hallst ${withQR?'qr':''}"><div class="wide" style="width:100%"><h1>Escolham o portal</h1><div class="arches">${GS.map(g=>`<button class="arch" data-g="${g}" data-how="${g}">${art(g)}<b>${G[g].nome}</b><span>${G[g].lema}</span></button>`).join('')}</div></div>${withQR?`<div class="side"><b>Leia com o celular e entre</b>${qr(BASE+'#sala-'+S.code)}<div class="code">${esc(S.code)}</div>${S.mode==='on'?'<button id="copy" style="background:#072b2b;color:#fff">Copiar o convite</button>':''}</div>`:''}</div>`}
+function stationHTML(host){const withQR=host&&S.mode!=='um';return`<div class="bgart salaobg">${HALL('e',1)}</div><div class="hallst ${withQR?'qr':''}"><div class="wide" style="width:100%"><h1>Escolham o portal</h1><div class="arches">${GS.map(g=>`<button class="arch" data-g="${g}" data-how="${g}"><i class="janela">${art(g)}</i><b>${G[g].nome}</b><span>${G[g].lema}</span></button>`).join('')}</div></div>${withQR?`<div class="side"><b>Leia com o celular e entre</b>${qr(BASE+'#sala-'+S.code)}<div class="code">${esc(S.code)}</div>${S.mode==='on'?'<button id="copy" style="background:#072b2b;color:#fff">Copiar o convite</button>':''}</div>`:''}</div>`}
 // nomes dos portais: o tamanho se ajusta à palavra mais comprida, igual nos seis, para nada ficar cortado
 const regua=document.createElement('canvas').getContext('2d');
 function caber(){let m=99;for(const b of document.querySelectorAll('.arch b')){const s=getComputedStyle(b),w=b.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight);if(w<=0)return;regua.font=`${s.fontWeight} 100px ${s.fontFamily}`;m=Math.min(m,96*w/Math.max(...b.textContent.split(' ').map(p=>regua.measureText(p).width)))}document.documentElement.style.setProperty('--fa',m.toFixed(1)+'px')}
@@ -73,7 +80,7 @@ addEventListener('resize',caber);document.fonts?.addEventListener('loadingdone',
 // antes de o jogo começar, o QR Code continua na tela: dá tempo de mais gente entrar
 const entra=h=>`<div class="comqr">${h}<aside class="side"><b>Ainda dá para entrar!</b>${qr(BASE+'#sala-'+S.code)}<div class="code">${esc(S.code)}</div></aside></div>`;
 function stageHTML(host){const h=palco(host);if(!host||S.mode==='um'||!S.g||!(S.ab||['intro','rota','times'].includes(S.st.ph)))return h;const i=h.indexOf('</svg>')+6;return h.slice(0,i)+entra(h.slice(i))}
-function palco(host){return S.g&&S.ab?art(S.g,'bgart').replace('</svg>','<rect width="800" height="500" fill="var(--dk)" opacity=".8"/></svg>')+abertura(S):S.g?art(S.g,'bgart').replace('</svg>','<rect width="800" height="500" fill="var(--dk)" opacity=".74"/></svg>')+`<div class="wide">${G[S.g].tela(S)}${ended(S)?placar(S):''}</div>`:S.fin?podio(S):stationHTML(host)}
+function palco(host){return S.g&&S.ab?art(S.g,'bgart').replace('</svg>',VEU(.74,.06)+'</svg>')+abertura(S):S.g?art(S.g,'bgart').replace('</svg>',VEU(S.g==='linha'?.66:.58,0)+'</svg>')+`<div class="wide">${G[S.g].tela(S)}${ended(S)?placar(S):''}</div>`:S.fin?podio(S):stationHTML(host)}
 function phases(el){const k=S.n+S.g+(S.ab?'ab':'')+(S.fin||'')+(S.st?.ph||'')+(S.st?.i??'')+(S.st?.k??'')+(S.g==='cofre'&&S.st?.sl?.some(r=>r.pa)?'pa':'');if(el._p===k)return false;const f=el._p!==undefined;el._p=k;return f}
 
 function blocks(l){return l.map(b=>b.visor!==undefined?(r=>`<div class="visor">${G.cofre.relogio(S,r).replace('class="clock','class="clock '+(r.tv?'trava':''))}${G.cofre.trilho(r)}${G.cofre.cova(r)}${r.bad?`<p role="status">${esc(r.bad)}</p>`:''}</div>`)(S.st.sl[b.visor]):b.h?`<h2>${esc(b.h)}</h2>`:b.p?`<div class="pan">${esc(b.p)}</div>`:b.big?`<div class="pan big">${esc(b.big)}${b.r?`<span class="ref">${esc(b.r)}</span>`:''}</div>`:b.peca?`<div class="pan peca ${b.ok===undefined?'':b.ok?'certa':'errada'}"><div class="row"><span class="des">${ic(b.i)}</span><b>${esc(b.peca)}</b>${b.ok===undefined?'':`<i>${b.ok?'Está no texto':'Não está'}</i>`}</div>${b.x?`<span>${esc(b.x)}</span><span class="ref">${esc(b.r)}</span>`:''}</div>`:b.pista?`<div class="pan"><div class="row">${b.i?`<span style="font-size:52px;display:flex">${ic(b.i)}</span>`:''}<b>${esc(b.n)}</b></div><b>${esc(b.pista)}</b><span class="ref">${esc(b.r)}</span>${b.e?`<span>${esc(b.e)}</span>`:''}</div>`:b.cod?(n=>`<form class="ph" data-cod="${b.a}" style="padding:0"><label for="${n}">${esc(b.cod)}</label><input id="${n}" class="${n}" data-k="${n}" maxlength="${Number(b.max)}" autocomplete="off" autocapitalize="${b.btn?'words':'characters'}" ${b.ex?`placeholder="${esc(b.ex)}"`:''}><button class="go">${esc(b.btn||'Tentar abrir')}</button></form>`)(b.btn?'nome-eq':'cod'):b.b?`<button class="${b.go?'go':''} ${b.on?'on':''} ${b.ctl?'ctl':''} ${b.meio?'meio':''} ${b.fixo?'fixo':''}" data-a="${esc(b.a)}" data-v="${esc(JSON.stringify(b.v??null))}" data-k="${esc(b.a+b.v)}" ${b.ctl?'data-ctl="1"':''} ${b.dis?'disabled':''} ${b.on!==undefined?`aria-pressed="${!!b.on}"`:''}>${b.i?ic(b.i):''}<span>${esc(b.b)}</span></button>`:'').join('')}
@@ -90,7 +97,10 @@ function paint(){if(!S||!isHost())return;const g=S.g,a=$('app');document.body.da
  $('me').hidden=S.mode!=='on';if(S.mode==='on')drawHand($('me'),ME);
  if(priv){if(g&&!f(priv)&&S.st.ph===privPh)drawHand($('priv').lastElementChild,priv);else closePriv()}
  if($('d-how').open)howLive();trilha();if((S.st?.err||0)>(a._bad||0)){tone(150,0,.35,.16);tone(142,.05,.4,.16)}a._bad=S.st?.err||0;
- if(phases(a)){const pa=S.g==='cofre'&&S.st.ph==='jogo'&&!S.ab&&S.st.sl.some(r=>r.pa);if(pa){[92,78,98,70,110].forEach((f,i)=>tone(f,i*.24,.34,.1));/* passos no escuro e, no fim, o achado */for(let i=0;i<7;i++)tone(i%2?62:70,3.3+i*.58,.16,.16);[392,523,659].forEach((f,i)=>tone(f,7.7+i*.13,.5,.09))}else{tone(523,0,.18);tone(784,.1,.3)}if((g||S.fin)&&!pa)falar();if(ended(S))final();scrollTo({top:0})}}
+ if(phases(a)){const pa=S.g==='cofre'&&S.st.ph==='jogo'&&!S.ab&&S.st.sl.some(r=>r.pa);if(pa){calar();[92,78,98,70,110].forEach((f,i)=>tone(f,i*.24,.34,.1));/* passos no escuro e, no fim, o achado */const ag=S.st.sl.some(r=>r.pa&&G.cofre.agua(r)),e=ag?4.6:0;if(ag){[900,620,410,260,170].forEach((f,i)=>tone(f,2.5+i*.06,.22,.1));/* bolhas */for(let i=0;i<15;i++)tone(260+(i*137)%340,3.2+i*.26,.09,.07);[180,280,430,640,940].forEach((f,i)=>tone(f,7.1+i*.06,.2,.1))}for(let i=0;i<7;i++)tone(i%2?62:70,3.3+e+i*.58,.16,.16);[392,523,659].forEach((f,i)=>tone(f,7.7+e+i*.13,.5,.09))}else{tone(523,0,.18);tone(784,.1,.3)}if((g||S.fin)&&!pa)falar();if(ended(S))final();scrollTo({top:0})}}
+// o navegador (no iPad, sempre) só solta o som depois de um toque nesta tela: até lá, um botão avisa
+function avisaSom(){const p=S&&isHost()&&(mus||voz)&&!SOM.ligado();$('ligasom').hidden=!p}
+SOM.aoLigar=()=>{setTimeout(()=>{avisaSom();if(S&&isHost()){trilha();if(S.g&&voz&&!SOM.falou&&self.speechSynthesis&&!speechSynthesis.speaking)falar()}},700)};setInterval(avisaSom,1500);
 const isHost=()=>S&&(S.mode==='um'||net?.host||S.host);
 function commit(){chegou(S);S.host=undefined;store.set('sala',S);store.set('sala-t',Date.now());store.set('usados',S.used);S.host=1;paint();push()}
 function push(){if(S&&net?.host){const{host,used,...o}=S;o.ver=VERSAO;send({k:'st',s:o,t:Date.now()})}}
@@ -143,15 +153,15 @@ function openJoin(c=''){show('join');$('jc').value=c;const m=store.get('nome');i
 /* ---------- toques ---------- */
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-cod]');if(!f)return;e.preventDefault();const i=f.querySelector('input'),v=i.value;i.value='';if(!v)return;const id=priv||(isHost()?ME:S0?.id);const a=f.dataset.cod;isHost()?act(id,a,v):send({k:'a',id,a,v,n:S.n,f:S.st.ph})});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
- if(d.est==='zerar'){zera(S);S.st.p0={};return commit()}if(d.est){closePriv();S.ab=0;S.g=null;S.st=null;S.fin=d.est==='fim'?1:0;self.speechSynthesis?.cancel();return commit()}if('close' in d)return t.closest('dialog').close();if('shut' in d)return closePriv();if(d.lv){S.lv=+d.lv;return commit()}
+ if(d.est==='zerar'){zera(S);S.st.p0={};return commit()}if(d.est){closePriv();S.ab=0;S.g=null;S.st=null;S.fin=d.est==='fim'?1:0;calar();return commit()}if('close' in d)return t.closest('dialog').close();if('shut' in d)return closePriv();if(d.lv){S.lv=+d.lv;return commit()}
  if(t.id==='play'||t.id==='playx'){S.xt=t.id==='playx'?1:0;const g=$('d-how').dataset.g;$('d-how').close();zera(S);begin(S,g);S.ab=1;return commit()}
  if(t.id==='phow')return S?.g&&howTo(S.g);if(d.how)return isHost()&&howTo(d.how);if(t.id==='addp'){$('plt').textContent='Quem vai jogar?';return plDlg()}
  if(d.tira){delete S.P[d.tira];S.O=S.O.filter(i=>i!==d.tira);$('d-p').close();return commit()}
  if(d.pl)return S.ab?0:S.g&&S.P[d.pl].loc&&d.pl!==ME?openPriv(d.pl):!S.g&&plMenu(d.pl);
  if(t.id==='copy'){const L=BASE+'#sala-'+S.code;navigator.clipboard?.writeText(`Venha jogar na Estação Bíblica! ${L} (código ${S.code})`).then(()=>t.textContent='Convite copiado',()=>t.textContent=S.code);return}
  if(d.a){const v=JSON.parse(d.v);if(isHost())return d.ctl?hostAct(d.a,v):act(priv||ME,d.a,v);send({k:'a',id:S0.id,a:d.a,v,n:S.n,f:S.st.ph,ctl:d.ctl?1:0});if(!d.ctl&&d.a!=='peca')t.classList.add('on')}});
-const outro=()=>{closePriv();S.ab=0;S.fin=0;S.g=null;S.st=null;self.speechSynthesis?.cancel();commit()};$('back').onclick=outro;
-const encerra=()=>{closePriv();self.speechSynthesis?.cancel();aba(0);if(S.mode!=='um'){send({k:'fim'});store.set('sala',null)}const n=net;net=null;setTimeout(()=>n?.cl.forEach(x=>x.end(true)),1000);S=null;MUSICA.para();document.body.dataset.g='';home()};
+const outro=()=>{closePriv();S.ab=0;S.fin=0;S.g=null;S.st=null;calar();commit()};$('back').onclick=outro;
+const encerra=()=>{closePriv();calar();aba(0);if(S.mode!=='um'){send({k:'fim'});store.set('sala',null)}const n=net;net=null;setTimeout(()=>n?.cl.forEach(x=>x.end(true)),1000);S=null;MUSICA.para();document.body.dataset.g='';home()};
 $('quit').onclick=()=>S.mode==='um'?encerra():$('d-sair').showModal();$('sai-fim').onclick=()=>{$('d-sair').close();encerra()};$('sai-fica').onclick=()=>{$('d-sair').close();if(S.g)outro()};
 // o botão Voltar do navegador ou do celular nunca derruba a sala: no anfitrião ele volta aos portais, no celular nada muda
 function segura(){if(!history.state?.sala)history.pushState({sala:1},'')}
@@ -162,3 +172,6 @@ function home(){show('home');$('resume').hidden=!(store.get('sala')?.v===1&&(WEB
 function route(){try{if(sessionStorage.getItem('estacao-volta')&&store.get('sala')?.v===1&&!S&&!S0)return $('resume').onclick()}catch{}const m=location.hash.match(/^#sala-([A-Z2-9]{6})$/i);if(m&&WEB&&!S&&!S0){const c=m[1].toUpperCase(),o=store.get('eu-'+c);o?openPhone(c,o.n,o.c):openJoin(c)}else if(!S&&!S0){const c=store.get('dentro'),o=c&&recente('dentro-t')&&store.get('eu-'+c);WEB&&o?openPhone(c,o.n,o.c):home()}}
 addEventListener('hashchange',route);route();
 }
+// a capa e os portais acompanham o mouse ou o dedo
+addEventListener('pointermove',e=>{const h=document.getElementById('home'),x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;for(const el of[h,document.getElementById('stage')])if(el){el.style.setProperty('--px',x.toFixed(3));el.style.setProperty('--py',y.toFixed(3))}
+ const a=e.target.closest?.('.arch');if(a){const b=a.getBoundingClientRect();a.style.setProperty('--ry',(((e.clientX-b.left)/b.width-.5)*22).toFixed(1)+'deg');a.style.setProperty('--rx',((.5-(e.clientY-b.top)/b.height)*16).toFixed(1)+'deg')}},{passive:true});
