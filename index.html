@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-versao="3.5"><head><meta charset="utf-8">
+<html lang="pt-BR" data-versao="3.6"><head><meta charset="utf-8">
 <title>Estação Bíblica</title>
 <meta name="claude:search" content="Estação de jogos bíblicos para família e amigos, ilustrada como uma estação de trem com vários portais. Reúne dedução e blefe, caravana cooperativa, dilemas de personagens, cofre com senhas, linha do tempo em silêncio e teatro de sombras. Joga-se com TV e celulares, só online ou num aparelho, em três níveis de dificuldade.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -186,7 +186,9 @@ dialog h3{font-size:22px;margin-top:4px}dialog ul{margin:0;padding-left:1.3em;di
 #phone{background-image:radial-gradient(ellipse at 50% 0,#ffffff2e,#fff0 55%),radial-gradient(ellipse at 50% 110%,#0008,#0000 60%)}
 /* volume e vida: capa, portais, quadros e botões */
 .hall,.salaobg{overflow:hidden;background:#0b3b46}.cam{position:absolute;inset:-3%;width:106%;height:106%;transition:transform .35s ease-out}.cam.fundo{transform:translate(calc(var(--px,0)*-14px),calc(var(--py,0)*-8px))}.cam.salao{transform:translate(calc(var(--px,0)*-34px),calc(var(--py,0)*-18px))}.cam.livro{transform:translate(calc(var(--px,0)*46px),calc(var(--py,0)*26px))}
-.hall::after{content:'';position:absolute;inset:0;background:linear-gradient(#0000 40%,#05232a99 62%,#041b1bf2 92%)}.salaobg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#04262b8c,#03161ae0 85%)}
+.hall::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 46% 40% at 50% 92%,#041b1bf5 30%,#041b1b99 65%,#0000),linear-gradient(#0000 74%,#041b1bcc)}.salaobg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#04262b8c,#03161ae0 85%)}
+.cam.trem{transform:translate(calc(var(--px,0)*-62px),calc(var(--py,0)*-28px))}.cam.relogio{transform:translate(calc(var(--px,0)*24px),calc(var(--py,0)*14px))}.cam.trem{overflow:visible}.placa{transform-box:fill-box;transform-origin:50% 100%}@media(max-aspect-ratio:3/2){.placa{transform:translateX(-14px) scale(.8)}}@media(max-aspect-ratio:1/1) and (min-width:701px){.cam.trem{transform-origin:50% 45.2%;transform:scale(.46)}.placa{transform:none}}.vapor{transform-box:fill-box;transform-origin:50% 100%;animation:vapor 5.2s linear infinite}@keyframes vapor{0%{transform:translate(0,40px) scale(.3);opacity:0}20%{opacity:.9}100%{transform:translate(60px,-170px) scale(1.7);opacity:0}}
+.side{position:relative}.side .relo{position:absolute;left:50%;bottom:calc(100% - 4px);translate:-50% 0;width:min(134px,14vh);height:auto;filter:drop-shadow(0 8px 10px #000a)}@container(max-width:1000px){.side .relo{display:none}}
 .raios{transform-origin:800px 330px;animation:girar 70s linear infinite}@keyframes girar{to{transform:rotate(360deg)}}.flutua{animation:flutua 4.5s ease-in-out infinite alternate}@keyframes flutua{from{transform:translateY(6px)}to{transform:translateY(-12px)}}
 .poeira{position:absolute;inset:0}.poeira i{position:absolute;width:var(--t);height:var(--t);border-radius:50%;background:#fff3c4;box-shadow:0 0 9px 3px #ffd98a99;animation:poeira 9s linear infinite}@keyframes poeira{0%{transform:translate(0,60px);opacity:0}25%,70%{opacity:.9}100%{transform:translate(34px,-120px);opacity:0}}
 #home h1,.wide>h1:has(+.arches){text-shadow:none!important;color:transparent;background:linear-gradient(#fffbe6 18%,#ffd873 48%,#e09a2c 62%,#fff0b8 88%);-webkit-background-clip:text;background-clip:text;text-shadow:none;filter:drop-shadow(0 2px 0 #a8681a) drop-shadow(0 3px 0 #6b3d0a) drop-shadow(0 3px 0 #3d2004) drop-shadow(0 12px 12px #000c);padding-block:.08em}
@@ -272,6 +274,6 @@ dialog h3{font-size:22px;margin-top:4px}dialog ul{margin:0;padding-left:1.3em;di
 <footer id="autor"><span class="x">Estação Bíblica</span><span>Feito por Sidnei de Almeida</span><span id="ver"></span><button id="atz">Atualizar</button></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="mqtt.min.js?v=202612282356"></script><script src="icones.js?v=202612282356"></script><script src="textos-pt.js?v=202612282356"></script>
-<script src="arte.js?v=202612282356"></script><script src="jogos.js?v=202612282356"></script><script src="exemplos.js?v=202612282356"></script><script src="musica.js?v=202612282356"></script><script src="estacao.js?v=202612282356"></script>
+<script src="mqtt.min.js?v=202612290013"></script><script src="icones.js?v=202612290013"></script><script src="textos-pt.js?v=202612290013"></script>
+<script src="arte.js?v=202612290013"></script><script src="jogos.js?v=202612290013"></script><script src="exemplos.js?v=202612290013"></script><script src="musica.js?v=202612290013"></script><script src="estacao.js?v=202612290013"></script>
 </body></html>

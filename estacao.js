@@ -4,7 +4,7 @@ const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',newId=n=>[...crypto.getRandomValues(n
 const WEB=self.ESTACAO_WEB??/(^|\.)(github\.io|localhost)$/.test(location.hostname),BASE=location.href.split('#')[0];
 let S=null,ME=null,priv=null,privPh='',off=0,voz=store.get('voz')!==false; // S: a sala. ME: meu jogador, quando jogo neste aparelho
 $('hall').innerHTML=HALL();
-const VERSAO='3.5',ATUALIZADA='28/12/2026 23:56';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
+const VERSAO='3.6',ATUALIZADA='29/12/2026 00:13';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
 
 /* ---------- ligação entre aparelhos ----------
    A mesma do Bingo: três servidores públicos de mensagens ao mesmo tempo (basta um funcionar), com tudo criptografado por uma chave tirada do código da sala. */
@@ -72,7 +72,7 @@ const show=id=>{for(const m of['home','app','phone','join'])$(m).hidden=m!==id};
 const put=(el,h)=>{if(el._h===h)return false;const a=document.activeElement,k=el.contains(a)&&a.dataset?.k;el._h=h;el.innerHTML=h;if(k)[...el.querySelectorAll('[data-k]')].find(x=>x.dataset.k===k)?.focus();return true};
 const alive=id=>S.mode==='um'||id===ME||S.P[id]?.loc||Date.now()-(seen[id]||0)<21000,seen={};
 const qr=t=>{try{const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;return`<svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges" role="img" aria-label="QR Code da estação"><path d="${d}"/></svg>`}catch{return''}};
-function stationHTML(host){const withQR=host&&S.mode!=='um';return`<div class="bgart salaobg">${HALL('e',1)}</div><div class="hallst ${withQR?'qr':''}"><div class="wide" style="width:100%"><h1>Escolham o portal</h1><div class="arches">${GS.map(g=>`<button class="arch" data-g="${g}" data-how="${g}"><i class="janela">${art(g)}</i><b>${G[g].nome}</b><span>${G[g].lema}</span></button>`).join('')}</div></div>${withQR?`<div class="side"><b>Leia com o celular e entre</b>${qr(BASE+'#sala-'+S.code)}<div class="code">${esc(S.code)}</div>${S.mode==='on'?'<button id="copy" style="background:#072b2b;color:#fff">Copiar o convite</button>':''}</div>`:''}</div>`}
+function stationHTML(host){const withQR=host&&S.mode!=='um';return`<div class="bgart salaobg">${HALL('e',1)}</div><div class="hallst ${withQR?'qr':''}"><div class="wide" style="width:100%"><h1>Escolham o portal</h1><div class="arches">${GS.map(g=>`<button class="arch" data-g="${g}" data-how="${g}"><i class="janela">${art(g)}</i><b>${G[g].nome}</b><span>${G[g].lema}</span></button>`).join('')}</div></div>${withQR?`<div class="side"><svg class="relo" viewBox="-104 -104 208 216" aria-hidden="true">${RELOGIO('sr')}</svg><b>Leia com o celular e entre</b>${qr(BASE+'#sala-'+S.code)}<div class="code">${esc(S.code)}</div>${S.mode==='on'?'<button id="copy" style="background:#072b2b;color:#fff">Copiar o convite</button>':''}</div>`:''}</div>`}
 // nomes dos portais: o tamanho se ajusta à palavra mais comprida, igual nos seis, para nada ficar cortado
 const regua=document.createElement('canvas').getContext('2d');
 function caber(){let m=99;for(const b of document.querySelectorAll('.arch b')){const s=getComputedStyle(b),w=b.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight);if(w<=0)return;regua.font=`${s.fontWeight} 100px ${s.fontFamily}`;m=Math.min(m,96*w/Math.max(...b.textContent.split(' ').map(p=>regua.measureText(p).width)))}document.documentElement.style.setProperty('--fa',m.toFixed(1)+'px')}
@@ -175,3 +175,5 @@ addEventListener('hashchange',route);route();
 // a capa e os portais acompanham o mouse ou o dedo
 addEventListener('pointermove',e=>{const h=document.getElementById('home'),x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;for(const el of[h,document.getElementById('stage')])if(el){el.style.setProperty('--px',x.toFixed(3));el.style.setProperty('--py',y.toFixed(3))}
  const a=e.target.closest?.('.arch');if(a){const b=a.getBoundingClientRect();a.style.setProperty('--ry',(((e.clientX-b.left)/b.width-.5)*22).toFixed(1)+'deg');a.style.setProperty('--rx',((.5-(e.clientY-b.top)/b.height)*16).toFixed(1)+'deg')}},{passive:true});
+// os relógios da estação marcam a hora do aparelho
+const horas=()=>{const d=new Date(),s=d.getSeconds(),m=d.getMinutes()+s/60,h=d.getHours()%12+m/60;for(const[c,a]of[['pt-h',h*30],['pt-m',m*6],['pt-s',s*6]])for(const e of document.getElementsByClassName(c))e.setAttribute('transform',`rotate(${a.toFixed(1)})`)};horas();setInterval(horas,1000);
