@@ -18,11 +18,12 @@ lugar(){const b={c:0,who:'a',co:[1,0,2],qo:[2,0,3,1],k2:1,e:{},q:{}};return[
  ['A tela mostra o que ela escolheu e quem adivinhou.',sala('lugar',{...b,ph:'mos',e:{a:0,b:0,c:1}})],
  ['Todos dão um palpite: quem viveu isso na Bíblia?',sala('lugar',{...b,ph:'quem',e:{a:0,b:0,c:1}}),'c'],
  ['A tela revela o personagem e o que ele fez.',sala('lugar',{...b,ph:'fim',q:{a:0,b:0,c:2}},{a:3,b:3})]]},
-cofre(){const lk=TXT.exemplo.cofre,r=(ids,k)=>({ids,lk:[lk,lk,lk],k,rev:0,bad:'',tv:0,ult:''}),b={k:0,qt:0,eq:0,venc:-1,end:0};return[
+cofre(){const lk=TXT.exemplo.cofre,r=(ids,k)=>({ids,lk:[lk,{t:'pal',ans:'LUZ',cl:[]},{t:'soma',ans:'12',cl:[]}],k,rev:0,bad:'',tv:0,ult:'',pa:0}),b={k:0,qt:0,eq:0,venc:-1,end:0};return[
  ['Escolham como jogar: todos juntos ou em grupos.',sala('cofre',{...b,ph:'intro'})],
  ['Em grupos, cada equipe escolhe o seu nome pelo celular. Ele aparece na tela.',sala('cofre',{...b,ph:'times',eq:2,gr:{a:0,b:1,c:1}}),'a'],
- ['Todos juntos: a tela mostra a tranca, e cada celular mostra só algumas pistas. Descubram e digitem a senha.',sala('cofre',{...b,ph:'jogo',sl:[r(['a','b','c'],0)]}),'a'],
- ['Na corrida, a tela mostra só a barra de progresso de cada equipe.',sala('cofre',{...b,ph:'jogo',eq:2,nota:'Avançou: Os Valentes!',sl:[r(['a'],2),r(['b','c'],1)]})]]},
+ ['Todos juntos: a tábua mostra o código da sala, e cada celular mostra só algumas pistas. Descubram e digitem a senha para abrir a grade.',sala('cofre',{...b,ph:'jogo',sl:[r(['a','b','c'],0)]}),'a'],
+ ['Na última sala, o rolo se abre e mostra um versículo.',sala('cofre',{...b,ph:'fim',win:1,fr:['Lâmpada para os meus pés é a tua palavra.','Salmo 119:105'],sl:[r(['a','b','c'],3)]})],
+ ['Na corrida, a tela mostra em que sala está cada equipe.',sala('cofre',{...b,ph:'jogo',eq:2,nota:'Avançou: Os Valentes!',sl:[r(['a'],2),r(['b','c'],1)]})]]},
 linha(){const i=t=>TXT.linha.findIndex(e=>e[1]===t),x=i('Deus cria o mundo'),y=i('Davi vence Golias'),z=i('Jesus nasce em Belém'),b={h:{a:[x],b:[y],c:[z]},ev:[x,y,z]};return[
  ['Cada um recebe a sua carta. Sem falar, toque em "Colocar agora" quando achar que é a sua vez.',sala('linha',{...b,ph:'mesa',line:[['a',x]]}),'b'],
  ['No fim, as cartas viram e mostram o lugar certo de cada uma.',sala('linha',{...b,ph:'fim',line:[['a',x],['c',z],['b',y]]},{a:1})]]},
