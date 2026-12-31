@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-versao="4.5"><head><meta charset="utf-8">
+<html lang="pt-BR" data-versao="4.6"><head><meta charset="utf-8">
 <title>Estação Bíblica</title>
 <meta name="claude:search" content="Estação de jogos bíblicos para família e amigos, ilustrada como uma estação de trem com vários portais. Reúne dedução e blefe, caravana cooperativa, dilemas de personagens, cofre com senhas, linha do tempo em silêncio e teatro de sombras. Joga-se com TV e celulares, só online ou num aparelho, em três níveis de dificuldade.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -24,7 +24,7 @@ button,input{font:inherit;font-weight:700;min-height:46px;border-radius:10px;bor
 button.go{background:var(--ac);color:var(--ai);font-weight:900;font-size:1.1em;padding:12px 26px}button:disabled{opacity:.45;cursor:default}
 input{background:#fff;color:#14282a;border:2px solid #6b8585;font-size:18px;width:100%}:focus-visible{outline:4px solid var(--ac);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="pequeninos.css?v=202612311946"></head><body>
+</style><link rel="stylesheet" href="pequeninos.css?v=202612311956"></head><body>
 
 <style>
 #home{min-height:calc(100dvh - var(--ro));position:relative;display:grid;align-content:end;justify-items:center;overflow:hidden;isolation:isolate}
@@ -264,9 +264,9 @@ dialog h3{font-size:22px;margin-top:4px}dialog ul{margin:0;padding-left:1.3em;di
 </section>
 <section id="phone" hidden><header><h2 id="pname"></h2><button class="fs so" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg></button><button id="phow" hidden>Como se joga</button><button id="pout">Sair</button></header><p id="pnet" class="ph" role="status"></p><div id="pstage"></div><div id="pme"></div></section>
 <section id="join" hidden><div class="ph"><h1 style="font-size:40px">Estação Bíblica</h1>
-<form id="jf" class="ph"><label for="jc">Código da estação</label><input id="jc" maxlength="8" autocomplete="off" autocapitalize="characters"><label for="jn">Seu nome</label><input id="jn" maxlength="14" autocomplete="off" style="text-transform:none;letter-spacing:0;font-size:22px"><label class="kid"><input type="checkbox" id="jk"> Sou criança (o jogo me dá uma ajudinha)</label><p id="je" role="alert"></p><button class="go">Entrar</button><button type="button" class="ctl inst">Instalar o aplicativo no celular</button></form></div></section>
+<form id="jf" class="ph"><label for="jc">Código da estação</label><input id="jc" maxlength="8" autocomplete="off" autocapitalize="characters"><label for="jn">Seu nome</label><input id="jn" maxlength="14" autocomplete="off" style="text-transform:none;letter-spacing:0;font-size:22px"><label class="kid"><input type="checkbox" id="jk"> Sou criança (o jogo me dá uma ajudinha)</label><p id="je" role="alert"></p><button class="go">Entrar</button><button type="button" class="ctl" id="jv">Voltar</button><button type="button" class="ctl inst">Instalar o aplicativo no celular</button></form></div></section>
 <div id="priv" hidden></div>
-<dialog id="d-pl"><form method="dialog" id="plf"><h2 id="plt">Quem vai jogar?</h2><div id="pll" class="row"></div><label for="pn">Nome</label><input id="pn" maxlength="14" autocomplete="off"><label class="kid"><input type="checkbox" id="pk"> É criança (recebe ajuda durante os jogos)</label><p class="err" id="ple" role="alert"></p><div class="row"><button type="submit" id="pladd">Adicionar</button><button type="button" class="go" id="plok">Pronto</button></div></form></dialog>
+<dialog id="d-pl"><form method="dialog" id="plf"><h2 id="plt">Quem vai jogar?</h2><div id="pll" class="row"></div><label for="pn">Nome</label><input id="pn" maxlength="14" autocomplete="off"><label class="kid"><input type="checkbox" id="pk"> É criança (recebe ajuda durante os jogos)</label><p class="err" id="ple" role="alert"></p><div class="row"><button type="submit" id="pladd">Adicionar</button><button type="button" class="go" id="plok">Pronto</button><button type="button" id="plv">Voltar</button></div></form></dialog>
 <dialog id="d-how"><div class="in" id="how"></div></dialog>
 <dialog id="d-inst"><div class="in"><div class="row" style="flex-wrap:nowrap"><img src="icone-192.png?v=1" width="72" height="72" alt="" style="border-radius:16px;flex:none"><h2>Instalar a Estação Bíblica</h2></div>
 <p>O jogo fica com ícone próprio, como um aplicativo, e abre em tela inteira. É grátis e não passa por loja.</p>
@@ -284,6 +284,6 @@ dialog h3{font-size:22px;margin-top:4px}dialog ul{margin:0;padding-left:1.3em;di
 <footer id="autor"><span class="x">Estação Bíblica</span><span>Feito por Sidnei de Almeida</span><span id="ver"></span><button id="atz">Atualizar</button></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="mqtt.min.js?v=202612311946"></script><script src="icones.js?v=202612311946"></script><script src="textos-pt.js?v=202612311946"></script><script src="versos-pt.js?v=202612311946"></script>
-<script src="arte.js?v=202612311946"></script><script src="jogos.js?v=202612311946"></script><script src="peq/medidas.js?v=202612311946"></script><script src="pequeninos.js?v=202612311946"></script><script src="exemplos.js?v=202612311946"></script><script src="musica.js?v=202612311946"></script><script src="estacao.js?v=202612311946"></script>
+<script src="mqtt.min.js?v=202612311956"></script><script src="icones.js?v=202612311956"></script><script src="textos-pt.js?v=202612311956"></script><script src="versos-pt.js?v=202612311956"></script>
+<script src="arte.js?v=202612311956"></script><script src="jogos.js?v=202612311956"></script><script src="peq/medidas.js?v=202612311956"></script><script src="pequeninos.js?v=202612311956"></script><script src="exemplos.js?v=202612311956"></script><script src="musica.js?v=202612311956"></script><script src="estacao.js?v=202612311956"></script>
 </body></html>

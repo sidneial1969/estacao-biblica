@@ -4,7 +4,7 @@ const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',newId=n=>[...crypto.getRandomValues(n
 const WEB=self.ESTACAO_WEB??/(^|\.)(github\.io|localhost)$/.test(location.hostname),BASE=location.href.split('#')[0];
 let S=null,ME=null,priv=null,privPh='',off=0,voz=store.get('voz')!==false; // S: a sala. ME: meu jogador, quando jogo neste aparelho
 $('hall').innerHTML=HALL();
-const VERSAO='4.5',ATUALIZADA='31/12/2026 19:46';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
+const VERSAO='4.6',ATUALIZADA='31/12/2026 19:56';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
 
 /* ---------- ligação entre aparelhos ----------
    A mesma do Bingo: três servidores públicos de mensagens ao mesmo tempo (basta um funcionar), com tudo criptografado por uma chave tirada do código da sala. */
@@ -114,14 +114,18 @@ setInterval(tick,300);
 // a sala é do aparelho do anfitrião: abrir de novo no mesmo dia usa o mesmo código, e os celulares que ficaram ligados voltam sozinhos
 const recente=k=>Date.now()-(store.get(k)||0)<216e5,velha=()=>{const o=store.get('sala');return o?.v===1&&o.mode!=='um'&&recente('sala-t')&&/^[A-Z2-9]{6}$/.test(o.code)?o.code:null};
 const aba=v=>{try{v?sessionStorage.setItem('estacao-volta','1'):sessionStorage.removeItem('estacao-volta')}catch{}};
-function openRoom(mode){store.set('dentro',null);S={v:1,code:mode!=='um'&&velha()||newId(6),mode,lv:2,P:{},O:[],g:null,st:null,used:{...store.get('usados'),lw:[]},n:0,host:1};ME=null;awake();if(mode==='tv'){start()}else{S.pend=1;$('plt').textContent=mode==='on'?'Seu nome, anfitrião':'Quem vai jogar?';plDlg()}}
+function openRoom(mode){store.set('dentro',null);S={v:1,code:mode!=='um'&&velha()||newId(6),mode,lv:2,P:{},O:[],g:null,st:null,used:{...store.get('usados'),lw:[]},n:0,host:1};ME=null;awake();if(mode==='tv'){start()}else{S.pend=1;$('plt').textContent=mode==='on'?'Seu nome, anfitrião':'Quem vai jogar?';segura();plDlg()}}
 function start(){delete S.pend;aba(1);segura();if(S.mode!=='um')connect(S.code,true,{up:()=>{paint();push()},msg:fromPlayer});store.set('me',ME);commit()}
 function plDlg(){$('ple').textContent='';$('pn').value='';$('pk').checked=false;const one=S.pend&&S.mode==='on';$('pladd').hidden=one;$('plok').textContent=one?'Abrir a estação':'Pronto';pll();if(!$('d-pl').open)$('d-pl').showModal();$('pn').focus()}
 const pll=()=>$('pll').innerHTML=S.O.map(i=>`<span class="chip" style="background:#0f4c4a;color:#fff">${esc(nm(S,i))}${isKid(S,i)?' (criança)':''}</span>`).join('');
 function addP(){const n=clean($('pn').value);if(!n)return false;if(S.O.some(i=>S.P[i].n.toLowerCase()===n.toLowerCase())){$('ple').textContent='Já existe alguém com esse nome.';return false}if(S.O.length>=12){$('ple').textContent='A estação aceita até 12 jogadores.';return false}const id=newId(5);S.P[id]={n,k:$('pk').checked?1:0,p:0,loc:1};S.O.push(id);$('pn').value='';$('pk').checked=false;$('ple').textContent='';pll();$('pn').focus();return id}
 $('plf').onsubmit=e=>{e.preventDefault();if(S.pend&&S.mode==='on')return $('plok').click();if(!addP()&&!$('ple').textContent)$('ple').textContent='Escreva um nome.'};
 $('plok').onclick=()=>{const typed=clean($('pn').value),id=typed&&addP();if(typed&&!id)return;if(!S.O.length){$('ple').textContent='Escreva pelo menos um nome.';return}if(S.pend&&S.mode==='on')ME=id||S.O[0];$('d-pl').close();S.pend?start():commit()};
-$('d-pl').addEventListener('cancel',()=>{if(S?.pend)S=null;else commit()});
+// desistir: com a sala ainda por abrir, volta à tela inicial; no meio da estação, só fecha a janela
+const plSai=()=>{$('d-pl').close();if(S?.pend){S=null;home()}else if(S)commit()};$('plv').onclick=plSai;$('d-pl').addEventListener('cancel',e=>{e.preventDefault();plSai()});
+// tocar fora de uma janela fecha; se já há nomes na lista, não, para ninguém perder o que digitou
+let foraD=null;const fora=e=>{const d=e.target;if(d.tagName!=='DIALOG')return null;const b=d.getBoundingClientRect();return e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom?d:null};
+document.addEventListener('pointerdown',e=>{foraD=fora(e)});document.addEventListener('click',e=>{const d=foraD&&fora(e);foraD=null;if(!d)return;if(d.id!=='d-pl')d.close();else if(!S?.pend||!S.O.length)plSai()});
 function fromPlayer(o){if(!S||!okId(o.id))return;const P=S.P[o.id];if(o.k==='tchau'){delete seen[o.id];if(P&&!P.loc&&!S.g){delete S.P[o.id];S.O=S.O.filter(i=>i!==o.id)}commit();return}
  if(P?.loc)return;if(!P){if(o.k!=='oi'||S.O.length>=12)return;let n=clean(o.n)||'Visitante',b=n,c=2;while(S.O.some(i=>S.P[i].n===n))n=b.slice(0,11)+' '+c++;S.P[o.id]={n,k:o.c?1:0,p:0};S.O.push(o.id);tone(660,0,.12);tone(990,.09,.2)}
  const was=seen[o.id]&&alive(o.id);seen[o.id]=Date.now();if(o.k==='a'&&o.n===S.n&&o.f===S.st?.ph){o.ctl?S.O.find(i=>!S.P[i].loc)===o.id&&ctlDe(S).some(c=>c.a===o.a&&!c.tv)&&hostAct(o.a,o.v):act(o.id,o.a,o.v);return}
@@ -148,7 +152,8 @@ function fromHost(o){if(o.k==='fim')return saiu();if(o.k!=='st'||!o.s||!(o.t>las
 $('pout').onclick=()=>{send({k:'tchau',id:S0.id});saiu()};
 function saiu(){store.set('dentro',null);const n=net;net=null;setTimeout(()=>n?.cl.forEach(x=>x.end(true)),1000);S0=S=null;got=0;$('phow').hidden=true;document.body.dataset.g='';history.replaceState?.(null,'',location.pathname+location.search);home()}
 $('jf').onsubmit=e=>{e.preventDefault();const c=plain($('jc').value),n=clean($('jn').value);$('je').textContent=!/^[A-Z2-9]{6}$/.test(c)?'O código tem 6 letras e números. Confira com o anfitrião.':!n?'Escreva seu nome.':'';if(!$('je').textContent)openPhone(c,n,$('jk').checked?1:0)};
-function openJoin(c=''){show('join');$('jc').value=c;const m=store.get('nome');if(m){$('jn').value=m.n||'';$('jk').checked=!!m.c}(c?$('jn'):$('jc')).focus()}
+const jSai=()=>{history.replaceState?.(null,'',location.pathname+location.search);home()};$('jv').onclick=jSai;
+function openJoin(c=''){segura();show('join');$('jc').value=c;const m=store.get('nome');if(m){$('jn').value=m.n||'';$('jk').checked=!!m.c}(c?$('jn'):$('jc')).focus()}
 
 /* ---------- toques ---------- */
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-cod]');if(!f)return;e.preventDefault();const i=f.querySelector('input'),v=i.value;i.value='';if(!v)return;const id=priv||(isHost()?ME:S0?.id);const a=f.dataset.cod;isHost()?act(id,a,v):send({k:'a',id,a,v,n:S.n,f:S.st.ph})});
@@ -165,7 +170,7 @@ const encerra=()=>{closePriv();calar();aba(0);if(S.mode!=='um'){send({k:'fim'});
 $('quit').onclick=()=>S.mode==='um'?encerra():$('d-sair').showModal();$('sai-fim').onclick=()=>{$('d-sair').close();encerra()};$('sai-fica').onclick=()=>{$('d-sair').close();if(S.g)outro()};
 // o botão Voltar do navegador ou do celular nunca derruba a sala: no anfitrião ele volta aos portais, no celular nada muda
 function segura(){if(!history.state?.sala)history.pushState({sala:1},'')}
-addEventListener('popstate',()=>{if(!S&&!S0)return;segura();const d=document.querySelector('dialog[open]');if(d)return d.id==='d-pl'?0:d.close();if(S&&isHost()&&!S.pend)S.g?outro():$('quit').click()});
+addEventListener('popstate',()=>{if(!S&&!S0)return $('join').hidden?0:jSai();segura();const d=document.querySelector('dialog[open]');if(d)return d.id==='d-pl'?plSai():d.close();if(S&&isHost()&&!S.pend)S.g?outro():$('quit').click()});
 $('m-tv').onclick=()=>openRoom('tv');$('m-on').onclick=()=>openRoom('on');$('m-um').onclick=()=>openRoom('um');$('m-in').onclick=()=>openJoin();$('m-peq').onclick=$('b-peq').onclick=()=>{calar();PEQ.abre()};PEQ.aoSair=()=>{if(S&&isHost())trilha()};
 $('resume').onclick=()=>{S=store.get('sala');S.host=1;ME=store.get('me');awake();start()};
 function home(){show('home');$('resume').hidden=!(store.get('sala')?.v===1&&(WEB||store.get('sala').mode==='um'));$('noweb').hidden=WEB;for(const i of['m-tv','m-on','m-in'])$(i).disabled=!WEB}
