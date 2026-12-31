@@ -28,10 +28,11 @@ def leao(f=0):
     P=pernas(c,r=.23,h=.6)+[esf((0,.35,.92),(.62,.85,.58),c)];o=funde(P,c,.045,10);pelo(o,.035,6000,16)
     for s in(-1,1):esf((s*.36,-.3,.14),(.25,.27,.15),c)
     esf((0,-.42,.86),(.36,.2,.4),cl)
-    J=[]
-    for i in range(18):
-        a=i/18*2*pi;J.append(cap((cos(a)*.6,-.14,1.92+sin(a)*.58),(cos(a)*1.08,-.02,1.92+sin(a)*1.02),.3,.2,ju))
-    J.append(esf((0,-.05,1.92),(.92,.42,.9),ju));o=funde(J,ju,.045,8);pelo(o,.15,8000,30,cres=.03,luz=.3)
+    if not FEM:
+        J=[]
+        for i in range(18):
+            a=i/18*2*pi;J.append(cap((cos(a)*.6,-.14,1.92+sin(a)*.58),(cos(a)*1.08,-.02,1.92+sin(a)*1.02),.3,.2,ju))
+        J.append(esf((0,-.05,1.92),(.92,.42,.9),ju));o=funde(J,ju,.045,8);pelo(o,.15,8000,30,cres=.03,luz=.3)
     H=Elip((0,-.45,1.88),(.76,.62,.7));o=esf(H.c,H.r,c,v=64)
     for s in(-1,1):esf((s*.62,-.36,2.5),(.24,.14,.24),c);esf((s*.62,-.47,2.5),(.14,.07,.14),cl)
     F=Elip((0,-.98,1.68),(.34,.24,.24))
@@ -343,6 +344,15 @@ def tunica(f=0):  # no cabide, para o quarto
     for p,c in((.27,L[2]),(.46,L[3]),(.64,L[4])):e=r.color_ramp.elements.new(p);e.color=srgb(c)
     nt.links.new(g.outputs['Position'],sp.inputs[0]);nt.links.new(sp.outputs[0],ab.inputs[0]);nt.links.new(ab.outputs[0],r.inputs[0]);nt.links.new(r.outputs[0],b.inputs['Base Color']);funde(o,m,.035,6)
     w=mat('#c98a4c',.5,.1,.4);curva([(-.62,0,1.98),(0,0,2.2),(.62,0,1.98)],.07,w);curva([(0,0,2.2),(0,0,2.45),(.18,0,2.6),(0,0,2.75),(-.14,0,2.65)],.035,mat('#c9d2dc',.2,0,.5,0,0,.9))
+# fêmeas: a leoa sem juba, e todas com uma florzinha perto da orelha [azimute, altura, distância, tamanho, cor]
+FLOR={'ovelha':(34,46,1.3,.2,'#ff8fb0'),'leao':(30,56,1.06,.19,'#ff8fb0'),'elefante':(34,52,1.06,.19,'#ff8fb0'),'girafa':(38,48,1.07,.15,'#ff8fb0'),'vaca':(24,58,1.06,.17,'#ff8fb0'),'cachorro':(26,56,1.06,.19,'#ff8fb0'),'gato':(16,56,1.1,.18,'#ff8fb0'),'pato':(34,46,1.08,.18,'#ff8fb0')}
+def _fem(n):
+    def _(f=0):
+        a,e,d,r,c=FLOR[n];FEM[:]=[lambda H:florzinha(H.p(a,e,d),H.n(a,e*.45),r,c)]
+        try:globals()[n](f)
+        finally:FEM.clear()
+    return _
+for _n in FLOR:globals()[_n+'_f']=_fem(_n)
 # enquadramento: alvo z, largura, azimute
 CAM={**{f'{p}voa{k}':(1.3,4.3)for p in('','p')for k in(1,2,3)},'girafa':(1.95,4.1),'leao':(1.5,3.6),'elefante':(1.45,3.75),'peixe':(1.5,3.3,.35),'peixe2':(1.5,3.3,.35),'arvore':(1.83,4.2),'palmeira':(1.6,3.9,.25),'coelho':(1.58,3.6),'pato':(1.3,3.0),'passarinho':(1.2,2.9),'pomba':(1.2,2.9),'borboleta':(1.6,2.9),'casal':(1.4,4.9),'pastor':(1.4,3.9,.3),'noe':(1.4,3.1),'jose':(1.4,3.1),'tunica_m':(1.4,3.1),'arca':(1.45,5.2),'so_casco':(1.9,5.2),'tenda':(1.35,3.4),'pedra':(.85,3.4),'moita':(.85,3.7),'nuvem':(1.4,3.5),'gato':(1.35,3.1),'cachorro':(1.35,3.2),'sol':(1.35,3.5),'lua':(1.35,2.9),'flores':(1.1,3.2,.1),'mundo':(1.32,3.0),'blocos':(1.2,3.1),'tunica':(1.45,2.9)}
 RETO={'peixe','peixe2','jose','tunica_m','arca','sol','lua','estrela','nuvem','flores','casal','pastor','noe','borboleta','moita','pedra','tenda','tunica'}
@@ -352,7 +362,7 @@ def faz(n,t,am,f=0):
     zera()
     if n=='tunica_m':jose(0,1)
     else:globals()[n](f)
-    luzes();z,l,cx=(*CAM.get(n,(1.35,3.3)),0)[:3];p=n.startswith('f_');bd=n.startswith('balde');camera((cx,0,z),12,az=0 if n in RETO or p or n=='so_casco' else -14,el=0 if p or n in('jose','tunica_m','so_casco')else 22 if bd else 7 if n!='arca'else 6,esc=l,orto=p or n=='so_casco')
+    luzes();z,l,cx=(*CAM.get(n.removesuffix('_f'),(1.35,3.3)),0)[:3];p=n.startswith('f_');bd=n.startswith('balde');camera((cx,0,z),12,az=0 if n in RETO or p or n=='so_casco' else -14,el=0 if p or n in('jose','tunica_m','so_casco')else 22 if bd else 7 if n!='arca'else 6,esc=l,orto=p or n=='so_casco')
     if f:recorte(t,t)
     render(f'/home/claude/dev/peq/{"g/"if t>400 else""}{n}{"_p"if f else""}.png',t,t,am)
 if __name__=='__main__':

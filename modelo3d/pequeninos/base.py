@@ -112,7 +112,7 @@ class Elip:
     def n(s,az,el):
         d=s.p(az,el)-s.c;return Vector((d.x/s.r.x**2,d.y/s.r.y**2,d.z/s.r.z**2)).normalized()
     def rot(s,az,el):return s.n(az,el).to_track_quat('Z','Y').to_euler()
-ESC='#1d1210'
+ESC='#1d1210';FEM=[]
 def rosto(H,fecha=False,eaz=25,eel=6,er=.17,boca=True,baz=0,bel=-26,bl=.17,cor_boca='#5b2a20',boch='#ff8d8d',nariz=None,F=None,caz=46,cel=-14,cr=.17,branco=False):
     for l in(-1,1):
         p=H.p(l*eaz,eel,1.0 if branco else .97);OLHOS.append((p,er))
@@ -124,6 +124,7 @@ def rosto(H,fecha=False,eaz=25,eel=6,er=.17,boca=True,baz=0,bel=-26,bl=.17,cor_b
             n=H.n(l*eaz,eel);b=mat('#ffffff',.2,0,0,0,1.2)
             esf(p+n*er*.5+Vector((-er*.3,0,er*.42)),er*.27,b);esf(p+n*er*.52+Vector((er*.28,0,-er*.38)),er*.13,b)
         if cr:esf(H.p(l*caz,cel,.985),(cr*1.15,cr*.8,cr*.16),mat(boch,.7,.3,0,.3),H.rot(l*caz,cel))
+    if FEM:FEM[0](H)
     G=F or H
     if boca:
         tubo([G.p(baz+a,bel-9*(1-(a/22)**2),1.012)for a in range(-22,23,4)],.026,mat(cor_boca,.4,0,.3,0))

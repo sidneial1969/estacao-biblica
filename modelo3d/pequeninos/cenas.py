@@ -48,14 +48,20 @@ def luzquarto():
     L((-5,-6,9),1300,'#fff0d8',4,(0,1,1));L((6,-5,7),480,'#ffe3ec',5,(0,2,1.5));L((0,3.4,5.2),160,'#fff6d8',2.6,(0,-2,0))
     w=bpy.data.worlds.new('w');C.scene.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=srgb('#fff3e4');w.node_tree.nodes['Background'].inputs[1].default_value=.5
 def monte(cx,cy,h,rx,ry):return lambda x,y:h*math.exp(-((x-cx)/rx)**2-((y-cy)/ry)**2)
-def campo():
+def campo(seco=0):
     H=[monte(-5.5,5,2.1,4,3),monte(5.5,5.5,1.7,4.2,3),monte(0,8,1.2,5,2.5)];f=lambda x,y:sum(h(x,y)for h in H)+.06*sin(x*1.3+y)
     vs=[];fs=[];X=100;Y=60
     for j in range(Y+1):
         for i in range(X+1):x=-13+26*i/X;y=-5.5+14*j/Y;vs.append((x,y,f(x,y)))
     for j in range(Y):
         for i in range(X):a=j*(X+1)+i;fs.append((a,a+1,a+X+2,a+X+1))
-    me=bpy.data.meshes.new('c');me.from_pydata(vs,[],fs);o=bpy.data.objects.new('c',me);C.scene.collection.objects.link(o);g=mat('#7ccb54',.85,.1,0,.5);fim(o,g);pelo(o,.13,42000,16,cres=.04,luz=.1)
+    me=bpy.data.meshes.new('c');me.from_pydata(vs,[],fs);o=bpy.data.objects.new('c',me);C.scene.collection.objects.link(o);g=mat('#7a4a28',.95,0,0,.1,0,0,1,14)if seco else mat('#7ccb54',.85,.1,0,.5);fim(o,g)
+    if seco:
+        random.seed(5)
+        for i in range(70):
+            x=random.uniform(-9,9);y=random.uniform(-3.8,5);r=random.uniform(.07,.24);p=esf((x,y,f(x,y)+r*.2),(r*1.25,r,r*.7),mat(random.choice(['#8f6a4a','#a5825f','#75543a']),.9,0,0,.2,0,0,.4,6),(0,0,random.random()*3),v=16)
+        return
+    pelo(o,.13,42000,16,cres=.04,luz=.1)
     random.seed(8)
     for i in range(110):
         x=random.uniform(-9,9);y=random.uniform(-3.6,4.5)
@@ -72,6 +78,6 @@ def onda(cor):
 if __name__=='__main__':
     q=sys.argv[1];k=float(sys.argv[2]);am=int(sys.argv[3]);zera();D='/home/claude/dev/peq/'+('g/'if k>=1 else'')
     if q=='quarto':quarto();luzquarto();camera((0,1.5,2.75),12,el=11,esc=11.2);render(D+'quarto.png',int(1800*k),int(1200*k),am,False,-.38)
-    elif q=='campo':campo();luzes(2.6);camera((0,1,1.0),13,el=17,esc=14);render(D+'campo.png',int(1800*k),int(900*k),am,True,-.75)
+    elif q in('campo','campo_seco'):campo(q!='campo');luzes(2.6);camera((0,1,1.0),13,el=17,esc=14);render(D+q+'.png',int(1800*k),int(900*k),am,True,-.75)
     else:
         i=int(q[-1]);onda(('#5cc6f5','#2f9fe6','#1f7fd0')[i-1]);luzes();camera((0,0,.74),14,el=4,esc=10,orto=True);render(D+q+'.png',int(2000*k),int(300*k),am)
