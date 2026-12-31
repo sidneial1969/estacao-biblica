@@ -118,11 +118,17 @@ def coelho(f=0):
     for s in(-1,1):esf((s*.12,-.87,1.45),(.17,.13,.13),cl)
     esf((0,-1.0,1.55),(.07,.05,.05),mat('#f2707c',.3,.3,.6));caixa((0,-.97,1.32),(.13,.05,.13),mat('#fff',.3,.1,.5),.03)
     rosto(H,f,eaz=28,eel=8,er=.15,boca=False,caz=54,cel=-14,cr=.13)
-def passarinho(f=0,cor='#5cb6ff',cb='#fff3df',pomba=0):
+def passarinho(f=0,cor='#5cb6ff',cb='#fff3df',pomba=0,voo=None):
     c=mat(cor,.65,.25,0,.5);b=mat(cb,.65,.2,0,.4);l=mat('#ffab2e',.4,.2,.5)
     P=[esf((0,.1,1.0),(.68,.76,.7),c),cap((0,.7,.95),(0,1.35,1.12),.22,.12,c)];o=funde(P,c,.04,8);pelo(o,.03,6000,14)
     esf((0,-.32,.86),(.46,.36,.46),b)
-    for s in(-1,1):o=esf((s*.78,.15,1.12),(.13,.42,.5),c,(rad(20),s*rad(-34 if pomba else -20),0));pelo(o,.03,1000,12);cap((s*.2,0,.36),(s*.2,-.05,.1),.045,.045,l);esf((s*.2,-.14,.06),(.12,.18,.05),l)
+    if voo is not None:
+        # asas abertas, em leque, girando no ombro; pés recolhidos
+        for s in(-1,1):
+            q=lambda r,d:(s*(.5+r*cos(rad(voo))),.12+d,1.22+r*sin(rad(voo)))
+            o=funde([cap(q(0,0),q(.62,.02),.2,.24,c)]+[cap(q(.5,.0),(q(L,.05)[0],q(L,.05)[1],q(L,.05)[2]-dz),.2,.12,c)for L,dz in((1.2,.0),(1.05,.24),(.8,.42))],c,.035,6);pelo(o,.03,2200,12);esf((s*.2,-.3,.36),(.12,.1,.07),l)
+    else:
+      for s in(-1,1):o=esf((s*.78,.15,1.12),(.13,.42,.5),c,(rad(20),s*rad(-34 if pomba else -20),0));pelo(o,.03,1000,12);cap((s*.2,0,.36),(s*.2,-.05,.1),.045,.045,l);esf((s*.2,-.14,.06),(.12,.18,.05),l)
     H=Elip((0,-.15,1.62),(.58,.54,.54));esf(H.c,H.r,c,v=64);cap((0,-.66,1.56),(0,-.94,1.52),.13,.02,l)
     if not pomba:
         for a in(-.1,0,.1):cap((a*.3,-.1,2.12),(a,0,2.36),.06,.025,c)
@@ -130,6 +136,9 @@ def passarinho(f=0,cor='#5cb6ff',cb='#fff3df',pomba=0):
         v=mat('#5da13a',.5,.2);curva([(-.5,-.95,1.6),(0,-.98,1.5),(.62,-.9,1.62)],.025,mat('#7a5a34'))
         for x,z,a in((-.42,1.7,40),(-.3,1.46,-40),(.3,1.66,-35),(.44,1.46,35),(.62,1.72,-60)):esf((x,-.95,z),(.15,.03,.065),v,(0,rad(a),0))
     rosto(H,f,eaz=32,eel=10,er=.13,boca=False,caz=54,cel=-14,cr=.12)
+for _k,_a in((1,48),(2,8),(3,-34)):
+    globals()[f'voa{_k}']=lambda f=0,a=_a:passarinho(f,voo=a)
+    globals()[f'pvoa{_k}']=lambda f=0,a=_a:passarinho(f,'#ffffff','#ffffff',1,a)
 def pomba(f=0):passarinho(f,'#ffffff','#ffffff',1)
 def peixe(f=0,cor='#ff8a3c',cf='#ffd04a'):
     c=mat(cor,.35,.25,.6,.2);k=mat(cf,.35,.25,.6,.2);b=mat('#fff',.35,.2,.6)
@@ -335,7 +344,7 @@ def tunica(f=0):  # no cabide, para o quarto
     nt.links.new(g.outputs['Position'],sp.inputs[0]);nt.links.new(sp.outputs[0],ab.inputs[0]);nt.links.new(ab.outputs[0],r.inputs[0]);nt.links.new(r.outputs[0],b.inputs['Base Color']);funde(o,m,.035,6)
     w=mat('#c98a4c',.5,.1,.4);curva([(-.62,0,1.98),(0,0,2.2),(.62,0,1.98)],.07,w);curva([(0,0,2.2),(0,0,2.45),(.18,0,2.6),(0,0,2.75),(-.14,0,2.65)],.035,mat('#c9d2dc',.2,0,.5,0,0,.9))
 # enquadramento: alvo z, largura, azimute
-CAM={'girafa':(1.95,4.1),'leao':(1.5,3.6),'elefante':(1.45,3.75),'peixe':(1.5,3.3,.35),'peixe2':(1.5,3.3,.35),'arvore':(1.83,4.2),'palmeira':(1.6,3.9,.25),'coelho':(1.58,3.6),'pato':(1.3,3.0),'passarinho':(1.2,2.9),'pomba':(1.2,2.9),'borboleta':(1.6,2.9),'casal':(1.4,4.9),'pastor':(1.4,3.9,.3),'noe':(1.4,3.1),'jose':(1.4,3.1),'tunica_m':(1.4,3.1),'arca':(1.45,5.2),'so_casco':(1.9,5.2),'tenda':(1.35,3.4),'pedra':(.85,3.4),'moita':(.85,3.7),'nuvem':(1.4,3.5),'gato':(1.35,3.1),'cachorro':(1.35,3.2),'sol':(1.35,3.5),'lua':(1.35,2.9),'flores':(1.1,3.2,.1),'mundo':(1.32,3.0),'blocos':(1.2,3.1),'tunica':(1.45,2.9)}
+CAM={**{f'{p}voa{k}':(1.3,4.3)for p in('','p')for k in(1,2,3)},'girafa':(1.95,4.1),'leao':(1.5,3.6),'elefante':(1.45,3.75),'peixe':(1.5,3.3,.35),'peixe2':(1.5,3.3,.35),'arvore':(1.83,4.2),'palmeira':(1.6,3.9,.25),'coelho':(1.58,3.6),'pato':(1.3,3.0),'passarinho':(1.2,2.9),'pomba':(1.2,2.9),'borboleta':(1.6,2.9),'casal':(1.4,4.9),'pastor':(1.4,3.9,.3),'noe':(1.4,3.1),'jose':(1.4,3.1),'tunica_m':(1.4,3.1),'arca':(1.45,5.2),'so_casco':(1.9,5.2),'tenda':(1.35,3.4),'pedra':(.85,3.4),'moita':(.85,3.7),'nuvem':(1.4,3.5),'gato':(1.35,3.1),'cachorro':(1.35,3.2),'sol':(1.35,3.5),'lua':(1.35,2.9),'flores':(1.1,3.2,.1),'mundo':(1.32,3.0),'blocos':(1.2,3.1),'tunica':(1.45,2.9)}
 RETO={'peixe','peixe2','jose','tunica_m','arca','sol','lua','estrela','nuvem','flores','casal','pastor','noe','borboleta','moita','pedra','tenda','tunica'}
 VIVO='ovelha leao elefante girafa vaca cachorro gato pato coelho passarinho pomba peixe peixe2 borboleta pastor noe jose casal'.split()
 COISA='arvore palmeira moita pedra tenda sol lua estrela nuvem flores arca blocos mundo tunica'.split()+['balde_'+k for k in CORES]+['f_'+k for k in Q]
