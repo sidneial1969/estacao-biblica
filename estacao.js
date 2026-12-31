@@ -4,7 +4,7 @@ const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',newId=n=>[...crypto.getRandomValues(n
 const WEB=self.ESTACAO_WEB??/(^|\.)(github\.io|localhost)$/.test(location.hostname),BASE=location.href.split('#')[0];
 let S=null,ME=null,priv=null,privPh='',off=0,voz=store.get('voz')!==false; // S: a sala. ME: meu jogador, quando jogo neste aparelho
 $('hall').innerHTML=HALL();
-const VERSAO='3.9',ATUALIZADA='30/12/2026 14:38';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
+const VERSAO='4.0',ATUALIZADA='30/12/2026 22:24';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
 
 /* ---------- ligação entre aparelhos ----------
    A mesma do Bingo: três servidores públicos de mensagens ao mesmo tempo (basta um funcionar), com tudo criptografado por uma chave tirada do código da sala. */
@@ -35,7 +35,7 @@ function falar(){if(!voz||!self.speechSynthesis)return;calar();if(S.g==='linha'&
 const sndL=()=>$('snd').textContent=voz?'Voz ligada':'Voz desligada';sndL();
 let mus=store.get('mus')!==false;const musL=()=>$('mus').textContent=mus?'Música ligada':'Música desligada';musL();$('mus').onclick=()=>{mus=!mus;store.set('mus',mus);musL();trilha()};
 // a trilha toca no aparelho do anfitrião (TV ou computador) da abertura até o fim da rodada; no cofre, acelera quando o tempo aperta
-function trilha(){if(!mus||!S||!isHost()||!S.g||ended(S))return MUSICA.para();const s=S.st,vale=S.g==='pastor'&&!S.ab&&s.ph!=='anda'&&s.nos?.at(-1)?.v;MUSICA.toca(S.g==='pastor'&&!S.ab&&(vale||s.ph==='anda'&&MUSICA.tocando==='vale')?'vale':S.g);if(S.g==='pastor'&&!S.ab){const r=s.ph==='bif'&&s.end?(s.end-Date.now())/1000:999;return MUSICA.pressa(r<10?1.5:r<22?1.25:1)}if(S.g==='nuvem'&&!S.ab){const r=s.ph==='marcha'&&s.end?(s.end-Date.now())/1000:999;return MUSICA.pressa(s.ph==='olhar'?1.9:r<10?1.6:r<25?1.3:1)}const r=S.g==='cofre'&&!S.ab&&s.ph==='jogo'?G.cofre.falta(S):999;MUSICA.pressa(r<30?1.5:r<60?1.3:r<120?1.14:1)}
+function trilha(){if(self.PEQ?.aberto)return;if(!mus||!S||!isHost()||!S.g||ended(S))return MUSICA.para();const s=S.st,vale=S.g==='pastor'&&!S.ab&&s.ph!=='anda'&&s.nos?.at(-1)?.v;MUSICA.toca(S.g==='pastor'&&!S.ab&&(vale||s.ph==='anda'&&MUSICA.tocando==='vale')?'vale':S.g);if(S.g==='pastor'&&!S.ab){const r=s.ph==='bif'&&s.end?(s.end-Date.now())/1000:999;return MUSICA.pressa(r<10?1.5:r<22?1.25:1)}if(S.g==='nuvem'&&!S.ab){const r=s.ph==='marcha'&&s.end?(s.end-Date.now())/1000:999;return MUSICA.pressa(s.ph==='olhar'?1.9:r<10?1.6:r<25?1.3:1)}const r=S.g==='cofre'&&!S.ab&&s.ph==='jogo'?G.cofre.falta(S):999;MUSICA.pressa(r<30?1.5:r<60?1.3:r<120?1.14:1)}
 function final(){if(['cofre','caravana','nuvem','pastor'].includes(S.g))(S.st.win?[523,659,784,1047,1319]:[330,311,262,196]).forEach((f,i)=>tone(f,.35+i*.16,.5,.13))}
 $('snd').onclick=()=>{voz=!voz;store.set('voz',voz);sndL();voz?falar():calar()};
 
@@ -166,7 +166,7 @@ $('quit').onclick=()=>S.mode==='um'?encerra():$('d-sair').showModal();$('sai-fim
 // o botão Voltar do navegador ou do celular nunca derruba a sala: no anfitrião ele volta aos portais, no celular nada muda
 function segura(){if(!history.state?.sala)history.pushState({sala:1},'')}
 addEventListener('popstate',()=>{if(!S&&!S0)return;segura();const d=document.querySelector('dialog[open]');if(d)return d.id==='d-pl'?0:d.close();if(S&&isHost()&&!S.pend)S.g?outro():$('quit').click()});
-$('m-tv').onclick=()=>openRoom('tv');$('m-on').onclick=()=>openRoom('on');$('m-um').onclick=()=>openRoom('um');$('m-in').onclick=()=>openJoin();
+$('m-tv').onclick=()=>openRoom('tv');$('m-on').onclick=()=>openRoom('on');$('m-um').onclick=()=>openRoom('um');$('m-in').onclick=()=>openJoin();$('m-peq').onclick=$('b-peq').onclick=()=>{calar();PEQ.abre()};PEQ.aoSair=()=>{if(S&&isHost())trilha()};
 $('resume').onclick=()=>{S=store.get('sala');S.host=1;ME=store.get('me');awake();start()};
 function home(){show('home');$('resume').hidden=!(store.get('sala')?.v===1&&(WEB||store.get('sala').mode==='um'));$('noweb').hidden=WEB;for(const i of['m-tv','m-on','m-in'])$(i).disabled=!WEB}
 function route(){try{if(sessionStorage.getItem('estacao-volta')&&store.get('sala')?.v===1&&!S&&!S0)return $('resume').onclick()}catch{}const m=location.hash.match(/^#sala-([A-Z2-9]{6})$/i);if(m&&WEB&&!S&&!S0){const c=m[1].toUpperCase(),o=store.get('eu-'+c);o?openPhone(c,o.n,o.c):openJoin(c)}else if(!S&&!S0){const c=store.get('dentro'),o=c&&recente('dentro-t')&&store.get('eu-'+c);WEB&&o?openPhone(c,o.n,o.c):home()}}

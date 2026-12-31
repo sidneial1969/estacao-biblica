@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-versao="3.9"><head><meta charset="utf-8">
+<html lang="pt-BR" data-versao="4.0"><head><meta charset="utf-8">
 <title>Estação Bíblica</title>
 <meta name="claude:search" content="Estação de jogos bíblicos para família e amigos, ilustrada como uma estação de trem com vários portais. Reúne dedução e blefe, caravana cooperativa, dilemas de personagens, cofre com senhas, linha do tempo em silêncio e teatro de sombras. Joga-se com TV e celulares, só online ou num aparelho, em três níveis de dificuldade.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -24,7 +24,7 @@ button,input{font:inherit;font-weight:700;min-height:46px;border-radius:10px;bor
 button.go{background:var(--ac);color:var(--ai);font-weight:900;font-size:1.1em;padding:12px 26px}button:disabled{opacity:.45;cursor:default}
 input{background:#fff;color:#14282a;border:2px solid #6b8585;font-size:18px;width:100%}:focus-visible{outline:4px solid var(--ac);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><link rel="stylesheet" href="pequeninos.css?v=202612302224"></head><body>
 
 <style>
 #home{min-height:calc(100dvh - var(--ro));position:relative;display:grid;align-content:end;justify-items:center;overflow:hidden;isolation:isolate}
@@ -52,6 +52,7 @@ input{background:#fff;color:#14282a;border:2px solid #6b8585;font-size:18px;widt
 <button id="m-um"><b>Num aparelho só</b><span>Passem o celular, o tablet ou o computador de mão em mão.</span></button>
 </div>
 <p id="noweb" hidden>Os modos com celulares e QR Code funcionam quando a Estação estiver no endereço próprio dela na internet. Aqui dá para experimentar tudo num aparelho só.</p>
+<button id="m-peq"><img alt="" src="peq/capa.webp" width="86" height="74"><span><b>Cantinho dos Pequeninos</b><span>Cinco brincadeiras de tocar e ouvir, para crianças de 1 ano e meio a 3 anos.</span></span></button>
 <div class="row c"><button id="m-in">Entrar com um código</button><button class="inst">Instalar o aplicativo</button><button class="fs" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg><span></span></button></div>
 <p class="by">Silhuetas: <a href="https://game-icons.net">game-icons.net</a>, CC BY 3.0. Textos bíblicos: <a href="https://sites.google.com/site/biblialivre/">Bíblia Livre</a>, <a href="https://creativecommons.org/licenses/by/3.0/br/">CC BY 3.0 BR</a>, com revisão nossa.</p>
 </div></main>
@@ -258,7 +259,7 @@ dialog h3{font-size:22px;margin-top:4px}dialog ul{margin:0;padding-left:1.3em;di
 @media(max-width:700px) and (max-aspect-ratio:1/1){.hall{height:min(133.4vw,68vh)}#home .box{padding-top:min(104vw,51vh)!important}#home{background:#072b2b}.modes button{padding:9px 14px 10px}}
 </style>
 <section id="app" hidden>
-<div id="bar"><h2 id="ttl"></h2><div class="lv" id="lvs" role="group" aria-label="Nível"></div><button class="fs" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg><span></span></button><button id="mus"></button><button id="snd"></button><button id="back">Escolher outro jogo</button><button id="quit">Sair</button></div>
+<div id="bar"><h2 id="ttl"></h2><div class="lv" id="lvs" role="group" aria-label="Nível"></div><button class="fs" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg><span></span></button><button id="mus"></button><button id="snd"></button><button id="b-peq">Pequeninos</button><button id="back">Escolher outro jogo</button><button id="quit">Sair</button></div>
 <div id="stage"></div><div id="me"></div><div id="foot"><div id="who"></div><div id="ctl"></div></div>
 </section>
 <section id="phone" hidden><header><h2 id="pname"></h2><button class="fs so" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg></button><button id="phow" hidden>Como se joga</button><button id="pout">Sair</button></header><p id="pnet" class="ph" role="status"></p><div id="pstage"></div><div id="pme"></div></section>
@@ -283,6 +284,6 @@ dialog h3{font-size:22px;margin-top:4px}dialog ul{margin:0;padding-left:1.3em;di
 <footer id="autor"><span class="x">Estação Bíblica</span><span>Feito por Sidnei de Almeida</span><span id="ver"></span><button id="atz">Atualizar</button></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="mqtt.min.js?v=202612301438"></script><script src="icones.js?v=202612301438"></script><script src="textos-pt.js?v=202612301438"></script><script src="versos-pt.js?v=202612301438"></script>
-<script src="arte.js?v=202612301438"></script><script src="jogos.js?v=202612301438"></script><script src="exemplos.js?v=202612301438"></script><script src="musica.js?v=202612301438"></script><script src="estacao.js?v=202612301438"></script>
+<script src="mqtt.min.js?v=202612302224"></script><script src="icones.js?v=202612302224"></script><script src="textos-pt.js?v=202612302224"></script><script src="versos-pt.js?v=202612302224"></script>
+<script src="arte.js?v=202612302224"></script><script src="jogos.js?v=202612302224"></script><script src="peq/medidas.js?v=202612302224"></script><script src="pequeninos.js?v=202612302224"></script><script src="exemplos.js?v=202612302224"></script><script src="musica.js?v=202612302224"></script><script src="estacao.js?v=202612302224"></script>
 </body></html>
