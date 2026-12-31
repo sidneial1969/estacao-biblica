@@ -4,7 +4,7 @@ const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',newId=n=>[...crypto.getRandomValues(n
 const WEB=self.ESTACAO_WEB??/(^|\.)(github\.io|localhost)$/.test(location.hostname),BASE=location.href.split('#')[0];
 let S=null,ME=null,priv=null,privPh='',off=0,voz=store.get('voz')!==false; // S: a sala. ME: meu jogador, quando jogo neste aparelho
 $('hall').innerHTML=HALL();
-const VERSAO='4.4',ATUALIZADA='31/12/2026 19:45';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
+const VERSAO='4.5',ATUALIZADA='31/12/2026 19:46';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
 
 /* ---------- ligação entre aparelhos ----------
    A mesma do Bingo: três servidores públicos de mensagens ao mesmo tempo (basta um funcionar), com tudo criptografado por uma chave tirada do código da sala. */
