@@ -4,6 +4,7 @@ sys.path.insert(0,'.')
 G='g/';O='/home/claude/estacao-biblica/peq/';os.makedirs(O,exist_ok=True);M={}
 src=open('bichos.py').read();CAM=eval(re.search(r'^CAM=(\{.*\})$',src,re.M)[1])
 L=sorted(f[:-4]for f in os.listdir(G)if f.endswith('.png')and not f.endswith('_p.png'))
+if sys.argv[1:]:L=[n for n in L if n in sys.argv[1:]];M=json.loads(open(O+'medidas.js').read().split('PEQ_MEDIDAS=')[1].strip().rstrip(';'))  # só as figuras pedidas
 def cx(im):return im.getchannel('A').point(lambda v:255 if v>10 else 0).getbbox()
 for n in L:
     im=Image.open(G+n+'.png')

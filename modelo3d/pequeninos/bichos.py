@@ -384,6 +384,20 @@ def tabuas(f=0):  # as duas tábuas dos mandamentos (Êxodo 31:18)
     for s in(-1,1):
         x=s*.64;prisma([(x-.58,.1),(x+.58,.1),(x+.58,1.9)]+[(x+cos(a/12*pi)*.58,1.9+sin(a/12*pi)*.5)for a in range(1,12)]+[(x-.58,1.9)],-.18,.18,p,.09)
         for k in range(5):caixa((x+(0 if k%2 else -.05),-.2,1.95-k*.36),(.72-(k%3)*.1,.05,.075),t,.03)
+def tabua(f=0):  # uma tábua lisa, para a luz escrever os mandamentos
+    p=mat('#d9cdb8',.8,.15,0,.3,0,0,.5,9);prisma([(-.95,.05),(.95,.05),(.95,2.0)]+[(cos(a/16*pi)*.95,2.0+sin(a/16*pi)*.62)for a in range(1,16)]+[(-.95,2.0)],-.16,.16,p,.09)
+def sinai(f=0):  # o monte Sinai: rocha avermelhada, com cristas
+    from mathutils import noise as N
+    n=240;V=[];F=[];L=3.1
+    for j in range(n+1):
+        for i in range(n+1):
+            x=(i/n*2-1)*L;y=(j/n*2-1)*2.2;d=math.hypot(x/2.75,y/1.9);h=0
+            for cx,cy,a,w in((0,0,3.5,.62),(-1.25,.1,2.0,.5),(1.3,.15,1.75,.52),(.55,-.6,1.3,.42),(-.6,-.7,1.1,.4)):h=max(h,a*max(0,1-math.hypot((x-cx)/1.55,(y-cy)/1.5)/(w*1.75))**1.12)
+            h=2.75*(1-math.exp(-(h/2.0)**1.5));g=N.ridged_multi_fractal(Vector((x*1.3,y*1.3,3.1)),.9,2.2,6,1,2);h*=.62+.27*g;h+=.10*N.noise(Vector((x*4,y*4,1)))*min(1,h);V.append((x,y,max(0,h-.10-max(0,d-.90)*2)));
+    for j in range(n):
+        for i in range(n):a=j*(n+1)+i;F.append((a,a+1,a+n+2,a+n+1))
+    F=[q for q in F if max(V[k][2]for k in q)>0]
+    d=bpy.data.meshes.new('s');d.from_pydata(V,[],F);d.update();o=bpy.data.objects.new('s',d);C.scene.collection.objects.link(o);fim(o,mat('#b5734a',.9,.05,0,.2,0,0,.8,5))
 def peitoral(f=0):  # o peitoral do sacerdote: quadrado, com doze pedras em quatro fileiras (Êxodo 28:15-21)
     o=mat('#ffce4a',.3,.1,.6,0,0,.5);caixa((0,0,1.35),(2.0,.25,2.0),o,.14);caixa((0,-.1,1.35),(1.7,.12,1.7),mat('#2f5fc0',.8,.1,0,.5),.05)
     C12=['#d92b2f','#ffc81f','#2f9e44','#35a7ff','#8a4fd0','#f4f4f4','#ff8a3c','#7a4a2a','#46c8b0','#f58bb5','#3a3a55','#b8e05a']
@@ -546,9 +560,9 @@ def _fem(n):
     return _
 for _n in FLOR:globals()[_n+'_f']=_fem(_n)
 # enquadramento: alvo z, largura, azimute
-CAM={'povo':(1.5,5.0),'cestinho':(1.0,3.5),'juncos':(1.6,3.6),'moises':(1.5,3.3,.2),'princesa':(1.45,3.1),'davi':(1.45,3.1,.1),'golias':(1.6,3.6,.2),'pedrinha':(1.3,2.2),'sansao':(1.45,3.1),'portao':(1.6,4.1),'manjedoura':(.95,2.9),'anjo':(1.5,3.4),'jesus':(1.45,3.1),'pao':(1.25,2.5),'cesto':(.95,2.6),'tijolo':(1.2,2.8),'torre':(.7,3.4),'barco':(1.85,4.9),'rede':(1.6,3.8),'livro':(1.35,3.0),'pote':(1.15,2.7),'pote_agua':(1.15,2.7),'pote_suco':(1.15,2.7),'noivos':(1.45,3.7),'sicomoro':(2.3,5.2),'mana':(.35,3.0),'arca_alianca':(1.25,4.5),'rocha':(1.35,3.9),'reizinho':(1.55,3.3),'peixao':(1.55,5.2,.5),'camelo':(1.72,4.1,.15),'jumento':(1.55,3.8),'urso':(1.35,3.3),'tabuas':(1.25,2.9),'peitoral':(1.45,2.9),'giz':(1.35,3.1),'cubo':(1.5,3.3),**{f'{p}voa{k}':(1.3,4.3)for p in('','p')for k in(1,2,3)},'girafa':(1.95,4.1),'leao':(1.5,3.6),'elefante':(1.45,3.75),'peixe':(1.5,3.3,.35),'peixe2':(1.5,3.3,.35),'arvore':(1.83,4.2),'palmeira':(1.6,3.9,.25),'coelho':(1.58,3.6),'pato':(1.3,3.0),'passarinho':(1.2,2.9),'pomba':(1.2,2.9),'borboleta':(1.6,2.9),'casal':(1.4,4.9),'pastor':(1.4,3.9,.3),'noe':(1.4,3.1),'jose':(1.4,3.1),'tunica_m':(1.4,3.1),'arca':(1.45,5.2),'so_casco':(1.9,5.2),'tenda':(1.35,3.4),'pedra':(.85,3.4),'moita':(.85,3.7),'nuvem':(1.4,3.5),'gato':(1.35,3.1),'cachorro':(1.35,3.2),'sol':(1.35,3.5),'lua':(1.35,2.9),'flores':(1.1,3.2,.1),'mundo':(1.32,3.0),'blocos':(1.2,3.1),'tunica':(1.45,2.9)}
+CAM={'tabua':(1.33,3.0),'sinai':(1.5,5.6),'povo':(1.5,5.0),'cestinho':(1.0,3.5),'juncos':(1.6,3.6),'moises':(1.5,3.3,.2),'princesa':(1.45,3.1),'davi':(1.45,3.1,.1),'golias':(1.6,3.6,.2),'pedrinha':(1.3,2.2),'sansao':(1.45,3.1),'portao':(1.6,4.1),'manjedoura':(.95,2.9),'anjo':(1.5,3.4),'jesus':(1.45,3.1),'pao':(1.25,2.5),'cesto':(.95,2.6),'tijolo':(1.2,2.8),'torre':(.7,3.4),'barco':(1.85,4.9),'rede':(1.6,3.8),'livro':(1.35,3.0),'pote':(1.15,2.7),'pote_agua':(1.15,2.7),'pote_suco':(1.15,2.7),'noivos':(1.45,3.7),'sicomoro':(2.3,5.2),'mana':(.35,3.0),'arca_alianca':(1.25,4.5),'rocha':(1.35,3.9),'reizinho':(1.55,3.3),'peixao':(1.55,5.2,.5),'camelo':(1.72,4.1,.15),'jumento':(1.55,3.8),'urso':(1.35,3.3),'tabuas':(1.25,2.9),'peitoral':(1.45,2.9),'giz':(1.35,3.1),'cubo':(1.5,3.3),**{f'{p}voa{k}':(1.3,4.3)for p in('','p')for k in(1,2,3)},'girafa':(1.95,4.1),'leao':(1.5,3.6),'elefante':(1.45,3.75),'peixe':(1.5,3.3,.35),'peixe2':(1.5,3.3,.35),'arvore':(1.83,4.2),'palmeira':(1.6,3.9,.25),'coelho':(1.58,3.6),'pato':(1.3,3.0),'passarinho':(1.2,2.9),'pomba':(1.2,2.9),'borboleta':(1.6,2.9),'casal':(1.4,4.9),'pastor':(1.4,3.9,.3),'noe':(1.4,3.1),'jose':(1.4,3.1),'tunica_m':(1.4,3.1),'arca':(1.45,5.2),'so_casco':(1.9,5.2),'tenda':(1.35,3.4),'pedra':(.85,3.4),'moita':(.85,3.7),'nuvem':(1.4,3.5),'gato':(1.35,3.1),'cachorro':(1.35,3.2),'sol':(1.35,3.5),'lua':(1.35,2.9),'flores':(1.1,3.2,.1),'mundo':(1.32,3.0),'blocos':(1.2,3.1),'tunica':(1.45,2.9)}
 HIST='moises povo cestinho princesa davi golias daniel jonas sansao maria josep manjedoura anjo jesus menino noivos zaqueu reizinho'.split()
-RETO=set(HIST)|{'juncos','pedrinha','portao','pao','cesto','tijolo','torre','barco','rede','pote_agua','pote_suco','sicomoro','mana','rocha','peixao'}|{'tabuas','peitoral','giz','peixe','peixe2','jose','tunica_m','arca','sol','lua','estrela','nuvem','flores','casal','pastor','noe','borboleta','moita','pedra','tenda','tunica'}
+RETO=set(HIST)|{'tabua','sinai','juncos','pedrinha','portao','pao','cesto','tijolo','torre','barco','rede','pote_agua','pote_suco','sicomoro','mana','rocha','peixao'}|{'tabuas','peitoral','giz','peixe','peixe2','jose','tunica_m','arca','sol','lua','estrela','nuvem','flores','casal','pastor','noe','borboleta','moita','pedra','tenda','tunica'}
 VIVO='ovelha leao elefante girafa vaca cachorro gato pato coelho passarinho pomba peixe peixe2 borboleta pastor noe jose casal'.split()
 COISA='arvore palmeira moita pedra tenda sol lua estrela nuvem flores arca blocos mundo tunica'.split()+['balde_'+k for k in CORES]+['f_'+k for k in Q]
 def faz(n,t,am,f=0):

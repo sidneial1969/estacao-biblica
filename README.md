@@ -17,4 +17,4 @@ Idiomas: português e inglês. A pasta `en/` é gerada a partir dos arquivos em 
 
 Desenvolvimento: Sidnei de Almeida
 
-mqtt.min.js: MQTT.js 5.18.1 (licença MIT), usado para ligar os celulares. Silhuetas: game-icons.net (Lorc, Delapouite e colaboradores), CC BY 3.0. Desenhos de colorir: figuras do Fluent Emoji, (c) Microsoft Corporation, licença MIT (texto em `modelo3d/pintar/LICENCA-Fluent-Emoji.txt`).
+mqtt.min.js: MQTT.js 5.18.1 (licença MIT), usado para ligar os celulares. Silhuetas: game-icons.net (Lorc, Delapouite e colaboradores), CC BY 3.0. Desenhos de colorir: figuras 3D próprias, montadas por `modelo3d/pequeninos/pinta3d.py` e `modelo3d/pintar/monta.py`.
