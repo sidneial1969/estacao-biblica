@@ -19,4 +19,4 @@ Desenvolvimento: Sidnei de Almeida
 
 mqtt.min.js: MQTT.js 5.18.1 (licença MIT), usado para ligar os celulares. Silhuetas: game-icons.net (Lorc, Delapouite e colaboradores), CC BY 3.0. Desenhos de colorir: figuras 3D próprias, montadas por `modelo3d/pequeninos/pinta3d.py` e `modelo3d/pintar/monta.py`.
 
-Narração da parte infantil: em português, as vozes de Sidnei e Denise, clonadas e geradas por eles no ElevenLabs; em inglês e nas poucas falas que faltarem, o Kokoro-82M (hexgrad, licença Apache 2.0), por `idiomas/gera_voz.py`, que grava só o que falta. Os arquivos ficam em `peq/voz/` e a lista em `peq/vozes.js`. A página `gravador/` gera novas falas com as vozes deles.
+Narração da parte infantil: voz Kokoro-82M (hexgrad, licença Apache 2.0), gerada por `idiomas/gera_voz.py`, que grava só o que falta. Os arquivos ficam em `peq/voz/` e a lista em `peq/vozes.js`. A página `gravador/` permite gerar falas no ElevenLabs.
