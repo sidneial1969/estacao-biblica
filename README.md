@@ -9,7 +9,7 @@ Jogar: https://sidneial1969.github.io/estacao-biblica/
 - **Num aparelho só:** passando de mão em mão.
 - Três níveis (Crianças, Família e Mestre), e ajuda extra para quem entra como criança.
 
-- **Estação das Crianças:** brincadeiras de tocar, formas, pintura, sombras, pares e 15 historinhas da Bíblia, a partir de 1 ano e meio (`pequeninos.js`; figuras 3D em `modelo3d/pequeninos`).
+- **Estação das Crianças:** brincadeiras de tocar, formas, pintura, sombras, pares e 16 historinhas da Bíblia, a partir de 2 anos (`pequeninos.js`; figuras 3D em `modelo3d/pequeninos`).
 
 Arquivos: `textos-pt.js` (histórias e perguntas), `jogos.js` (regras), `exemplos.js` (telas de exemplo das instruções), `musica.js` (trilhas próprias, tocadas pelo navegador), `arte.js` (cenários), `icones.js` (silhuetas), `estacao.js` (telas e ligação entre aparelhos).
 
