@@ -61,7 +61,9 @@ grava('pequeninos.js',codigo('pequeninos',[L],[["DIR='peq/'","DIR='../peq/'"],['
  ["`Olha! ${n==='borboleta'?'Uma borboleta':n==='coelho'?'Um coelhinho':n==='gato'?'Um gatinho':'Um patinho'}!`","`Look! ${n==='borboleta'?'A butterfly':n==='coelho'?'A bunny':n==='gato'?'A kitten':'A duckling'}!`"],
  ['` Ela estava ${onde[a.n]}.`,`Achou! Ela estava ${onde[a.n]}.`','` It was ${onde[a.n]}.`,`You found it! It was ${onde[a.n]}.`'],
  ['`Cadê o ${cor(k[0])}?`','`Where is ${cor(k[0])}?`'],['`Esse é o ${cor(e.cor)}.`','`That is ${cor(e.cor)}.`'],['`Cadê o ${F[k][0]}?`','`Where is the ${F[k][0]}?`'],['`Esse é o ${F[e.k][0]}.`','`That is the ${F[e.k][0]}.`'],
- ["quadrado:['quadrado'","quadrado:['square'",2],["estrela:['estrela','estrela'","estrela:['star','estrela'"],["apresenta(n,'Achou! ')","apresenta(n,'You found it! ')"]]));
+ ["quadrado:['quadrado'","quadrado:['square'",2],["estrela:['estrela','estrela'","estrela:['star','estrela'"],[le('pequeninos.js').match(/const PES=\{.*\},nomeP/)[0],"const PES={moises:['Moses'],davi:['David'],golias:['Goliath'],daniel:['Daniel'],jesus:['Jesus'],maria:['Mary'],josep:['Joseph'],zaqueu:['Zacchaeus'],povo:['the people'],noivos:['the bride and groom'],menino:['the boy'],pastor:['the shepherd'],reizinho:['the king'],princesa:['the princess'],cestinho:['the baby']},nomeP"],
+ ["nomeP=n=>PES[n]||BICHOS[n];","nomeP=n=>PES[n]||['the '+BICHOS[n][0]];"],["`Cadê ${p[1]} ${p[0]}?`.replace('  ',' ')","(n==='noivos'||n==='povo'?'Where are ':'Where is ')+p[0]+'?'"],["`${x[1]==='a'?'Essa':'Esse'} é ${x[1]} ${x[0]}.`.replace('  ',' ')","(e.n==='noivos'||e.n==='povo'?'Those are ':'That is ')+x[0]+'.'"],
+ ["apresenta(n,'Achou! ')","apresenta(n,'You found it! ')"]]));
 /* ---------- página ---------- */
 {let h=le('index.html');const P=mapa('en-pagina.txt'),guarda=[];
  const pega=re=>{h=h.replace(re,x=>{guarda.push(x);return`\u0001${guarda.length-1}\u0001`})};
