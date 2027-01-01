@@ -6,7 +6,7 @@ let S=null,ME=null,priv=null,privPh='',off=0,voz=store.get('voz')!==false; // S:
 $('hall').innerHTML=HALL();
 // idioma desta página: a versão em inglês fica em en/ e é gerada a partir desta (idiomas/gera_en.js)
 const IDIOMA='pt',OUTRA='en/',muda=l=>{try{localStorage.setItem('estacao-idioma',l)}catch{}};
-const VERSAO='5.8',ATUALIZADA='01/01/2027 13:13';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
+const VERSAO='5.9',ATUALIZADA='01/01/2027 15:43';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
 
 /* ---------- ligação entre aparelhos ----------
    A mesma do Bingo: três servidores públicos de mensagens ao mesmo tempo (basta um funcionar), com tudo criptografado por uma chave tirada do código da sala. */
