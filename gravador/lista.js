@@ -1,0 +1,11 @@
+// separa as falas da parte infantil por história: NODE_PATH=... node gravador/lista.js  ->  gravador/falas.js
+const fs=require('fs'),cp=require('child_process'),ac=require('acorn'),w=require('acorn-walk'),R=__dirname+'/../';
+const id=t=>{let h=2166136261;for(const c of t.normalize('NFC')){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
+const JOGO={pt:{criacao:'Deus fez tudo',ovelha:'Cadê a ovelhinha?',arca:'A arca de Noé',tunica:'A túnica de José',formas:'Monte a arca',pintar:'Pintar',encaixe:'As formas da Bíblia',sombra:'De quem é a sombra?',pares:'Os pares da arca'},en:{criacao:'God made it all',ovelha:'Where is the little sheep?',arca:"Noah's ark",tunica:"Joseph's robe",formas:'Build the ark',pintar:'Color',encaixe:'Bible shapes',sombra:'Whose shadow is it?',pares:'Pairs of the ark'}};
+const S={};for(const l of['pt','en']){const s=fs.readFileSync(R+(l==='pt'?'':'en/')+'pequeninos.js','utf8'),A=ac.parse(s,{ecmaVersion:'latest'}),T=new Set(JSON.parse(cp.execFileSync('node',[R+'idiomas/falas.js',l]).toString()).filter(t=>t[0]!==' ')),onde=new Map(),ordem=[],nome={...JOGO[l]};
+ const poe=(n,g)=>w.simple(n,{Literal(x){if(T.has(x.value)){if(!onde.has(x.value))onde.set(x.value,[]);onde.get(x.value).push([g,x.start])}}});
+ w.simple(A,{VariableDeclarator(n){if(n.id.name==='JOGOS')for(const p of n.init.properties){ordem.push(p.key.name);poe(p.value,p.key.name)}if(n.id.name==='LIVROS')for(const e of eval(s.slice(n.init.start,n.init.end)))nome[e[0]]=e[1];if(n.id.name==='MAND')poe(n.init,'mandamentos');if(n.id.name==='QUADROS')poe(n.init,'pintar')}});
+ const G=new Map(ordem.map(g=>[g,[]])),soltas=[];for(const t of T){const o=onde.get(t)||[],g=new Set(o.map(x=>x[0]));if(g.size===1&&!g.has('historias'))G.get([...g][0]).push([t,Math.min(...o.map(x=>x[1]))]);else soltas.push(t)}
+ S[l]=[...[...G].filter(x=>x[1].length).map(([g,L])=>({g,nome:nome[g]||g,conto:!JOGO[l][g],falas:L.sort((a,b)=>a[1]-b[1]).map(x=>[id(x[0]),x[0]])})),{g:'soltas',nome:l==='pt'?'Falas que servem para todas (cores, bichos, perguntas)':'Lines used everywhere (colors, animals, questions)',falas:soltas.sort().map(t=>[id(t),t])}];
+ console.log(l,S[l].map(x=>x.nome+' '+x.falas.length).join(' | '))}
+fs.writeFileSync(__dirname+'/falas.js','// falas da parte infantil, por história (gerado por lista.js)\nself.FALAS='+JSON.stringify(S)+';\n');
