@@ -344,6 +344,61 @@ def tunica(f=0):  # no cabide, para o quarto
     for p,c in((.27,L[2]),(.46,L[3]),(.64,L[4])):e=r.color_ramp.elements.new(p);e.color=srgb(c)
     nt.links.new(g.outputs['Position'],sp.inputs[0]);nt.links.new(sp.outputs[0],ab.inputs[0]);nt.links.new(ab.outputs[0],r.inputs[0]);nt.links.new(r.outputs[0],b.inputs['Base Color']);funde(o,m,.035,6)
     w=mat('#c98a4c',.5,.1,.4);curva([(-.62,0,1.98),(0,0,2.2),(.62,0,1.98)],.07,w);curva([(0,0,2.2),(0,0,2.45),(.18,0,2.6),(0,0,2.75),(-.14,0,2.65)],.035,mat('#c9d2dc',.2,0,.5,0,0,.9))
+# bichos e brinquedos das brincadeiras novas (pintar, formas da Bíblia, sombra e pares)
+def camelo(f=0):
+    c=mat('#dba35f',.75,.2,0,.5);e=mat('#a86a34',.8,.1,0,.5);cl=mat('#f7e0bb',.7,.2);k=mat('#7a4a2a',.5)
+    P=pernas(c,k,r=.17,x=.33,h=.85,yf=-.02,yt=.9)+[esf((0,.5,1.15),(.6,.9,.5),c),cap((0,.72,1.4),(0,.72,2.15),.5,.25,c),curva([(0,-.1,1.15),(0,-.5,1.2),(0,-.55,1.75),(0,-.5,2.35)],.28,c,r2=.25)];o=funde(P,c,.04,10);pelo(o,.03,6000,14)
+    q=esf((0,.72,2.32),(.26,.26,.2),e);pelo(q,.09,1200,14)
+    H=Elip((0,-.62,2.62),(.6,.56,.52));esf(H.c,H.r,c,v=64);F=Elip((0,-1.1,2.42),(.4,.32,.28));esf(F.c,F.r,cl)
+    t=funde([esf((0,-.5,3.08),(.24,.22,.15),e),esf((.14,-.48,3.05),.15,e),esf((-.14,-.48,3.05),.15,e)],e,.03,4);pelo(t,.07,900,12)
+    for s in(-1,1):esf((s*.6,-.45,2.92),(.2,.09,.15),c,(0,s*rad(-32),0));esf((s*.61,-.53,2.92),(.12,.04,.08),mat('#f7b0a0'),(0,s*rad(-32),0));esf((s*.13,-1.38,2.52),(.04,.03,.05),k)
+    rosto(H,f,eaz=29,eel=8,er=.14,F=F,bel=-22,caz=58,cel=-10,cr=.12)
+def jumento(f=0):
+    c=mat('#a9a3ad',.75,.2,0,.5);e=mat('#5b5360',.8,.1,0,.5);cl=mat('#f6efe6',.7,.2);r=mat('#f7b6b6',.6,.3)
+    P=pernas(c,e,r=.19,x=.34,h=.65)+[esf((0,.38,1.0),(.62,.88,.55),c)];o=funde(P,c,.04,10);pelo(o,.03,6000,14)
+    esf((0,-.38,.95),(.34,.2,.36),cl);q=curva([(0,1.15,1.15),(.35,1.4,1.15),(.62,1.35,.9)],.07,c);p=esf((.68,1.33,.78),(.12,.12,.2),e);pelo(p,.09,600,10)
+    H=Elip((0,-.42,1.88),(.7,.62,.66));K=[esf(H.c,H.r,c,v=64)]
+    for s in(-1,1):K.append(cap((s*.34,-.28,2.3),(s*(.62 if s<0 else .72),-.24,3.12 if s<0 else 3.0),.17,.13,c))
+    o=funde(K,c,.035,8);pelo(o,.025,5000,10)
+    for s in(-1,1):cap((s*.37,-.44,2.42),(s*(.61 if s<0 else .7),-.38,3.02 if s<0 else 2.9),.09,.07,r)
+    m=funde([cap((0,-.1+i*.11,2.52-i*i*.012),(0,-.34+i*.12,2.78-i*i*.02),.14,.09,e)for i in range(-1,4)]+[esf((.05,-.72,2.5),(.13,.16,.14),e)],e,.03,4);pelo(m,.09,1500,12)
+    F=Elip((0,-.98,1.6),(.44,.32,.3));esf(F.c,F.r,cl)
+    for s in(-1,1):esf((s*.15,-1.28,1.7),(.045,.03,.055),mat('#8a7f8c'))
+    rosto(H,f,eaz=27,eel=12,er=.15,F=F,bel=-22,caz=56,cel=-8,cr=.13)
+def urso(f=0):
+    c=mat('#9c6236',.8,.15,0,.5);cl=mat('#f2d6ac',.75,.2,0,.5)
+    P=pernas(c,r=.24,x=.36,h=.55)+[esf((0,.32,.9),(.66,.82,.6),c)];o=funde(P,c,.04,10);pelo(o,.05,7000,16)
+    for s in(-1,1):esf((s*.37,-.32,.14),(.25,.25,.14),cl)
+    q=esf((0,-.36,.88),(.4,.2,.4),cl);H=Elip((0,-.42,1.82),(.8,.66,.7));K=[esf(H.c,H.r,c,v=64)]
+    for s in(-1,1):K.append(esf((s*.6,-.3,2.4),(.27,.17,.27),c))
+    o=funde(K,c,.035,6);pelo(o,.045,6000,16)
+    for s in(-1,1):esf((s*.6,-.47,2.4),(.15,.07,.15),cl)
+    F=Elip((0,-1.02,1.62),(.38,.26,.27));esf(F.c,F.r,cl);esf((0,-1.27,1.74),(.14,.08,.1),mat('#2f1c16',.2,0,1,0))
+    rosto(H,f,eaz=27,eel=12,er=.15,F=F,bel=-22,caz=54,cel=-10,cr=.14,branco=False)
+def _est(R,r,z):return[(cos(pi/2+i*pi/5)*(R if i%2==0 else r),z+sin(pi/2+i*pi/5)*(R if i%2==0 else r))for i in range(10)]
+def _cor(k,z,n=80):return[(k*16*sin(t)**3,z+k*(13*cos(t)-5*cos(2*t)-2*cos(3*t)-cos(4*t)))for t in(i/n*2*pi for i in range(n))]
+def f_estrela(f=0):prisma(_est(1.2,.6,1.3),-.3,.3,mat('#a663e8',.4,.15,.5,.1,0,0,.08,9),.13)
+def f_coracao(f=0):m=mat('#ff6fa5',.35,.15,.6,.1);funde([prisma(_cor(.068,1.42),-.3,.3,m,0)],m,.035,16)
+def tabuas(f=0):  # as duas tábuas dos mandamentos (Êxodo 31:18)
+    p=mat('#d9cdb8',.8,.15,0,.3,0,0,.5,9);t=mat('#8f8068',.9)
+    for s in(-1,1):
+        x=s*.64;prisma([(x-.58,.1),(x+.58,.1),(x+.58,1.9)]+[(x+cos(a/12*pi)*.58,1.9+sin(a/12*pi)*.5)for a in range(1,12)]+[(x-.58,1.9)],-.18,.18,p,.09)
+        for k in range(5):caixa((x+(0 if k%2 else -.05),-.2,1.95-k*.36),(.72-(k%3)*.1,.05,.075),t,.03)
+def peitoral(f=0):  # o peitoral do sacerdote: quadrado, com doze pedras em quatro fileiras (Êxodo 28:15-21)
+    o=mat('#ffce4a',.3,.1,.6,0,0,.5);caixa((0,0,1.35),(2.0,.25,2.0),o,.14);caixa((0,-.1,1.35),(1.7,.12,1.7),mat('#2f5fc0',.8,.1,0,.5),.05)
+    C12=['#d92b2f','#ffc81f','#2f9e44','#35a7ff','#8a4fd0','#f4f4f4','#ff8a3c','#7a4a2a','#46c8b0','#f58bb5','#3a3a55','#b8e05a']
+    for i,c in enumerate(C12):esf((-.52+(i%3)*.52,-.2,1.95-(i//3)*.4),(.18,.1,.145),mat(c,.12,.1,1,0))
+    for s in(-1,1):bpy.ops.mesh.primitive_torus_add(major_radius=.14,minor_radius=.04,location=(s*.8,0,2.45),rotation=(pi/2,0,0));fim(C.object,o)
+def giz(f=0):  # caixa de giz de cera, para o quarto
+    b=mat('#ffd166',.6,.1,.3)
+    for i,(x,c,h)in enumerate(((-.82,'#d92b2f',2.15),(-.41,'#2f9e44',2.4),(0,'#8a4f26',2.2),(.41,'#2563d8',2.45),(.82,'#ff6fa5',2.12))):
+        m=mat(c,.5,.15,.3);cil((x,0,h/2),.185,h,m,bev=.03);cil((x,0,h+.16),.16,.34,m,r2=.06,bev=.03)
+        cil((x,0,h-.25),.192,.07,mat('#fff6e0',.7),bev=.01)
+    caixa((0,0,.68),(2.25,.62,1.3),b,.1);caixa((0,-.3,.68),(1.95,.06,.75),mat('#fff8ea',.7),.04);prisma([(x*.55,.68+(z-1.3)*.55)for x,z in _est(.55,.27,1.3)],-.38,-.3,mat('#ff8a3c',.5,.1,.4),.02)
+def cubo(f=0):  # cubo de encaixar formas, para o quarto
+    w=mat('#46b6e8',.5,.15,.4);caixa((0,0,1.0),(1.9,1.7,1.9),w,.18);e=mat('#1f6f96',.9)
+    prisma([(x*.42-.42,1.42+(z-1.3)*.42)for x,z in _est(1.0,.5,1.3)],-.9,-.8,e,.01);prisma([(x*.75+.45,1.05+(z-1.42)*.75)for x,z in _cor(.026,1.95)],-.9,-.8,e,.01);prisma(circ(.27,.55,x=-.42),-.9,-.8,e,.01);prisma([(.18,.3),(.72,.3),(.45,.8)],-.9,-.8,e,.01)
+    prisma([(x*.5+.35,2.5+(z-1.3)*.5)for x,z in _est(1.15,.58,1.3)],-.25,.1,mat('#ffcf33',.4,.15,.5),.1);prisma([(x-.6,z+.75)for x,z in _cor(.03,1.55)],-.35,0,mat('#ff6fa5',.4,.15,.5),.1)
 # fêmeas: a leoa sem juba, e todas com uma florzinha perto da orelha [azimute, altura, distância, tamanho, cor]
 FLOR={'ovelha':(34,46,1.3,.2,'#ff8fb0'),'leao':(30,56,1.06,.19,'#ff8fb0'),'elefante':(34,52,1.06,.19,'#ff8fb0'),'girafa':(38,48,1.07,.15,'#ff8fb0'),'vaca':(24,58,1.06,.17,'#ff8fb0'),'cachorro':(26,56,1.06,.19,'#ff8fb0'),'gato':(16,56,1.1,.18,'#ff8fb0'),'pato':(34,46,1.08,.18,'#ff8fb0')}
 def _fem(n):
@@ -354,15 +409,15 @@ def _fem(n):
     return _
 for _n in FLOR:globals()[_n+'_f']=_fem(_n)
 # enquadramento: alvo z, largura, azimute
-CAM={**{f'{p}voa{k}':(1.3,4.3)for p in('','p')for k in(1,2,3)},'girafa':(1.95,4.1),'leao':(1.5,3.6),'elefante':(1.45,3.75),'peixe':(1.5,3.3,.35),'peixe2':(1.5,3.3,.35),'arvore':(1.83,4.2),'palmeira':(1.6,3.9,.25),'coelho':(1.58,3.6),'pato':(1.3,3.0),'passarinho':(1.2,2.9),'pomba':(1.2,2.9),'borboleta':(1.6,2.9),'casal':(1.4,4.9),'pastor':(1.4,3.9,.3),'noe':(1.4,3.1),'jose':(1.4,3.1),'tunica_m':(1.4,3.1),'arca':(1.45,5.2),'so_casco':(1.9,5.2),'tenda':(1.35,3.4),'pedra':(.85,3.4),'moita':(.85,3.7),'nuvem':(1.4,3.5),'gato':(1.35,3.1),'cachorro':(1.35,3.2),'sol':(1.35,3.5),'lua':(1.35,2.9),'flores':(1.1,3.2,.1),'mundo':(1.32,3.0),'blocos':(1.2,3.1),'tunica':(1.45,2.9)}
-RETO={'peixe','peixe2','jose','tunica_m','arca','sol','lua','estrela','nuvem','flores','casal','pastor','noe','borboleta','moita','pedra','tenda','tunica'}
+CAM={'camelo':(1.72,4.1,.15),'jumento':(1.55,3.8),'urso':(1.35,3.3),'tabuas':(1.25,2.9),'peitoral':(1.45,2.9),'giz':(1.35,3.1),'cubo':(1.5,3.3),**{f'{p}voa{k}':(1.3,4.3)for p in('','p')for k in(1,2,3)},'girafa':(1.95,4.1),'leao':(1.5,3.6),'elefante':(1.45,3.75),'peixe':(1.5,3.3,.35),'peixe2':(1.5,3.3,.35),'arvore':(1.83,4.2),'palmeira':(1.6,3.9,.25),'coelho':(1.58,3.6),'pato':(1.3,3.0),'passarinho':(1.2,2.9),'pomba':(1.2,2.9),'borboleta':(1.6,2.9),'casal':(1.4,4.9),'pastor':(1.4,3.9,.3),'noe':(1.4,3.1),'jose':(1.4,3.1),'tunica_m':(1.4,3.1),'arca':(1.45,5.2),'so_casco':(1.9,5.2),'tenda':(1.35,3.4),'pedra':(.85,3.4),'moita':(.85,3.7),'nuvem':(1.4,3.5),'gato':(1.35,3.1),'cachorro':(1.35,3.2),'sol':(1.35,3.5),'lua':(1.35,2.9),'flores':(1.1,3.2,.1),'mundo':(1.32,3.0),'blocos':(1.2,3.1),'tunica':(1.45,2.9)}
+RETO={'tabuas','peitoral','giz','peixe','peixe2','jose','tunica_m','arca','sol','lua','estrela','nuvem','flores','casal','pastor','noe','borboleta','moita','pedra','tenda','tunica'}
 VIVO='ovelha leao elefante girafa vaca cachorro gato pato coelho passarinho pomba peixe peixe2 borboleta pastor noe jose casal'.split()
 COISA='arvore palmeira moita pedra tenda sol lua estrela nuvem flores arca blocos mundo tunica'.split()+['balde_'+k for k in CORES]+['f_'+k for k in Q]
 def faz(n,t,am,f=0):
     zera()
     if n=='tunica_m':jose(0,1)
     else:globals()[n](f)
-    luzes();z,l,cx=(*CAM.get(n.removesuffix('_f'),(1.35,3.3)),0)[:3];p=n.startswith('f_');bd=n.startswith('balde');camera((cx,0,z),12,az=0 if n in RETO or p or n=='so_casco' else -14,el=0 if p or n in('jose','tunica_m','so_casco')else 22 if bd else 7 if n!='arca'else 6,esc=l,orto=p or n=='so_casco')
+    luzes();z,l,cx=(*CAM.get(n.removesuffix('_f'),(1.35,3.3)),0)[:3];p=n.startswith('f_');bd=n.startswith('balde');camera((cx,0,z),12,az=-38 if n=='camelo' else 0 if n in RETO or p or n=='so_casco' else -14,el=0 if p or n in('jose','tunica_m','so_casco')else 22 if bd else 7 if n!='arca'else 6,esc=l,orto=p or n=='so_casco')
     if f:recorte(t,t)
     render(f'/home/claude/dev/peq/{"g/"if t>400 else""}{n}{"_p"if f else""}.png',t,t,am)
 if __name__=='__main__':
