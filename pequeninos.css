@@ -13,7 +13,7 @@ html.peq-on,html.peq-on body{overflow:hidden}
 #peq .sp.som::before{content:"";position:absolute;left:4%;right:4%;bottom:-4%;height:13%;border-radius:50%;background:radial-gradient(closest-side,#1c3a1366,#1c3a1300)}
 #peq .sp.ar>.c{transform-origin:50% 50%}
 #peq .sp.toca{cursor:pointer}
-#peq .sp.toca::after{content:"";position:absolute;inset:-7%}
+#peq .sp{min-width:0;min-height:0}#peq .sp.toca::after{content:"";position:absolute;inset:min(-7%,(100% - 46px)/2)}
 #peq .sp:focus-visible{outline:6px solid #fff;outline-offset:6px;border-radius:30px}
 #peq .sp.some{opacity:0;pointer-events:none}
 #peq .resp>.c{animation:peqresp 3s ease-in-out infinite alternate}@keyframes peqresp{from{transform:scale(1.012,.988)}to{transform:scale(.988,1.018)}}
