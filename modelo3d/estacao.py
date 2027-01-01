@@ -2,6 +2,7 @@ import bpy,math,sys,random
 from math import pi,sin,cos,radians as rad
 from mathutils import Vector
 random.seed(4)
+import os;EN=os.environ.get('IDIOMA')=='en' # placas em inglês: IDIOMA=en python3 estacao.py ...
 A=sys.argv[1:];MODO=A[0] if A else 'd';RES=float(A[1]) if len(A)>1 else .4;AM=int(A[2]) if len(A)>2 else 24
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;C=bpy.context
 def srgb(h):
@@ -164,7 +165,7 @@ def livro(cx,cy,cz,w,h):
             z=cz+h*.3-l*h*.145;tubo([(cx+s*w*(.14+.7*j/8),cy-(.09*sin((.14+.7*j/8)*pi*.9)+.05*(.14+.7*j/8))-.075,z+.05*sin((.14+.7*j/8)*pi))for j in range(9)],.011,mat('tinta','#7a5a2a'))
     box(cx,cy+.02,cz-.01,w*2.12,.05,h*1.12,VERM,.02);tubo([(cx,cy-.05,cz-h/2),(cx,cy-.05,cz+h/2)],.018,OURO)
 livro(0,.56,Z+.1,.46,.56)
-box(0,.6,Z-.52,1.02,.07,.25,OURO,.03);txt('JOÃO 3:16',0,.555,Z-.525,.18,mat('esc','#2a0d06',0,.5))
+box(0,.6,Z-.52,1.02,.07,.25,OURO,.03);txt('JOHN 3:16' if EN else 'JOÃO 3:16',0,.555,Z-.525,.18,mat('esc','#2a0d06',0,.5))
 for s in(-1,1):tubo([(s*.8,.72,Z+.28),(s*.42,.63,Z+.34)],.03,OURO);tubo([(s*.8,.72,Z-.22),(s*.55,.64,Z-.22)],.03,OURO)
 # farol, chaminé, domos
 box(0,1,Z+1.13,.5,.5,.12,PRETO,.03);cil(0,.95,Z+1.5,.31,.55,PRETO,bev=.04);tor(0,.67,Z+1.5,.31,.045,OURO);cil(0,.68,Z+1.5,.27,.04,FAROL,bev=.01);cil(0,1.05,Z+1.86,.09,.18,OURO,'z',.02,32)
@@ -232,9 +233,10 @@ C.view_layer.update()
 for _ in range(30):CX+=(.5-wc(sc,co,Vector((CX,CY,CZ))).x)*9
 ang=math.atan2(co.location.x-CX,CY-co.location.y);rel=relogio(CX,CY,CZ,CR,(0,0,ang));tubo([(CX,CY+.16,CZ+CR),(CX,CY+.16,ZB+R*.62)],.07,OURO)
 for s in(-1,1):tubo([(CX+s*CR*1.02,CY+.16,CZ+.1),(CX+s*CR*1.3,CY+.16,CZ+.35),(CX+s*CR*1.42,CY+.16,CZ+.8),(CX+s*.1,CY+.16,CZ+CR+.9)],.045,OURO)
-AT=['Gênesis','Êxodo','Salmos'];NT=['Evangelhos','Atos','Apocalipse']
-if vert:painel(-3.5,2.2,4.4,'Plataforma 1','ANTIGO TESTAMENTO',AT,.32,2.75);painel(3.95,2.2,4.4,'Plataforma 2','NOVO TESTAMENTO',NT,-.1,2.75);mala(4.1,.2,.94,.9,.42,.55,COURO,.2);mala(4.05,.22,1.5,.66,.36,.4,AZUL,.05);mala(-4,1,.94,.8,.4,.6,VERDE,-.25)
-else:painel(-4.75,2.4,4.35,'Plataforma 1','ANTIGO TESTAMENTO',AT,.4);painel(4.72,2.4,4.3,'Plataforma 2','NOVO TESTAMENTO',NT,-.2);mala(4.5,-.1,.94,.9,.42,.55,COURO,.3);mala(4.45,-.06,1.5,.66,.36,.4,AZUL,.1);mala(-4.3,1.2,.94,.8,.4,.6,VERDE,-.25);mala(-5.2,1.6,.94,.95,.42,.5,COURO,-.1)
+AT=['Gênesis','Êxodo','Salmos'];NT=['Evangelhos','Atos','Apocalipse'];PL,TA,TN='Plataforma','ANTIGO TESTAMENTO','NOVO TESTAMENTO'
+if EN:AT=['Genesis','Exodus','Psalms'];NT=['Gospels','Acts','Revelation'];PL,TA,TN='Platform','OLD TESTAMENT','NEW TESTAMENT'
+if vert:painel(-3.5,2.2,4.4,PL+' 1',TA,AT,.32,2.75);painel(3.95,2.2,4.4,PL+' 2',TN,NT,-.1,2.75);mala(4.1,.2,.94,.9,.42,.55,COURO,.2);mala(4.05,.22,1.5,.66,.36,.4,AZUL,.05);mala(-4,1,.94,.8,.4,.6,VERDE,-.25)
+else:painel(-4.75,2.4,4.35,PL+' 1',TA,AT,.4);painel(4.72,2.4,4.3,PL+' 2',TN,NT,-.2);mala(4.5,-.1,.94,.9,.42,.55,COURO,.3);mala(4.45,-.06,1.5,.66,.36,.4,AZUL,.1);mala(-4.3,1.2,.94,.8,.4,.6,VERDE,-.25);mala(-5.2,1.6,.94,.95,.42,.5,COURO,-.1)
 # ---- luzes
 luz('SUN',0,60,40,1.8,'#ffb066',3,(0,-10,4));luz('AREA',-5,-8,7,900,'#ffe3b8',4,(0,1,2));luz('AREA',6,-7,6,520,'#ffd2a0',4,(0,1,2.4));luz('AREA',0,8,10.4,900,'#a8e4e0',9,(0,8,0),30);luz('AREA',0,-7,1.2,130,'#fff0d8',5,(0,1,2));luz('SPOT',0,.4,Z+1.5,900,'#ffeebf',60,(0,-9,.3))
 luz('AREA',0,30,10.2,700,'#ffcf98',9,(0,30,0),24)
@@ -247,4 +249,4 @@ from bpy_extras.object_utils import world_to_camera_view as wc
 C.view_layer.update()
 def pos(v):p=wc(sc,co,rel.matrix_world@Vector(v));return[round(p.x*W,1),round((1-p.y)*H,1)]
 print('RELOGIO',W,H,'centro',pos((0,-.08,0)),'direita',pos((CR,-.08,0)),'cima',pos((0,-.08,CR)),'chamine',[round(a,3)for a in wc(sc,co,Vector((0,1.95,Z+2.2)))][:2],'farol',[round(a,3)for a in wc(sc,co,Vector((0,.6,Z+1.5)))][:2])
-sc.render.image_settings.file_format='PNG';sc.render.filepath=f'/home/claude/dev/b3d/{MODO}.png';bpy.ops.render.render(write_still=True)
+sc.render.image_settings.file_format='PNG';sc.render.filepath=f'/home/claude/dev/b3d/{MODO}{"-en" if EN else ""}.png';bpy.ops.render.render(write_still=True)

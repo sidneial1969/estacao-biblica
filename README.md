@@ -11,6 +11,8 @@ Jogar: https://sidneial1969.github.io/estacao-biblica/
 
 Arquivos: `textos-pt.js` (histórias e perguntas), `jogos.js` (regras), `exemplos.js` (telas de exemplo das instruções), `musica.js` (trilhas próprias, tocadas pelo navegador), `arte.js` (cenários), `icones.js` (silhuetas), `estacao.js` (telas e ligação entre aparelhos).
 
+Idiomas: português e inglês. A pasta `en/` é gerada a partir dos arquivos em português por `idiomas/gera_en.js`, com as traduções guardadas em `idiomas/`. Não edite `en/` à mão. Versículos em português: Bíblia Livre, com revisão nossa. Em inglês: King James Version e Berean Standard Bible, ambas de domínio público.
+
 Desenvolvimento: Sidnei de Almeida
 
 mqtt.min.js: MQTT.js 5.18.1 (licença MIT), usado para ligar os celulares. Silhuetas: game-icons.net (Lorc, Delapouite e colaboradores), CC BY 3.0.

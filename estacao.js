@@ -4,7 +4,9 @@ const AB='ABCDEFGHJKMNPQRSTUVWXYZ23456789',newId=n=>[...crypto.getRandomValues(n
 const WEB=self.ESTACAO_WEB??/(^|\.)(github\.io|localhost)$/.test(location.hostname),BASE=location.href.split('#')[0];
 let S=null,ME=null,priv=null,privPh='',off=0,voz=store.get('voz')!==false; // S: a sala. ME: meu jogador, quando jogo neste aparelho
 $('hall').innerHTML=HALL();
-const VERSAO='4.6',ATUALIZADA='31/12/2026 19:56';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
+// idioma desta página: a versão em inglês fica em en/ e é gerada a partir desta (idiomas/gera_en.js)
+const IDIOMA='pt',OUTRA='en/',muda=l=>{try{localStorage.setItem('estacao-idioma',l)}catch{}};
+const VERSAO='5.0',ATUALIZADA='31/12/2026 20:13';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
 
 /* ---------- ligação entre aparelhos ----------
    A mesma do Bingo: três servidores públicos de mensagens ao mesmo tempo (basta um funcionar), com tudo criptografado por uma chave tirada do código da sala. */
@@ -102,7 +104,7 @@ function paint(){if(!S||!isHost())return;const g=S.g,a=$('app');document.body.da
 function avisaSom(){const p=S&&isHost()&&(mus||voz)&&!SOM.ligado();$('ligasom').hidden=!p}
 SOM.aoLigar=()=>{setTimeout(()=>{avisaSom();if(S&&isHost()){trilha();if(S.g&&voz&&!SOM.falou&&self.speechSynthesis&&!speechSynthesis.speaking)falar()}},700)};setInterval(avisaSom,1500);
 const isHost=()=>S&&(S.mode==='um'||net?.host||S.host);
-function commit(){chegou(S);S.host=undefined;store.set('sala',S);store.set('sala-t',Date.now());store.set('usados',S.used);S.host=1;paint();push()}
+function commit(){S.i=IDIOMA;chegou(S);S.host=undefined;store.set('sala',S);store.set('sala-t',Date.now());store.set('usados',S.used);S.host=1;paint();push()}
 function push(){if(S&&net?.host){const{host,used,...o}=S;o.ver=VERSAO;send({k:'st',s:o,t:Date.now()})}}
 function act(id,a,v){const pk=S.g&&S.st.ph;doAct(S,id,a,v);commit()}
 function hostAct(a,v){if(doHost(S,a,v)==='poucos')howTo(S.g);else commit()}
@@ -147,7 +149,7 @@ function hello(){if(S0)send({k:'oi',id:S0.id,n:S0.n,c:S0.c})}
 function openPhone(code,n,c){const k='eu-'+code,old=store.get(k);S0={code,id:old?.id||newId(5),n,c};store.set(k,S0);store.set('nome',{n,c});awake();S=null;last=0;store.set('dentro',code);store.set('dentro-t',Date.now());segura();show('phone');$('pname').textContent=n;$('pnet').textContent='Entrando na estação...';put($('pstage'),'');put($('pme'),'');aba(0);history.replaceState?.({sala:1},'','#sala-'+code);connect(code,false,{up:()=>{if(isUp())hello();netL()},msg:fromHost})}
 function netL(){$('pnet').textContent=!isUp()?'Sem ligação. Tentando de novo...':!got?'Entrando na estação...':Date.now()-got>16000?'O anfitrião está fora do ar. Esperando...':''}
 setInterval(()=>S0&&netL(),2000);
-function fromHost(o){if(o.k==='fim')return saiu();if(o.k!=='st'||!o.s||!(o.t>last)||(o.s.g&&!GS.includes(o.s.g)))return;last=o.t;got=Date.now();store.set('dentro-t',got);if(o.s.ver&&/^\d+\.\d+$/.test(o.s.ver)&&maior(o.s.ver,VERSAO)){let ja;try{ja=sessionStorage.getItem('estacao-ver');sessionStorage.setItem('estacao-ver',o.s.ver)}catch{}if(ja!==o.s.ver)return location.reload();nova=o.s.ver;atL()}off=o.t-Date.now();if(Math.abs(off)<1500)off=0;S=o.s;const me=S.P[S0.id];document.body.dataset.g=S.g||'';$('phow').hidden=!S.g;$('pname').textContent=(me?.n||S0.n)+(me?.p?`: ${Number(me.p)} ${me.p===1?'ponto':'pontos'}`:'');
+function fromHost(o){if(o.k==='fim')return saiu();if(o.k!=='st'||!o.s||!(o.t>last)||(o.s.g&&!GS.includes(o.s.g)))return;last=o.t;got=Date.now();store.set('dentro-t',got);if(o.s.ver&&/^\d+\.\d+$/.test(o.s.ver)&&maior(o.s.ver,VERSAO)){let ja;try{ja=sessionStorage.getItem('estacao-ver');sessionStorage.setItem('estacao-ver',o.s.ver)}catch{}if(ja!==o.s.ver)return location.reload();nova=o.s.ver;atL()}if((o.s.i||'pt')!==IDIOMA)return location.href=OUTRA+'#sala-'+S0.code;off=o.t-Date.now();if(Math.abs(off)<1500)off=0;S=o.s;const me=S.P[S0.id];document.body.dataset.g=S.g||'';$('phow').hidden=!S.g;$('pname').textContent=(me?.n||S0.n)+(me?.p?`: ${Number(me.p)} ${me.p===1?'ponto':'pontos'}`:'');
  try{put($('pstage'),S.mode==='on'&&(S.g||S.fin)?`<div id="stage">${stageHTML(false)}</div>`:'');const boss=S.O.find(i=>!S.P[i].loc)===S0.id&&S.mode==='tv'&&S.g?ctlDe(S).filter(c=>!c.tv).map(c=>({...c,ctl:1})):[];drawHand($('pme'),S0.id,boss);if(phases($('phone'))){tone(660,0,.15);try{navigator.vibrate?.(60)}catch{}}tick()}catch(e){console.error(e)}netL()}
 $('pout').onclick=()=>{send({k:'tchau',id:S0.id});saiu()};
 function saiu(){store.set('dentro',null);const n=net;net=null;setTimeout(()=>n?.cl.forEach(x=>x.end(true)),1000);S0=S=null;got=0;$('phow').hidden=true;document.body.dataset.g='';history.replaceState?.(null,'',location.pathname+location.search);home()}
@@ -172,9 +174,10 @@ $('quit').onclick=()=>S.mode==='um'?encerra():$('d-sair').showModal();$('sai-fim
 function segura(){if(!history.state?.sala)history.pushState({sala:1},'')}
 addEventListener('popstate',()=>{if(!S&&!S0)return $('join').hidden?0:jSai();segura();const d=document.querySelector('dialog[open]');if(d)return d.id==='d-pl'?plSai():d.close();if(S&&isHost()&&!S.pend)S.g?outro():$('quit').click()});
 $('m-tv').onclick=()=>openRoom('tv');$('m-on').onclick=()=>openRoom('on');$('m-um').onclick=()=>openRoom('um');$('m-in').onclick=()=>openJoin();$('m-peq').onclick=$('b-peq').onclick=()=>{calar();PEQ.abre()};PEQ.aoSair=()=>{if(S&&isHost())trilha()};
-$('resume').onclick=()=>{S=store.get('sala');S.host=1;ME=store.get('me');awake();start()};
+$('resume').onclick=()=>{const g=store.get('sala');if(g.g&&(g.i||'pt')!==IDIOMA){try{sessionStorage.setItem('estacao-volta','1')}catch{}return location.href=OUTRA}S=g;S.host=1;ME=store.get('me');awake();start()};
 function home(){show('home');$('resume').hidden=!(store.get('sala')?.v===1&&(WEB||store.get('sala').mode==='um'));$('noweb').hidden=WEB;for(const i of['m-tv','m-on','m-in'])$(i).disabled=!WEB}
 function route(){try{if(sessionStorage.getItem('estacao-volta')&&store.get('sala')?.v===1&&!S&&!S0)return $('resume').onclick()}catch{}const m=location.hash.match(/^#sala-([A-Z2-9]{6})$/i);if(m&&WEB&&!S&&!S0){const c=m[1].toUpperCase(),o=store.get('eu-'+c);o?openPhone(c,o.n,o.c):openJoin(c)}else if(!S&&!S0){const c=store.get('dentro'),o=c&&recente('dentro-t')&&store.get('eu-'+c);WEB&&o?openPhone(c,o.n,o.c):home()}}
+$('lingua').onclick=()=>{muda(IDIOMA==='pt'?'en':'pt');location.href=OUTRA};for(const b of document.querySelectorAll('#idioma button'))b.onclick=()=>{const l=b.dataset.idioma;muda(l);$('idioma').remove();if(l!==IDIOMA)location.href=OUTRA};
 addEventListener('hashchange',route);route();
 }
 // a capa e os portais acompanham o mouse ou o dedo

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-versao="4.6"><head><meta charset="utf-8">
+<html lang="pt-BR" data-versao="5.0"><head><meta charset="utf-8">
 <title>Estação Bíblica</title>
 <meta name="claude:search" content="Estação de jogos bíblicos para família e amigos, ilustrada como uma estação de trem com vários portais. Reúne dedução e blefe, caravana cooperativa, dilemas de personagens, cofre com senhas, linha do tempo em silêncio e teatro de sombras. Joga-se com TV e celulares, só online ou num aparelho, em três níveis de dificuldade.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -24,7 +24,7 @@ button,input{font:inherit;font-weight:700;min-height:46px;border-radius:10px;bor
 button.go{background:var(--ac);color:var(--ai);font-weight:900;font-size:1.1em;padding:12px 26px}button:disabled{opacity:.45;cursor:default}
 input{background:#fff;color:#14282a;border:2px solid #6b8585;font-size:18px;width:100%}:focus-visible{outline:4px solid var(--ac);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="pequeninos.css?v=202612311956"></head><body>
+</style><link rel="stylesheet" href="pequeninos.css?v=202612312013"><script>/* quem já escolheu inglês vai direto para lá; o convite de uma sala (#sala-) abre no idioma dela */try{if(!location.hash&&!sessionStorage.getItem('estacao-volta')&&localStorage.getItem('estacao-idioma')==='en')location.replace('en/')}catch{}</script></head><body>
 
 <style>
 #home{min-height:calc(100dvh - var(--ro));position:relative;display:grid;align-content:end;justify-items:center;overflow:hidden;isolation:isolate}
@@ -40,8 +40,16 @@ input{background:#fff;color:#14282a;border:2px solid #6b8585;font-size:18px;widt
 #autor{position:fixed;inset:auto 0 0;height:var(--ro);z-index:6;display:flex;align-items:center;justify-content:center;gap:0 14px;padding:0 10px;background:#041b1b;color:#fff;font-size:clamp(12px,3.3vw,15px);font-weight:700;white-space:nowrap}@media(max-width:640px){html{--ro:42px}#autor{flex-direction:column;line-height:1.25}#autor .x{display:none}#ver{font-weight:500}}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row.c{justify-content:center}
 </style>
+<style>
+#idioma{position:fixed;inset:0;z-index:70;display:grid;place-content:center;justify-items:center;gap:clamp(18px,4vh,38px);padding:24px;text-align:center;background:linear-gradient(#0b3a4acc,#041b1bf2);backdrop-filter:blur(3px)}
+#idioma h2{font:400 clamp(26px,5vw,52px)/1.15 Limelight,serif;text-shadow:0 4px 0 #04191a}#idioma h2 span{display:block}
+#idioma div{display:flex;flex-wrap:wrap;gap:22px;justify-content:center}#idioma button{width:min(320px,78vw);padding:26px 22px;border-radius:20px;background:#fff6de;color:#14282a;display:grid;gap:6px;justify-items:center;box-shadow:0 8px 0 #0006;font-weight:500;font-size:16px}#idioma button:first-child{background:var(--ac)}#idioma b{font:400 34px/1.1 Limelight,serif}
+#lingua{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:2;min-height:46px;padding:8px 18px;border-radius:99px;background:#fff6de;color:#14282a;font-weight:700;display:flex;gap:8px;align-items:center;box-shadow:0 4px 0 #0005}#lingua svg{width:22px;height:22px}
+</style>
+<div id="idioma" role="dialog" aria-modal="true" aria-label="Escolha o idioma. Choose your language." hidden><h2><span lang="pt-BR">Escolha o idioma</span><span lang="en">Choose your language</span></h2><div><button type="button" data-idioma="pt" lang="pt-BR"><b>Português</b>Jogar em português</button><button type="button" data-idioma="en" lang="en"><b>English</b>Play in English</button></div></div>
 <button id="ligasom" hidden>Toque aqui para ligar o som</button>
 <main id="home">
+<button type="button" id="lingua" lang="en"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.5 0 18M12 3c-5 5.5-5 12.5 0 18"/></svg><span>English</span></button>
 <div class="hall"><div id="hall" aria-hidden="true"></div><h1><span>Estação</span> <span>Bíblica</span></h1></div>
 <div class="box">
 <p class="sub">Oito jogos para viver as histórias da Bíblia com a família e os amigos.</p>
@@ -56,6 +64,7 @@ input{background:#fff;color:#14282a;border:2px solid #6b8585;font-size:18px;widt
 <div class="row c"><button id="m-in">Entrar com um código</button><button class="inst">Instalar o aplicativo</button><button class="fs" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg><span></span></button></div>
 <p class="by">Silhuetas: <a href="https://game-icons.net">game-icons.net</a>, CC BY 3.0. Textos bíblicos: <a href="https://sites.google.com/site/biblialivre/">Bíblia Livre</a>, <a href="https://creativecommons.org/licenses/by/3.0/br/">CC BY 3.0 BR</a>, com revisão nossa.</p>
 </div></main>
+<script>/* primeira visita: escolher o idioma */try{if(!location.hash&&!localStorage.getItem('estacao-idioma'))document.getElementById('idioma').hidden=false}catch{}</script>
 
 <style>
 #app{min-height:calc(100dvh - var(--ro));display:flex;flex-direction:column;background:var(--dk)}
@@ -284,6 +293,6 @@ dialog h3{font-size:22px;margin-top:4px}dialog ul{margin:0;padding-left:1.3em;di
 <footer id="autor"><span class="x">Estação Bíblica</span><span>Feito por Sidnei de Almeida</span><span id="ver"></span><button id="atz">Atualizar</button></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="mqtt.min.js?v=202612311956"></script><script src="icones.js?v=202612311956"></script><script src="textos-pt.js?v=202612311956"></script><script src="versos-pt.js?v=202612311956"></script>
-<script src="arte.js?v=202612311956"></script><script src="jogos.js?v=202612311956"></script><script src="peq/medidas.js?v=202612311956"></script><script src="pequeninos.js?v=202612311956"></script><script src="exemplos.js?v=202612311956"></script><script src="musica.js?v=202612311956"></script><script src="estacao.js?v=202612311956"></script>
+<script src="mqtt.min.js?v=202612312013"></script><script src="icones.js?v=202612312013"></script><script src="textos-pt.js?v=202612312013"></script><script src="versos-pt.js?v=202612312013"></script>
+<script src="arte.js?v=202612312013"></script><script src="jogos.js?v=202612312013"></script><script src="peq/medidas.js?v=202612312013"></script><script src="pequeninos.js?v=202612312013"></script><script src="exemplos.js?v=202612312013"></script><script src="musica.js?v=202612312013"></script><script src="estacao.js?v=202612312013"></script>
 </body></html>
