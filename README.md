@@ -20,3 +20,13 @@ Desenvolvimento: Sidnei de Almeida
 mqtt.min.js: MQTT.js 5.18.1 (licença MIT), usado para ligar os celulares. Silhuetas: game-icons.net (Lorc, Delapouite e colaboradores), CC BY 3.0. Desenhos de colorir: figuras 3D próprias, montadas por `modelo3d/pequeninos/pinta3d.py` e `modelo3d/pintar/monta.py`.
 
 Narração da parte infantil: em português, as vozes de Sidnei e Denise, clonadas e geradas por eles no ElevenLabs pela página `gravador/`, com o som original, sem tratamento; em inglês, o Kokoro-82M (hexgrad, licença Apache 2.0), por `idiomas/gera_voz.py`, que grava só o que falta. Os arquivos ficam em `peq/voz/` e a lista em `peq/vozes.js`.
+
+Sons dos animais (`peq/som/`), todos gravações reais de uso livre, cortadas e com o volume acertado:
+
+- ovelha, vaca, gato, pato e jumento: Joseph Sardin, [BigSoundBank](https://bigsoundbank.com) 2343, 2383, 1891, 0276 e 1550 (CC0)
+- leão: "Lion raring-sound1TamilNadu178", de தகவலுழவன், Wikimedia Commons (domínio público)
+- elefante: "Elephant voice - trumpeting", de தகவலுழவன், Wikimedia Commons (CC0)
+- camelo: "Camel Groan", de craigsmith, editado por AntumDeluge, OpenGameArt (CC0)
+- urso: "R19-13-Bear Roaring", de craigsmith, [Freesound 479825](https://freesound.org/people/craigsmith/sounds/479825/) (CC0)
+- cachorro: "Dog Barking", de Jace, [Freesound 155312](http://www.freesound.org/people/Jace/sounds/155312/) (CC0)
+- passarinho: "Song thrush", de urupin, [Freesound 122616](http://www.freesound.org/people/urupin/sounds/122616/) (CC0)
