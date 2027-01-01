@@ -48,7 +48,7 @@ html.peq-on,html.peq-on body{overflow:hidden}
 /* a grama brota do meio e cobre a terra seca */
 #peq .brota{clip-path:circle(0% at 50% 45%);transition:clip-path 3s cubic-bezier(.35,.1,.4,1)}#peq .brota.on{clip-path:circle(75% at 50% 45%)}
 /* fala escrita, para o adulto acompanhar */
-#peq .fala{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);max-width:min(66vw,900px);padding:.35em 1em .3em;border-radius:99px;background:#fffdf5f2;box-shadow:0 5px 0 #0002;font-weight:700;font-size:clamp(17px,3.3vmin,34px);line-height:1.15;text-align:center;z-index:130;pointer-events:none;transition:opacity .3s;text-wrap:balance}#peq .fala:empty{opacity:0}
+#peq .fala{position:absolute;left:50%;width:max-content;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);max-width:min(66vw,900px);padding:.35em 1em .3em;border-radius:99px;background:#fffdf5f2;box-shadow:0 5px 0 #0002;font-weight:700;font-size:clamp(17px,3.3vmin,34px);line-height:1.15;text-align:center;z-index:130;pointer-events:none;transition:opacity .3s;text-wrap:balance}#peq .fala:empty{opacity:0}
 @media(orientation:portrait){#peq .fala{top:calc(max(14px,env(safe-area-inset-top)) + 84px);max-width:92vw;border-radius:26px}}
 #peq .bola{position:absolute;width:68px;height:68px;border-radius:50%;background:#fffdf5;color:#4a2f1e;box-shadow:0 6px 0 #0003;display:grid;place-items:center;z-index:130}#peq .bola svg{width:36px;height:36px}#peq .bola:active{transform:translateY(4px);box-shadow:0 2px 0 #0003}
 #peq .casa{left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top))}
@@ -95,7 +95,7 @@ html.peq-on,html.peq-on body{overflow:hidden}
 #peq .racha.abre{transform:translateX(-46%)}#peq .racha.dta.abre{transform:translateX(46%)}
 #peq .jato{position:absolute;left:38%;top:42%;width:22%;height:62%;border-radius:40% 40% 20% 20%;background:repeating-linear-gradient(90deg,#8fd6ff 0 12%,#d8f3ff 12% 20%,#62b8f0 20% 34%);-webkit-mask:linear-gradient(#000 80%,#0000);mask:linear-gradient(#000 80%,#0000);transform-origin:50% 0;animation:peqjato .7s ease-out both,peqjorra .35s linear infinite alternate .7s}@keyframes peqjato{from{transform:scale(.3,0)}}@keyframes peqjorra{to{filter:brightness(1.12);transform:scaleX(1.06)}}
 #peq .poca{position:absolute;left:59%;top:74%;width:72vmin;height:20vmin;transform:translate(-50%,-30%);border-radius:50%;background:radial-gradient(closest-side,#bfe9ff,#6cc0f2 70%,#4aa3e0);box-shadow:0 0 0 5px #eefaff99;z-index:39;animation:peqpoca 1.8s ease-out both}@keyframes peqpoca{from{transform:translate(-50%,-30%) scale(0)}}@media(orientation:portrait){#peq .poca{top:63%;left:61%}}
-#peq .pqcova{background:radial-gradient(ellipse at 50% 20%,#a98560,#6d4f36 60%,#47311f)}#peq .pqcova::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:radial-gradient(ellipse at 50% 0,#d9b688,#b98d5c 70%);border-radius:50% 50% 0 0/22% 22% 0 0;z-index:1}#peq .boca{position:absolute;left:50%;top:-14vmin;width:80vmin;height:44vmin;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,#3a4a8a,#2a346a 80%);box-shadow:0 0 0 3vmin #8a6a4a;transition:background 1s}#peq .boca.on{background:radial-gradient(closest-side,#fffbe0,#9fdcff 85%)}
+#peq .pqcova{background:radial-gradient(ellipse at 50% 20%,#a98560,#6d4f36 60%,#47311f)}#peq .pqcova::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:radial-gradient(ellipse at 50% 0,#d9b688,#b98d5c 70%);border-radius:50% 50% 0 0/22% 22% 0 0;z-index:1}#peq .boca{position:absolute;left:50%;top:-14vmin;width:84vmin;height:53vmin;transform:translateX(-50%);border-radius:50%;overflow:hidden;background:radial-gradient(closest-side,#3a4a8a,#2a346a 80%);box-shadow:0 0 0 3vmin #8a6a4a;transition:background 1s}#peq .boca.on{background:radial-gradient(closest-side,#fffbe0,#9fdcff 85%)}
 #peq .pqbrilho>.c{filter:drop-shadow(0 0 2.4vmin #fff3a8)}
 #peq .numero{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-weight:700;font-size:34vmin;line-height:1;color:#fff;-webkit-text-stroke:.12em #2f6fb0;paint-order:stroke fill;z-index:125;pointer-events:none;animation:peqsurge .5s cubic-bezier(.3,1.6,.5,1) both;translate:0 0}
 #peq .campo.praia{top:62%}@media(orientation:portrait){#peq .racha{top:58%}}
@@ -131,3 +131,12 @@ body[data-g]:not([data-g=""]) #b-peq{display:none}
 #peq .brilho7 .set{transform:scale(1.1);animation:pqset 1.6s ease-in-out infinite alternate}@keyframes pqset{from{box-shadow:0 0 5vmin 2vmin #ffe680}to{box-shadow:0 0 9vmin 5vmin #fff0a0}}
 @media(orientation:portrait){#peq .pqsemana{width:84vw;gap:3vmin;top:46.5%}#peq .pqd{--d:min(22vw,13vh)}#peq .pqd.set{--d:min(31vw,18vh);margin:0}}
 @media(prefers-reduced-motion:reduce){#peq .pqalto .raios,#peq .pqgloria :is(i,b),#peq .md.ouro,#peq .brilho7 .set{animation:none}}
+/* as crianças aprendem primeiro com as letras maiúsculas: todo o texto da parte infantil */
+#peq,#peq *{text-transform:uppercase}
+#peq .estante .obra span.longa{letter-spacing:-.03em;font-size:clamp(9px,2.5vmin,19px)}
+@media(orientation:portrait){#peq .boca{top:0}}
+/* a passagem da Bíblia, pequena, só como referência */
+#peq .pqref{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:120;padding:.3em .8em .22em;border-radius:99px;background:#fffdf5d9;color:#6b4a30;font:600 clamp(11px,1.9vmin,17px)/1.2 "Baloo 2",sans-serif;max-width:24vw;text-align:center;pointer-events:none}
+#peq .obra small{display:block;font-size:clamp(8px,1.55vmin,14px);line-height:1.15;color:#8a6a4c;font-weight:600}@media(orientation:portrait){#peq .pqref{max-width:60vw;font-size:clamp(11px,2.2vmin,18px)}#peq .obra small{font-size:clamp(7.5px,1.9vmin,15px)}}
+#peq:has(.pronto:not([hidden])) .pqref{right:110px}
+#m-peq b{text-transform:uppercase}

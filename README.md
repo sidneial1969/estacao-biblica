@@ -18,3 +18,5 @@ Idiomas: português e inglês. A pasta `en/` é gerada a partir dos arquivos em 
 Desenvolvimento: Sidnei de Almeida
 
 mqtt.min.js: MQTT.js 5.18.1 (licença MIT), usado para ligar os celulares. Silhuetas: game-icons.net (Lorc, Delapouite e colaboradores), CC BY 3.0. Desenhos de colorir: figuras 3D próprias, montadas por `modelo3d/pequeninos/pinta3d.py` e `modelo3d/pintar/monta.py`.
+
+Narração da parte infantil: gravada com o Kokoro-82M (hexgrad, licença Apache 2.0) por `idiomas/gera_voz.py`. Os arquivos ficam em `peq/voz/` e a lista em `peq/vozes.js`. Depois de mudar alguma fala, rode o programa de novo: ele grava só o que falta.

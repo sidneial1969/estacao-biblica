@@ -270,21 +270,19 @@ def tenda(f=0):
         me.from_pydata(vs,[],fs);o=bpy.data.objects.new('t',me);C.scene.collection.objects.link(o);fim(o,a if i%2 else b);s=o.modifiers.new('s','SOLIDIFY');s.thickness=.05
     esf((0,.25,.8),(.7,.3,1.2),d);cap((0,0,2.2),(0,0,2.75),.05,.05,pau);prisma([(0.03,2.75),(.55,2.6),(.03,2.42)],-.03,.03,mat('#ffd04a',.6),.02)
     for s in(-1,1):o=esf((s*.42,-1.02,.55),(.16,.1,.62),a,(rad(-22),s*rad(-22),0))
+# sol, lua e estrela sem rosto: são só o sol, a lua e as estrelas que Deus fez
 def sol(f=0):
     c=mat('#ffd23a',.45,.3,.3,.2,.45);r=mat('#ff9f2e',.45,.3,.3,.2,.35)
     for i in range(12):
         a=i/12*2*pi;R=1.42 if i%2 else 1.52;cap((cos(a)*1.12,.1,1.35+sin(a)*1.12),(cos(a)*R,.1,1.35+sin(a)*R),.17,.09,r)
-    H=Elip((0,0,1.35),(1.0,.5,1.0));esf(H.c,H.r,c,v=64);rosto(H,f,eaz=22,eel=8,er=.14,bel=-14,caz=38,cel=-8,cr=.17,boch='#ff8a5a',cor_boca='#a8481c')
+    H=Elip((0,0,1.35),(1.0,.5,1.0));esf(H.c,H.r,c,v=64)
 def lua(f=0):
     c=mat('#fff0b0',.5,.3,.3,.2,.35);P=[]
     for i in range(33):
         a=rad(60+i*7.5);u=i/32;P.append(esf((cos(a)*.85+.25,0,1.35+sin(a)*.95),(.06+.4*sin(u*pi)**.8,.3*max(.25,sin(u*pi)),.06+.4*sin(u*pi)**.8),c,v=24))
-    funde(P,c,.035,10);p=[(-.68,-.3,1.5),(-.32,-.27,1.5)]
-    for x,y,z in p:tubo([(x+d,y-.03,z-.05*(1-(d/.11)**2))for d in(-.11,-.05,0,.05,.11)],.028,mat('#7a4a2a',.4));esf((x-.02+(.06 if x>-.5 else -.06),y+.02,1.3),(.09,.04,.065),mat('#ff9d7a',.6))
-    curva([(-.62,-.33,1.24),(-.5,-.36,1.18),(-.38,-.33,1.24)],.026,mat('#a8481c'))
+    funde(P,c,.035,10)
 def estrela(f=0):
     c=mat('#ffe06a',.4,.3,.4,.2,.5);P=[(cos(pi/2+i*pi/5)*(1.2 if i%2==0 else .62),1.35+sin(pi/2+i*pi/5)*(1.2 if i%2==0 else .62))for i in range(10)];o=prisma(P,-.22,.22,c,.02);funde([o],c,.04,14)
-    H=Elip((0,0,1.3),(.6,.24,.6));rosto(H,f,eaz=24,eel=6,er=.1,bel=-12,caz=44,cel=-10,cr=.1,boch='#ff9a6a',cor_boca='#a8481c')
 def nuvem(f=0):
     c=mat('#ffffff',.9,.4,0,.6,.12);P=[esf(p,r,c)for p,r in(((0,0,1.35),.75),((-.75,0,1.15),.55),((.78,0,1.15),.58),((-.35,-.1,1.65),.5),((.4,-.05,1.7),.55),((0,-.2,1.0),.55),((-1.2,0,1.0),.34),((1.25,0,1.0),.36))];funde(P,c,.05,8)
 def flores(f=0):
@@ -472,6 +470,22 @@ def anjo(f=0):
     for s in(-1,1):o=funde([esf((s*.95,.35,1.9),(.55,.12,.62),w,(0,s*rad(28),0)),esf((s*1.05,.35,1.35),(.42,.1,.42),w,(0,s*rad(-20),0)),esf((s*.5,.3,1.55),(.4,.12,.4),w)],w,.035,6);pelo(o,.07,2600,12,luz=.2)
     pessoa(f,'#eab792','#c98a3a','#fdfaf0',None,None,'#ffd04a',bracos='cima',longo=True)
 def jesus(f=0):pessoa(f,'#dca179','#5b3822','#fdf8ee','#5b3822',None,'#b0443a',bracos='aberto',longo=True)
+# três pessoas com sede, cada uma com a sua roupa e um copo de barro (Êxodo 17)
+def copo(x=.98,y=-.5,z=1.42):
+    b=mat('#c27a45',.6,.1,.2);cil((x,y,z),.13,.34,b,r2=.19,bev=.03);cil((x,y,z+.165),.15,.02,mat('#6fc1ee',.15,.1,.8),bev=0)
+def sede1(f=0):pessoa(f,'#d99e74','#4a2f1e','#c8352f','#4a2f1e',None,'#f0c24a',bracos='cima');copo()
+def sede2(f=0):pessoa(f,'#e3ac84','#3a2418','#2f6fd0',None,'#f7efe0','#f0c24a',bracos='cima');copo()
+def sede3(f=0):pessoa(f,'#dfa57c','#6b3f22','#4fa84a',None,None,'#8a5a34',bracos='cima');copo()
+def _rio(k):  # seis pedras do Jordão, cada uma de um jeito (Josué 4)
+    def _(f=0):
+        from mathutils import noise as N
+        c,s,e=[('#a9a49c',(1.0,.72,.62),.5),('#c2a27c',(.92,.7,.7),.62),('#8d8a90',(1.06,.7,.58),.42),('#b08868',(.96,.72,.66),.7),('#cfc6b4',(.9,.7,.64),.5),('#97806b',(1.04,.74,.6),.6)][k]
+        o=esf((0,0,0),1,mat(c,.88,.05,0,.2,0,0,.7,6),v=96);q=lambda v,x:math.copysign(abs(v)**x,v)
+        for v in o.data.vertices:
+            p=v.co;u=Vector((p.x*1.4+k*7,p.y*1.4,p.z*1.4));r=1+.22*N.noise(u)+.07*N.noise(u*3);v.co=Vector((q(p.x,e)*s[0],q(p.y,e)*s[1],q(p.z,e)*s[2]))*r
+        o.location=(0,0,s[2]);o.rotation_euler=(0,rad((-3,2,0,4,-2,1)[k]),rad(k*9))
+    return _
+for _k in range(6):globals()['rio%d'%(_k+1)]=_rio(_k)
 def menino(f=0):pessoa(f,'#dfa57c','#3f281a','#46a58a',None,None,'#f0c24a',bracos='cima')
 def pao(f=0):
     c=mat('#d9964a',.7,.25,.1,.3,0,0,.15,8);e=mat('#f4d9a8',.8,.2);esf((0,0,1.2),(1.05,.8,.52),c,v=64)
@@ -482,6 +496,15 @@ def cesto(f=0):  # cesto cheio de pães
         z=.14+i*.16;r=.72+.28*(i/6);bpy.ops.mesh.primitive_torus_add(major_radius=r,minor_radius=.1,location=(0,0,z),major_segments=64);fim(C.object,c if i%2 else e)
     cil((0,0,.55),.72,1.0,e,r2=.92);p=mat('#d9964a',.7,.25,.1,.3,0,0,.15,8)
     for x,y,z,r in((-.42,-.3,1.25,20),(.4,-.28,1.27,-25),(0,.2,1.35,5),(0,-.4,1.48,-8)):esf((x,y,z),(.48,.36,.26),p,(0,rad(r),0))
+def cesto_vazio(f=0,frente=0):  # cesto vazio, visto um pouco de cima
+    c=mat('#c99a55',.85,.1,0,.4);e=mat('#a87838',.85,.1);d=mat('#7d5628',.95);L=[]
+    for i in range(7):
+        z=.14+i*.16;r=.72+.28*(i/6);bpy.ops.mesh.primitive_torus_add(major_radius=r,minor_radius=.1,location=(0,0,z),major_segments=96);L.append(fim(C.object,c if i%2 else e))
+    if frente:
+        import bmesh
+        for o in L:bm=bmesh.new();bm.from_mesh(o.data);bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.y>.001],context='VERTS');bm.to_mesh(o.data);bm.free()
+    else:cil((0,0,.2),.74,.12,d,bev=0)
+def cesto_frente(f=0):cesto_vazio(0,1)
 def tijolo(f=0):caixa((0,0,1.2),(2.3,1.0,.95),mat('#cf7c4e',.75,.1,.1,.3,0,0,.35,7),.16)
 def torre(f=0):  # só o andar de cima, para empilhar
     a=mat('#e0a468',.75,.1,.1,.3,0,0,.3,7);d=mat('#7a4526',.9);b=mat('#c27a45',.75,.1)
@@ -560,16 +583,16 @@ def _fem(n):
     return _
 for _n in FLOR:globals()[_n+'_f']=_fem(_n)
 # enquadramento: alvo z, largura, azimute
-CAM={'tabua':(1.33,3.0),'sinai':(1.5,5.6),'povo':(1.5,5.0),'cestinho':(1.0,3.5),'juncos':(1.6,3.6),'moises':(1.5,3.3,.2),'princesa':(1.45,3.1),'davi':(1.45,3.1,.1),'golias':(1.6,3.6,.2),'pedrinha':(1.3,2.2),'sansao':(1.45,3.1),'portao':(1.6,4.1),'manjedoura':(.95,2.9),'anjo':(1.5,3.4),'jesus':(1.45,3.1),'pao':(1.25,2.5),'cesto':(.95,2.6),'tijolo':(1.2,2.8),'torre':(.7,3.4),'barco':(1.85,4.9),'rede':(1.6,3.8),'livro':(1.35,3.0),'pote':(1.15,2.7),'pote_agua':(1.15,2.7),'pote_suco':(1.15,2.7),'noivos':(1.45,3.7),'sicomoro':(2.3,5.2),'mana':(.35,3.0),'arca_alianca':(1.25,4.5),'rocha':(1.35,3.9),'reizinho':(1.55,3.3),'peixao':(1.55,5.2,.5),'camelo':(1.72,4.1,.15),'jumento':(1.55,3.8),'urso':(1.35,3.3),'tabuas':(1.25,2.9),'peitoral':(1.45,2.9),'giz':(1.35,3.1),'cubo':(1.5,3.3),**{f'{p}voa{k}':(1.3,4.3)for p in('','p')for k in(1,2,3)},'girafa':(1.95,4.1),'leao':(1.5,3.6),'elefante':(1.45,3.75),'peixe':(1.5,3.3,.35),'peixe2':(1.5,3.3,.35),'arvore':(1.83,4.2),'palmeira':(1.6,3.9,.25),'coelho':(1.58,3.6),'pato':(1.3,3.0),'passarinho':(1.2,2.9),'pomba':(1.2,2.9),'borboleta':(1.6,2.9),'casal':(1.4,4.9),'pastor':(1.4,3.9,.3),'noe':(1.4,3.1),'jose':(1.4,3.1),'tunica_m':(1.4,3.1),'arca':(1.45,5.2),'so_casco':(1.9,5.2),'tenda':(1.35,3.4),'pedra':(.85,3.4),'moita':(.85,3.7),'nuvem':(1.4,3.5),'gato':(1.35,3.1),'cachorro':(1.35,3.2),'sol':(1.35,3.5),'lua':(1.35,2.9),'flores':(1.1,3.2,.1),'mundo':(1.32,3.0),'blocos':(1.2,3.1),'tunica':(1.45,2.9)}
-HIST='moises povo cestinho princesa davi golias daniel jonas sansao maria josep manjedoura anjo jesus menino noivos zaqueu reizinho'.split()
-RETO=set(HIST)|{'tabua','sinai','juncos','pedrinha','portao','pao','cesto','tijolo','torre','barco','rede','pote_agua','pote_suco','sicomoro','mana','rocha','peixao'}|{'tabuas','peitoral','giz','peixe','peixe2','jose','tunica_m','arca','sol','lua','estrela','nuvem','flores','casal','pastor','noe','borboleta','moita','pedra','tenda','tunica'}
+CAM={**{f'rio{k}':(.65,2.7)for k in range(1,7)},'sede1':(1.45,3.1),'sede2':(1.45,3.1),'sede3':(1.45,3.1),'cesto_vazio':(.7,2.6),'cesto_frente':(.7,2.6),'tabua':(1.33,3.0),'sinai':(1.5,5.6),'povo':(1.5,5.0),'cestinho':(1.0,3.5),'juncos':(1.6,3.6),'moises':(1.5,3.3,.2),'princesa':(1.45,3.1),'davi':(1.45,3.1,.1),'golias':(1.6,3.6,.2),'pedrinha':(1.3,2.2),'sansao':(1.45,3.1),'portao':(1.6,4.1),'manjedoura':(.95,2.9),'anjo':(1.5,3.4),'jesus':(1.45,3.1),'pao':(1.25,2.5),'cesto':(.95,2.6),'tijolo':(1.2,2.8),'torre':(.7,3.4),'barco':(1.85,4.9),'rede':(1.6,3.8),'livro':(1.35,3.0),'pote':(1.15,2.7),'pote_agua':(1.15,2.7),'pote_suco':(1.15,2.7),'noivos':(1.45,3.7),'sicomoro':(2.3,5.2),'mana':(.35,3.0),'arca_alianca':(1.25,4.5),'rocha':(1.35,3.9),'reizinho':(1.55,3.3),'peixao':(1.55,5.2,.5),'camelo':(1.72,4.1,.15),'jumento':(1.55,3.8),'urso':(1.35,3.3),'tabuas':(1.25,2.9),'peitoral':(1.45,2.9),'giz':(1.35,3.1),'cubo':(1.5,3.3),**{f'{p}voa{k}':(1.3,4.3)for p in('','p')for k in(1,2,3)},'girafa':(1.95,4.1),'leao':(1.5,3.6),'elefante':(1.45,3.75),'peixe':(1.5,3.3,.35),'peixe2':(1.5,3.3,.35),'arvore':(1.83,4.2),'palmeira':(1.6,3.9,.25),'coelho':(1.58,3.6),'pato':(1.3,3.0),'passarinho':(1.2,2.9),'pomba':(1.2,2.9),'borboleta':(1.6,2.9),'casal':(1.4,4.9),'pastor':(1.4,3.9,.3),'noe':(1.4,3.1),'jose':(1.4,3.1),'tunica_m':(1.4,3.1),'arca':(1.45,5.2),'so_casco':(1.9,5.2),'tenda':(1.35,3.4),'pedra':(.85,3.4),'moita':(.85,3.7),'nuvem':(1.4,3.5),'gato':(1.35,3.1),'cachorro':(1.35,3.2),'sol':(1.35,3.5),'lua':(1.35,2.9),'flores':(1.1,3.2,.1),'mundo':(1.32,3.0),'blocos':(1.2,3.1),'tunica':(1.45,2.9)}
+HIST='sede1 sede2 sede3 moises povo cestinho princesa davi golias daniel jonas sansao maria josep manjedoura anjo jesus menino noivos zaqueu reizinho'.split()
+RETO=set(HIST)|{*(f'rio{k}'for k in range(1,7)),'cesto_vazio','cesto_frente','tabua','sinai','juncos','pedrinha','portao','pao','cesto','tijolo','torre','barco','rede','pote_agua','pote_suco','sicomoro','mana','rocha','peixao'}|{'tabuas','peitoral','giz','peixe','peixe2','jose','tunica_m','arca','sol','lua','estrela','nuvem','flores','casal','pastor','noe','borboleta','moita','pedra','tenda','tunica'}
 VIVO='ovelha leao elefante girafa vaca cachorro gato pato coelho passarinho pomba peixe peixe2 borboleta pastor noe jose casal'.split()
 COISA='arvore palmeira moita pedra tenda sol lua estrela nuvem flores arca blocos mundo tunica'.split()+['balde_'+k for k in CORES]+['f_'+k for k in Q]
 def faz(n,t,am,f=0):
     zera()
     if n=='tunica_m':jose(0,1)
     else:globals()[n](f)
-    luzes();z,l,cx=(*CAM.get(n.removesuffix('_f'),(1.35,3.3)),0)[:3];p=n.startswith('f_');bd=n.startswith(('balde','pote'));camera((cx,0,z),12,az=-38 if n=='camelo' else 0 if n in RETO or p or n=='so_casco' else -14,el=0 if p or n in('jose','tunica_m','so_casco')else 22 if bd else 7 if n!='arca'else 6,esc=l,orto=p or n=='so_casco')
+    luzes();z,l,cx=(*CAM.get(n.removesuffix('_f'),(1.35,3.3)),0)[:3];p=n.startswith('f_');bd=n.startswith(('balde','pote','cesto_'));camera((cx,0,z),12,az=-38 if n=='camelo' else 0 if n in RETO or p or n=='so_casco' else -14,el=0 if p or n in('jose','tunica_m','so_casco')else 22 if bd else 7 if n!='arca'else 6,esc=l,orto=p or n=='so_casco')
     if f:recorte(t,t)
     render(f'/home/claude/dev/peq/{"g/"if t>400 else""}{n}{"_p"if f else""}.png',t,t,am)
 if __name__=='__main__':

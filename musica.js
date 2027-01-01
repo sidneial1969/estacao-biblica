@@ -41,7 +41,7 @@ function chiado(t,v){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=
 function tocar(p,t){const i=p%16,c=Math.floor(p/16),r=T.raiz+T.ac[c%4],b=T.bx[i],m=(c%2&&T.m2||T.me)[i],lento=T.bpm<70;if(b!=null)nota(hz(r+b-12),t,lento?2.4:.55,'triangle',.3);if(m!=null)nota(hz(r+m+T.oi),t,lento?1.7:T.on==='sawtooth'?.3:.24,T.on,T.on==='sawtooth'?.055:.12);
  if(T.bu[i])nota(120,t,.2,'sine',.5,42);if(T.ch[i])chiado(t,.05);if(T.tc&&c%4===3&&(i===8||i===11||i===14))for(const n of T.tc)nota(hz(r+n),t,i===14?1.3:.28,'sawtooth',.085)}
 function girar(){if(!T||!ac)return;const d=60/(T.bpm*ritmo)/4;if(prox<ac.currentTime)prox=ac.currentTime+.06;while(prox<ac.currentTime+.35){tocar(passo++,prox);prox+=d}
- saida.gain.setTargetAtTime(T.vol*(self.speechSynthesis?.speaking?.4:1.05),ac.currentTime,.25)}
+ saida.gain.setTargetAtTime(T.vol*(SOM.falando||self.speechSynthesis?.speaking?.35:1.05),ac.currentTime,.25)}
 self.MUSICA={
  // toca a trilha do jogo g; chamar de novo com o mesmo jogo não recomeça
  toca(g){if(!TRILHA[g])return this.para();try{abrir();if(ac.state!=='running')ac.resume();if(quem!==g){quem=g;T=TRILHA[g];passo=0;ritmo=1;prox=ac.currentTime+.1}if(!relogio)relogio=setInterval(girar,90)}catch{}},
