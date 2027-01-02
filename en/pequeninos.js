@@ -13,7 +13,7 @@ function limpa(){passagem();vez++;livre=false;somAte=0;mudo=0;timers.forEach(cle
 /* ---------- voz ---------- */
 let vozes=[],falaN=0;const achaVoz=()=>{try{const l=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));vozes=[...l.filter(v=>/samantha|ava|allison|jenny|aria|google us|zira/i.test(v.name)),...l]}catch{}};
 // narração gravada (peq/voz): sai pelo mesmo caminho da música, alta, e por isso vai junto para a TV no AirPlay. Sem a gravação, fala a voz do aparelho
-const GER='?'+'g'+4,LING='en',GRAVADAS=new Set((self.PEQ_VOZES?.[LING]||'').split(' ')),idVoz=t=>{let h=2166136261;for(const c of t.normalize('NFC')){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(36)},guardadas=new Map();let tocando=null;
+const GER='?'+'g'+5,LING='en',GRAVADAS=new Set((self.PEQ_VOZES?.[LING]||'').split(' ')),idVoz=t=>{let h=2166136261;for(const c of t.normalize('NFC')){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(36)},guardadas=new Map();let tocando=null;
 const calaVoz=()=>{const s=tocando;tocando=null;SOM.falando=0;if(s)try{s.onended=null;s.stop()}catch{}try{speechSynthesis.cancel()}catch{}};
 const pegaVoz=t=>{const i=idVoz(t);if(!GRAVADAS.has(i))return null;if(!guardadas.has(i))guardadas.set(i,fetch(`${DIR}voz/${LING}/${i}.mp3`+GER).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{guardadas.delete(i);return null}));return guardadas.get(i)};
 const abreVoz=async t=>{const a=await pegaVoz(t),c=SOM.ctx();if(!a)return null;if(c.state!=='running')await Promise.race([c.resume(),new Promise(r=>setTimeout(r,400))]);if(c.state!=='running')return null;return new Promise(ok=>{const p=c.decodeAudioData(a.slice(0),ok,()=>ok(null));p?.catch?.(()=>ok(null))})};
