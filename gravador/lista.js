@@ -8,4 +8,8 @@ const S={};for(const l of['pt','en']){const s=fs.readFileSync(R+(l==='pt'?'':'en
  const G=new Map(ordem.map(g=>[g,[]])),soltas=[];for(const t of T){const o=onde.get(t)||[],g=new Set(o.map(x=>x[0]));if(g.size===1&&!g.has('historias'))G.get([...g][0]).push([t,Math.min(...o.map(x=>x[1]))]);else soltas.push(t)}
  S[l]=[...[...G].filter(x=>x[1].length).map(([g,L])=>({g,nome:nome[g]||g,conto:!JOGO[l][g],falas:L.sort((a,b)=>a[1]-b[1]).map(x=>[id(x[0]),x[0]])})),{g:'soltas',nome:l==='pt'?'Falas que servem para todas (cores, bichos, perguntas)':'Lines used everywhere (colors, animals, questions)',falas:soltas.sort().map(t=>[id(t),t])}];
  console.log(l,S[l].map(x=>x.nome+' '+x.falas.length).join(' | '))}
+// aberturas dos jogos grandes, com a direção de voz: [id, texto da tela, como ler]
+const AB=require('./aberturas.js'),vm=require('vm'),letras=t=>t.replace(/\[[^\]]*\]/g,'').toLowerCase().replace(/[^0-9a-zà-ÿ]/g,'');
+for(const l of['pt','en']){const c={};c.self=c;vm.createContext(c);vm.runInContext(fs.readFileSync(R+(l==='pt'?'textos-pt.js':'en/textos-en.js'),'utf8')+';self.TXT=self.TXT||TXT',c);const nomes=fs.readFileSync(R+(l==='pt'?'':'en/')+'jogos.js','utf8');
+ S[l].unshift(...Object.entries(AB).map(([g,d])=>{const a=c.TXT.abertura[g],T=[a.t,...a.p],F=T.map((t,i)=>{if(l==='pt'){if(letras(d.f[i])!==letras(t))throw Error('a direção não bate com o texto: '+t);return[id(t),t,d.f[i]]}return[id(t),t,d.f[i].match(/^\[[^\]]*\]/)[0]+' '+t]});return{g:'ab_'+g,nome:(l==='pt'?'Abertura: ':'Opening: ')+nomes.match(new RegExp('\\n'+g+":\\{nome:(['\"])(.*?)\\1"))[2],ab:1,q:d.q,v:d.v,e:d.e,tom:d.tom,falas:F}}))}
 fs.writeFileSync(__dirname+'/falas.js','// falas da parte infantil, por história (gerado por lista.js)\nself.FALAS='+JSON.stringify(S)+';\n');

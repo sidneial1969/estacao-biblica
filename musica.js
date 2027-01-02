@@ -88,17 +88,23 @@ function nota(f,t,d,tipo,v,f2){const o=ac.createOscillator(),g=ac.createGain();o
 function chiado(t,v){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=ruido;g.gain.value=v;s.connect(g).connect(saida);s.start(t);s.stop(t+.06)}
 function tocar(p,t){const i=p%16,c=Math.floor(p/16),r=T.raiz+T.ac[c%4],b=T.bx[i],m=(c%2&&T.m2||T.me)[i],lento=T.bpm<70;if(b!=null)nota(hz(r+b-12),t,lento?2.4:.55,'triangle',.3);if(m!=null)nota(hz(r+m+T.oi),t,lento?1.7:T.on==='sawtooth'?.3:.24,T.on,T.on==='sawtooth'?.055:.12);
  if(T.bu[i])nota(120,t,.2,'sine',.5,42);if(T.ch[i])chiado(t,.05);if(T.tc&&c%4===3&&(i===8||i===11||i===14))for(const n of T.tc)nota(hz(r+n),t,i===14?1.3:.28,'sawtooth',.085)}
-function girar(){if(!T||!ac)return;const d=60/(T.bpm*ritmo)/4;if(prox<ac.currentTime)prox=ac.currentTime+.06;while(prox<ac.currentTime+.35){tocar(passo++,prox);prox+=d}
+function girar(){if(!ac)return;if(grav){grav.g.gain.setTargetAtTime(grav.vol*(document.hidden?0:SOM.falando||self.speechSynthesis?.speaking?.35:1),ac.currentTime,.3);grav.s.playbackRate.setTargetAtTime(1+(ritmo-1)*.15,ac.currentTime,.6)}if(!T)return;const d=60/(T.bpm*ritmo)/4;if(prox<ac.currentTime)prox=ac.currentTime+.06;while(prox<ac.currentTime+.35){tocar(passo++,prox);prox+=d}
  saida.gain.setTargetAtTime(T.vol*(SOM.falando||self.speechSynthesis?.speaking?.35:1.05),ac.currentTime,.25)}
+/* músicas gravadas (pasta mus/): cada arquivo é um trecho que se repete sem emenda, com 0,25 s de sobra em cada ponta.
+   Enquanto baixa, silêncio; se não baixar, toca a música feita aqui mesmo */
+const musDir=([...document.scripts].find(e=>/mus\/lista\.js/.test(e.src))?.src||'mus/').replace(/lista\.js.*$/,'');let grav=null,pedido=0;
+function paraGrav(){pedido++;const x=grav;grav=null;if(x)try{x.g.gain.cancelScheduledValues(ac.currentTime);x.g.gain.setTargetAtTime(0,ac.currentTime,.3);x.s.stop(ac.currentTime+1.5)}catch{}}
+function tocaGrav(g,f){paraGrav();const n=pedido;T=null;fetch(musDir+f+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>{ac.decodeAudioData(a,ok,no)?.catch?.(no)})).then(b=>{if(n!==pedido||quem!==g)return;const s=ac.createBufferSource(),v=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=.25;s.loopEnd=b.duration-.25;v.gain.value=0;s.connect(v).connect(ac.destination);s.start(0,.25);grav={s,g:v,vol:/^h_|^pequenos/.test(g)?.4:.5}}).catch(()=>{if(n===pedido&&quem===g){T=TRILHA[g]||TRILHA.pequenos;passo=0;prox=ac.currentTime+.1}})}
 let quer='',vez={},ligada=true;try{ligada=JSON.parse(localStorage.getItem('estacao-mus'))!==false}catch{}
-const proxima=g=>{const l=[g,g+'_b',g+'_c'].filter(k=>TRILHA[k]);let n=0;try{n=+localStorage.getItem('estacao-faixa-'+g)||0;if(l.length>1)localStorage.setItem('estacao-faixa-'+g,(n+1)%l.length)}catch{}return l[n%l.length]};
+const proxima=g=>{const l=self.FAIXAS?.[g]||[g,g+'_b',g+'_c'].filter(k=>TRILHA[k]);let n=0;try{n=+localStorage.getItem('estacao-faixa-'+g)||0;if(l.length>1)localStorage.setItem('estacao-faixa-'+g,(n+1)%l.length)}catch{}return l[n%l.length]};
+document.addEventListener('visibilitychange',()=>girar());
 self.MUSICA={tem:g=>!!TRILHA[g],
  // ligada ou desligada vale para a Estação inteira, e fica lembrada neste aparelho
  get ligada(){return ligada},liga(v){ligada=!!v;try{localStorage.setItem('estacao-mus',JSON.stringify(ligada))}catch{}const q=quer;if(ligada)q&&this.toca(q);else{this.para();quer=q}return ligada},
  // toca a trilha do jogo g; chamar de novo com o mesmo jogo não recomeça
- toca(g){if(!TRILHA[g])return this.para();quer=g;if(!ligada)return;try{abrir();if(ac.state!=='running')ac.resume();if(quem!==g){quem=g;T=TRILHA[vez[g]||=proxima(g)];passo=0;ritmo=1;prox=ac.currentTime+.1}if(!relogio)relogio=setInterval(girar,90)}catch{}},
- para(){vez={};quer='';T=null;quem='';clearInterval(relogio);relogio=0;if(ac)saida.gain.setTargetAtTime(0,ac.currentTime,.25)},
+ toca(g){if(!TRILHA[g])return this.para();quer=g;if(!ligada)return;try{abrir();if(ac.state!=='running')ac.resume();if(quem!==g){quem=g;const f=vez[g]||=proxima(g);if(self.FAIXAS?.[g]){saida.gain.setTargetAtTime(0,ac.currentTime,.25);tocaGrav(g,f)}else{paraGrav();T=TRILHA[f]}passo=0;ritmo=1;prox=ac.currentTime+.1}if(!relogio)relogio=setInterval(girar,90)}catch{}},
+ para(){vez={};paraGrav();quer='';T=null;quem='';clearInterval(relogio);relogio=0;if(ac)saida.gain.setTargetAtTime(0,ac.currentTime,.25)},
  // o relógio apertando: a trilha acelera
  pressa(r){ritmo=r},
- get faixa(){return vez[quem]||''},get tocando(){return quem},get volume(){return ac?saida.gain.value:0}};
+ get faixa(){return vez[quem]||''},get tocando(){return quem},get gravada(){return!!grav},get volume(){return ac?grav?grav.g.gain.value:saida.gain.value:0}};
 }
