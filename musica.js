@@ -32,6 +32,29 @@ nuvem:{bpm:80,raiz:45,ac:[0,0,1,-2],bx:[0,_,_,0,_,_,0,_,_,_,_,_,-5,_,_,_],me:[_,
 pastor:{bpm:92,raiz:50,ac:[0,0,-2,-5],bx:[0,_,_,_,_,_,7,_,0,_,_,_,_,_,7,_],me:[0,_,_,3,_,_,5,_,7,_,_,5,_,3,_,_],m2:[10,_,_,7,_,_,5,_,3,_,_,2,_,0,_,_],bu:[x,_,_,_,_,_,x,_,_,_,x,_,_,_,_,_],ch:[_,_,_,_,x,_,_,_,_,_,_,_,x,_,x,_],on:'triangle',oi:12,vol:.75},
 vale:{bpm:72,raiz:43,ac:[0,1,0,-1],bx:[0,_,_,0,_,_,_,_,0,_,_,0,_,_,_,_],me:[_,_,_,_,12,_,_,_,_,_,13,_,_,_,_,_],m2:[_,_,18,_,_,_,_,_,15,_,_,_,_,_,_,_],bu:[x,_,x,_,_,_,_,_,x,_,x,_,_,_,_,_],ch:[_,_,_,_,_,_,_,_,_,_,_,_,_,_,x,_],on:'triangle',oi:24,tc:[0,1,6],vol:.95},
 cena:{bpm:84,raiz:53,ac:[0,-3,5,-5],bx:[0,_,_,_,_,_,7,_,_,_,_,_,_,_,_,_],me:[12,_,16,_,19,_,_,_,16,_,14,_,12,_,_,_],m2:[19,_,_,_,16,_,14,_,12,_,_,_,14,_,_,_],bu:[],ch:[],on:'triangle',oi:12,vol:.6}};
+// uma musiquinha para cada historinha; o menu e os joguinhos ficam com a dos pequenos
+const fr=s=>s.split(' ').map(n=>n==='.'?_:+n),conto=(bpm,raiz,ac,me,m2,o={})=>({bpm,raiz,ac,bx:fr(o.b||'0 . . . . . . . 7 . . . . . . .'),me:fr(me),m2:fr(m2),bu:o.bu?fr(o.bu):[],ch:o.ch?fr(o.ch):[],on:o.on||'sine',oi:o.oi||12,vol:o.vol||.42});
+Object.assign(TRILHA,{
+h_criacao:conto(66,48,[0,5,0,7],'0 . 4 . 7 . 12 . 14 . 12 . 7 . . .','16 . . 14 . . 12 . . . 7 . 9 . . .',{vol:.34}),
+h_ovelha:conto(84,53,[0,-5,5,0],'4 . 7 . 9 . 7 . 4 . 2 . 4 . . .','12 . 9 . 7 . 4 . 2 . 4 . 0 . . .'),
+h_arca:conto(108,50,[0,5,7,0],'0 . 4 . 0 . 4 . 7 . 9 . 7 . . .','9 . 7 . 4 . 7 . 4 . 2 . 0 . . .',{b:'0 . . . 7 . . . 0 . . . 7 . . .',on:'triangle',vol:.34}),
+h_tunica:conto(92,55,[0,0,5,7],'4 . 7 . 4 . 2 . 4 . 9 . 7 . . .','12 . . 9 . 7 . 4 . 7 . 2 . 0 . .'),
+h_babel:conto(100,48,[0,0,5,7],'0 . 2 . 4 . 7 . 9 . 12 . 14 . 16 .','16 . 14 . 12 . 9 . 7 . 4 . 2 . 0 .',{b:'0 . . . 0 . . . 7 . . . 0 . . .',on:'triangle',vol:.34,bu:'1 . . . . . . . 1 . . . . . . .'}),
+h_cestinho:conto(60,53,[0,5,0,-5],'4 . . . 7 . 4 . 2 . . . 4 . . .','9 . . . 7 . 4 . 2 . . . 0 . . .',{vol:.34}),
+h_marvermelho:conto(88,45,[0,-2,-4,0],'0 . . 3 . . 5 . 7 . . 5 . 3 . .','7 . . 10 . . 12 . 10 . . 7 . . . .',{on:'triangle',oi:24,vol:.34}),
+h_mana:conto(96,57,[0,5,0,-5],'16 . 12 . 9 . 7 . 4 . 7 . 9 . . .','14 . 12 . 7 . 4 . 2 . 4 . 0 . . .'),
+h_rocha:conto(80,50,[0,5,7,0],'12 . . 7 . . 9 . . 4 . . 7 . . .','9 . . 12 . . 7 . . 4 . . 0 . . .'),
+h_mandamentos:conto(62,48,[0,7,5,0],'0 . . . 7 . . . 12 . . . 7 . . .','4 . . . 9 . . . 7 . . . . . . .',{vol:.34}),
+h_jordao:conto(86,55,[0,5,0,7],'0 2 4 . 7 . 4 . 9 7 4 . 2 . . .','7 9 12 . 9 . 7 . 4 2 4 . 0 . . .'),
+h_sansao:conto(104,43,[0,0,5,7],'0 . 0 . 7 . . . 9 . 7 . 4 . . .','0 . 4 . 7 . . . 12 . 9 . 7 . . .',{b:'0 . . . 0 . . . 7 . . . 0 . . .',on:'triangle',oi:24,vol:.34,bu:'1 . . . . . . . 1 . 1 . . . . .'}),
+h_davi:conto(112,50,[0,5,7,0],'0 . 4 7 . 4 7 . 12 . 7 . 9 . 7 .','12 . 9 7 . 9 7 . 4 . 2 . 0 . . .',{on:'triangle',vol:.34}),
+h_daniel:conto(74,45,[0,-2,-4,0],'7 . . 3 . . 5 . . 0 . . 3 . . .','10 . . 7 . . 5 . . 3 . . 0 . . .',{oi:24}),
+h_jonas:conto(90,48,[0,5,0,7],'0 . 4 . . 7 . . 9 . 7 . . 4 . .','7 . 9 . . 12 . . 9 . 7 . . 2 . .',{b:'0 . . . . 7 . . 0 . . . . 7 . .'}),
+h_belem:conto(58,55,[0,5,7,0],'4 . . . 12 . . . 9 . . . 7 . . .','2 . . . 7 . . . 4 . . . 0 . . .',{vol:.34}),
+h_cana:conto(116,52,[0,5,7,0],'7 . 7 9 . 7 4 . 7 . 4 2 . 4 0 .','12 . 12 9 . 7 9 . 7 . 4 2 . 4 0 .',{b:'0 . . . 7 . . . 0 . . . 7 . . .',on:'triangle',vol:.34,ch:'. . 1 . . . 1 . . . 1 . . . 1 .'}),
+h_pesca:conto(94,47,[0,5,0,7],'0 . 7 . 4 . 7 . 2 . 9 . 7 . . .','12 . 7 . 9 . 4 . 7 . 2 . 0 . . .'),
+h_paes:conto(100,53,[0,-5,5,0],'4 4 . 7 . . 9 . 7 7 . 4 . . 2 .','9 9 . 12 . . 9 . 7 4 . 2 . . 0 .',{on:'triangle',vol:.34}),
+h_zaqueu:conto(120,57,[0,5,0,7],'0 . . 4 0 . . 4 7 . . 9 7 . . .','12 . . 9 12 . . 9 7 . . 4 0 . . .',{b:'0 . . . . . . . 7 . . . . . . .'})});
 let ac,saida,filtro,ruido,relogio=0,T=null,passo=0,prox=0,quem='',ritmo=1;
 const hz=m=>440*2**((m-69)/12);
 function abrir(){if(ac)return;ac=SOM.ctx();saida=ac.createGain();saida.gain.value=0;filtro=ac.createBiquadFilter();filtro.type='lowpass';filtro.frequency.value=2400;const eco=ac.createDelay(1),volta=ac.createGain(),mix=ac.createGain();eco.delayTime.value=.33;volta.gain.value=.32;mix.gain.value=.3;
@@ -42,7 +65,7 @@ function tocar(p,t){const i=p%16,c=Math.floor(p/16),r=T.raiz+T.ac[c%4],b=T.bx[i]
  if(T.bu[i])nota(120,t,.2,'sine',.5,42);if(T.ch[i])chiado(t,.05);if(T.tc&&c%4===3&&(i===8||i===11||i===14))for(const n of T.tc)nota(hz(r+n),t,i===14?1.3:.28,'sawtooth',.085)}
 function girar(){if(!T||!ac)return;const d=60/(T.bpm*ritmo)/4;if(prox<ac.currentTime)prox=ac.currentTime+.06;while(prox<ac.currentTime+.35){tocar(passo++,prox);prox+=d}
  saida.gain.setTargetAtTime(T.vol*(SOM.falando||self.speechSynthesis?.speaking?.35:1.05),ac.currentTime,.25)}
-self.MUSICA={
+self.MUSICA={tem:g=>!!TRILHA[g],
  // toca a trilha do jogo g; chamar de novo com o mesmo jogo não recomeça
  toca(g){if(!TRILHA[g])return this.para();try{abrir();if(ac.state!=='running')ac.resume();if(quem!==g){quem=g;T=TRILHA[g];passo=0;ritmo=1;prox=ac.currentTime+.1}if(!relogio)relogio=setInterval(girar,90)}catch{}},
  para(){T=null;quem='';clearInterval(relogio);relogio=0;if(ac)saida.gain.setTargetAtTime(0,ac.currentTime,.25)},

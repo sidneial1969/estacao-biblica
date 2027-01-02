@@ -23,7 +23,8 @@ Narração da parte infantil: em português, as vozes de Sidnei e Denise, clonad
 
 Sons dos animais (`peq/som/`), todos gravações reais de uso livre, cortadas e com o volume acertado:
 
-- ovelha, vaca, gato, pato e jumento: Joseph Sardin, [BigSoundBank](https://bigsoundbank.com) 2343, 2383, 1891, 0276 e 1550 (CC0)
+- ovelha, vaca, pato e jumento: Joseph Sardin, [BigSoundBank](https://bigsoundbank.com) 2343, 2383, 0276 e 1550 (CC0)
+- gato: "cat meow", de tuberatanka, [Freesound 110011](https://freesound.org/people/tuberatanka/sounds/110011/) (CC0)
 - leão: "Lion raring-sound1TamilNadu178", de தகவலுழவன், Wikimedia Commons (domínio público)
 - elefante: "Elephant voice - trumpeting", de தகவலுழவன், Wikimedia Commons (CC0)
 - camelo: "Camel Groan", de craigsmith, editado por AntumDeluge, OpenGameArt (CC0)

@@ -32,8 +32,8 @@ const quem=guarda.get('quem',{}),jeito=guarda.get('jeito',{});let L=guarda.get('
 const db=new Promise(ok=>{try{const r=indexedDB.open('gravador',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch{ok(null)}});
 const salva=async(k,v)=>{const d=await db;if(!d)return;await new Promise(ok=>{const t=d.transaction('f','readwrite');v?t.objectStore('f').put(v,k):t.objectStore('f').delete(k);t.oncomplete=t.onerror=ok})};
 const abre=async()=>{const d=await db;if(!d)return;await new Promise(ok=>{const c=d.transaction('f').objectStore('f').openCursor();c.onsuccess=()=>{const x=c.result;if(!x)return ok();const[l,i]=x.key.split('/');B[l][i]=x.value;x.continue()};c.onerror=ok})};
-// de início as histórias se revezam entre os dois, e as falas soltas ficam com a Denise
-const padrao=(l,g)=>{const c=FALAS[l].filter(x=>x.conto).findIndex(x=>x.g===g);return c>=0&&c%2===0?'s':'d'},doGrupo=(l,g)=>quem[g]||padrao(l,g),daFala=(l,g,i)=>quem[l+'/'+i]||doGrupo(l,g),leitura=(l,i,t)=>jeito[l+'/'+i]||t;
+// de início, estas histórias são do Sidnei; as outras e as falas soltas, da Denise
+const DELE=new Set('babel marvermelho rocha jordao davi jonas cana paes'.split(' ')),padrao=(l,g)=>DELE.has(g)?'s':'d',doGrupo=(l,g)=>quem[g]||padrao(l,g),daFala=(l,g,i)=>quem[l+'/'+i]||doGrupo(l,g),leitura=(l,i,t)=>jeito[l+'/'+i]||t;
 const pronta=(l,g,i,t)=>{const b=B[l][i];return b&&b.q===daFala(l,g,i)&&b.t===leitura(l,i,t)};
 const el=(t,p={},...f)=>{const e=Object.assign(document.createElement(t),p);e.append(...f);return e},opcoes=(s,v)=>{for(const k in NOME)s.append(new Option(NOME[k],k));s.value=v};
 function conta(){let n=0,ok=0,c=0;for(const x of FALAS[L])for(const[i,t]of x.falas){n++;pronta(L,x.g,i,t)?ok++:c+=leitura(L,i,t).length}$('co').textContent=`${ok} de ${n} falas prontas. Faltam cerca de ${c.toLocaleString('pt-BR')} letras.`;$('ba').disabled=!ok;$('ge').disabled=!chave||(!gerando&&ok===n);return{n,ok}}
