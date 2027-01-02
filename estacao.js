@@ -6,7 +6,7 @@ let S=null,ME=null,priv=null,privPh='',off=0,voz=store.get('voz')!==false; // S:
 $('hall').innerHTML=HALL();
 // idioma desta página: a versão em inglês fica em en/ e é gerada a partir desta (idiomas/gera_en.js)
 const IDIOMA='pt',OUTRA='en/',muda=l=>{try{localStorage.setItem('estacao-idioma',l)}catch{}};
-const VERSAO='6.9',ATUALIZADA='01/01/2027 21:28';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
+const VERSAO='7.0',ATUALIZADA='01/01/2027 21:41';$('ver').textContent=`Versão ${VERSAO}, atualizada em ${ATUALIZADA}`; // data e hora de Cuiabá
 
 /* ---------- ligação entre aparelhos ----------
    A mesma do Bingo: três servidores públicos de mensagens ao mesmo tempo (basta um funcionar), com tudo criptografado por uma chave tirada do código da sala. */
@@ -35,7 +35,7 @@ function dizer(t){if(!voz||!self.speechSynthesis)return;calar();const vs=speechS
  falaT=setTimeout(fala,120)}
 function falar(){if(!voz||!self.speechSynthesis)return;calar();if(S.g==='linha'&&S.st.ph==='mesa'&&!S.ab)return;dizer([...$('stage').querySelectorAll('h1,h3,.lead,.verso p')].filter(e=>!e.closest('.papeis')).map(e=>e.textContent.trim().replace(/([^.!?:])$/,'$1.')).join(' '))}
 const sndL=()=>$('snd').textContent=voz?'Voz ligada':'Voz desligada';sndL();
-let mus=store.get('mus')!==false;const musL=()=>$('mus').textContent=mus?'Música ligada':'Música desligada';musL();$('mus').onclick=()=>{mus=!mus;store.set('mus',mus);musL();trilha()};
+let mus=store.get('mus')!==false;const musL=()=>$('mus').textContent=mus?'Música ligada':'Música desligada';musL();$('mus').onclick=()=>{mus=MUSICA.liga(!mus);musL();trilha()};
 // a trilha toca no aparelho do anfitrião (TV ou computador) da abertura até o fim da rodada; no cofre, acelera quando o tempo aperta
 function trilha(){if(self.PEQ?.aberto)return;if(!mus||!S||!isHost()||!S.g||ended(S))return MUSICA.para();const s=S.st,vale=S.g==='pastor'&&!S.ab&&s.ph!=='anda'&&s.nos?.at(-1)?.v;MUSICA.toca(S.g==='pastor'&&!S.ab&&(vale||s.ph==='anda'&&MUSICA.tocando==='vale')?'vale':S.g);if(S.g==='pastor'&&!S.ab){const r=s.ph==='bif'&&s.end?(s.end-Date.now())/1000:999;return MUSICA.pressa(r<10?1.5:r<22?1.25:1)}if(S.g==='nuvem'&&!S.ab){const r=s.ph==='marcha'&&s.end?(s.end-Date.now())/1000:999;return MUSICA.pressa(s.ph==='olhar'?1.9:r<10?1.6:r<25?1.3:1)}const r=S.g==='cofre'&&!S.ab&&s.ph==='jogo'?G.cofre.falta(S):999;MUSICA.pressa(r<30?1.5:r<60?1.3:r<120?1.14:1)}
 function final(){if(['cofre','caravana','nuvem','pastor'].includes(S.g))(S.st.win?[523,659,784,1047,1319]:[330,311,262,196]).forEach((f,i)=>tone(f,.35+i*.16,.5,.13))}
@@ -92,7 +92,12 @@ const hand=id=>!S.P[id]?[W('Entrando na estação...')]:!S.g?[W(S.fin?(S.P[id].p
 function drawHand(el,id,extra=[]){const old=[...el.querySelectorAll('input')].map(i=>[i.id,i.value]);if(put(el,`<div class="ph">${blocks([...hand(id),...extra])}</div>`))for(const[i,v]of old){const n=v&&el.querySelector('#'+i);if(n)n.value=v}}
 const codeKey=()=>S.g+S.st?.k;
 
-function paint(){if(!S||!isHost())return;const g=S.g,a=$('app');document.body.dataset.g=g||'';show('app');put($('ttl'),g?esc(G[g].nome):'Estação Bíblica');$('back').hidden=!g;
+// o QR Code à mão durante o jogo: para quem caiu voltar, ou quem chega entrar. O botão acende quando alguém sai do ar
+const foraDoAr=()=>S.O.filter(i=>!S.P[i].loc&&!alive(i));
+function qrL(){const b=$('qrb'),f=foraDoAr();b.hidden=!S.g||S.mode==='um'||!!S.ab;b.querySelector('span').textContent=f.length&&!b.hidden?(f.length>1?`${f.length} saíram: QR Code`:`${nm(S,f[0])} saiu: QR Code`):'QR Code';b.classList.toggle('tem',!!f.length);
+ if($('d-qr').open)put($('qrc'),`${qr(BASE+'#sala-'+S.code)}<div class="code">${esc(S.code)}</div>${f.length?`<p class="fora">Fora do ar agora: ${esc(f.map(i=>nm(S,i)).join(', '))}</p>`:''}`)}
+$('qrb').onclick=()=>{$('d-qr').showModal();qrL()};
+function paint(){if(!S||!isHost())return;const g=S.g,a=$('app');document.body.dataset.g=g||'';show('app');put($('ttl'),g?esc(G[g].nome):'Estação Bíblica');$('back').hidden=!g;qrL();
  $('lvs').hidden=!!g;put($('lvs'),LV.map((l,i)=>`<button data-lv="${i+1}" aria-pressed="${S.lv===i+1}">${l}</button>`).join(''));
  put($('stage'),stageHTML(true));if(!g)caber();tick();
  const f=id=>g&&!S.ab&&S.st.in.includes(id)?G[g].fez(S,id):null;
@@ -130,8 +135,12 @@ const plSai=()=>{$('d-pl').close();if(S?.pend){S=null;home()}else if(S)commit()}
 // tocar fora de uma janela fecha; se já há nomes na lista, não, para ninguém perder o que digitou
 let foraD=null;const fora=e=>{const d=e.target;if(d.tagName!=='DIALOG')return null;const b=d.getBoundingClientRect();return e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom?d:null};
 document.addEventListener('pointerdown',e=>{foraD=fora(e)});document.addEventListener('click',e=>{const d=foraD&&fora(e);foraD=null;if(!d)return;if(d.id!=='d-pl')d.close();else if(!S?.pend||!S.O.length)plSai()});
+const xara={};
 function fromPlayer(o){if(!S||!okId(o.id))return;const P=S.P[o.id];if(o.k==='tchau'){delete seen[o.id];if(P&&!P.loc&&!S.g){delete S.P[o.id];S.O=S.O.filter(i=>i!==o.id)}commit();return}
- if(P?.loc)return;if(!P){if(o.k!=='oi'||S.O.length>=12)return;let n=clean(o.n)||'Visitante',b=n,c=2;while(S.O.some(i=>S.P[i].n===n))n=b.slice(0,11)+' '+c++;S.P[o.id]={n,k:o.c?1:0,p:0};S.O.push(o.id);tone(660,0,.12);tone(990,.09,.2)}
+ if(P?.loc)return;if(!P){if(o.k!=='oi')return;
+  // voltou por outro navegador ou outro celular, com o mesmo nome: devolve o lugar dele. Se o xará ainda dá sinal, espera um pouco para saber se são duas pessoas
+  const q=clean(o.n).toLowerCase(),x=q&&S.O.find(i=>!S.P[i].loc&&S.P[i].n.toLowerCase()===q);if(x){if(Date.now()-(seen[x]||0)>7000)return send({k:'volta',de:o.id,id:x});if(Date.now()-(xara[o.id]||=Date.now())<9000)return}
+  if(S.O.length>=12)return;let n=clean(o.n)||'Visitante',b=n,c=2;while(S.O.some(i=>S.P[i].n===n))n=b.slice(0,11)+' '+c++;S.P[o.id]={n,k:o.c?1:0,p:0};S.O.push(o.id);tone(660,0,.12);tone(990,.09,.2)}
  const was=seen[o.id]&&alive(o.id);seen[o.id]=Date.now();if(o.k==='a'&&o.n===S.n&&o.f===S.st?.ph){o.ctl?S.O.find(i=>!S.P[i].loc)===o.id&&ctlDe(S).some(c=>c.a===o.a&&!c.tv)&&hostAct(o.a,o.v):act(o.id,o.a,o.v);return}
  if(!P||!was)commit();else if(o.k==='oi')push()}
 setInterval(()=>{if(net?.host&&S){push();paint()}else if(net&&S0)hello()},5000);
@@ -151,7 +160,7 @@ function hello(){if(S0)send({k:'oi',id:S0.id,n:S0.n,c:S0.c})}
 function openPhone(code,n,c){const k='eu-'+code,old=store.get(k);S0={code,id:old?.id||newId(5),n,c};store.set(k,S0);store.set('nome',{n,c});awake();S=null;last=0;store.set('dentro',code);store.set('dentro-t',Date.now());segura();show('phone');$('pname').textContent=n;$('pnet').textContent='Entrando na estação...';put($('pstage'),'');put($('pme'),'');aba(0);history.replaceState?.({sala:1},'','#sala-'+code);connect(code,false,{up:()=>{if(isUp())hello();netL()},msg:fromHost})}
 function netL(){$('pnet').textContent=!isUp()?'Sem ligação. Tentando de novo...':!got?'Entrando na estação...':Date.now()-got>16000?'O anfitrião está fora do ar. Esperando...':''}
 setInterval(()=>S0&&netL(),2000);
-function fromHost(o){if(o.k==='fim')return saiu();if(o.k!=='st'||!o.s||!(o.t>last)||(o.s.g&&!GS.includes(o.s.g)))return;last=o.t;got=Date.now();store.set('dentro-t',got);if(o.s.ver&&/^\d+\.\d+$/.test(o.s.ver)&&maior(o.s.ver,VERSAO)){let ja;try{ja=sessionStorage.getItem('estacao-ver');sessionStorage.setItem('estacao-ver',o.s.ver)}catch{}if(ja!==o.s.ver)return location.reload();nova=o.s.ver;atL()}if((o.s.i||'pt')!==IDIOMA)return location.href=OUTRA+'#sala-'+S0.code;off=o.t-Date.now();if(Math.abs(off)<1500)off=0;S=o.s;const me=S.P[S0.id];document.body.dataset.g=S.g||'';$('phow').hidden=!S.g;$('pname').textContent=(me?.n||S0.n)+(me?.p?`: ${Number(me.p)} ${me.p===1?'ponto':'pontos'}`:'');
+function fromHost(o){if(o.k==='fim')return saiu();if(o.k==='volta'){if(S0&&o.de===S0.id&&okId(o.id)){S0.id=o.id;store.set('eu-'+S0.code,S0);hello()}return}if(o.k!=='st'||!o.s||!(o.t>last)||(o.s.g&&!GS.includes(o.s.g)))return;last=o.t;got=Date.now();store.set('dentro-t',got);if(o.s.ver&&/^\d+\.\d+$/.test(o.s.ver)&&maior(o.s.ver,VERSAO)){let ja;try{ja=sessionStorage.getItem('estacao-ver');sessionStorage.setItem('estacao-ver',o.s.ver)}catch{}if(ja!==o.s.ver)return location.reload();nova=o.s.ver;atL()}if((o.s.i||'pt')!==IDIOMA)return location.href=OUTRA+'#sala-'+S0.code;off=o.t-Date.now();if(Math.abs(off)<1500)off=0;S=o.s;const me=S.P[S0.id];document.body.dataset.g=S.g||'';$('phow').hidden=!S.g;$('pname').textContent=(me?.n||S0.n)+(me?.p?`: ${Number(me.p)} ${me.p===1?'ponto':'pontos'}`:'');
  try{put($('pstage'),S.mode==='on'&&(S.g||S.fin)?`<div id="stage">${stageHTML(false)}</div>`:'');const boss=S.O.find(i=>!S.P[i].loc)===S0.id&&S.mode==='tv'&&S.g?ctlDe(S).filter(c=>!c.tv).map(c=>({...c,ctl:1})):[];drawHand($('pme'),S0.id,boss);if(phases($('phone'))){tone(660,0,.15);try{navigator.vibrate?.(60)}catch{}}tick()}catch(e){console.error(e)}netL()}
 $('pout').onclick=()=>{send({k:'tchau',id:S0.id});saiu()};
 function saiu(){store.set('dentro',null);const n=net;net=null;setTimeout(()=>n?.cl.forEach(x=>x.end(true)),1000);S0=S=null;got=0;$('phow').hidden=true;document.body.dataset.g='';history.replaceState?.(null,'',location.pathname+location.search);home()}
@@ -175,7 +184,7 @@ $('quit').onclick=()=>S.mode==='um'?encerra():$('d-sair').showModal();$('sai-fim
 // o botão Voltar do navegador ou do celular nunca derruba a sala: no anfitrião ele volta aos portais, no celular nada muda
 function segura(){if(!history.state?.sala)history.pushState({sala:1},'')}
 addEventListener('popstate',()=>{if(!S&&!S0)return $('join').hidden?0:jSai();segura();const d=document.querySelector('dialog[open]');if(d)return d.id==='d-pl'?plSai():d.close();if(S&&isHost()&&!S.pend)S.g?outro():$('quit').click()});
-$('m-tv').onclick=()=>openRoom('tv');$('m-on').onclick=()=>openRoom('on');$('m-um').onclick=()=>openRoom('um');$('m-in').onclick=()=>openJoin();$('m-peq').onclick=$('b-peq').onclick=()=>{calar();PEQ.abre()};PEQ.aoSair=()=>{if(S&&isHost())trilha()};
+$('m-tv').onclick=()=>openRoom('tv');$('m-on').onclick=()=>openRoom('on');$('m-um').onclick=()=>openRoom('um');$('m-in').onclick=()=>openJoin();$('m-peq').onclick=$('b-peq').onclick=()=>{calar();PEQ.abre()};PEQ.aoSair=()=>{mus=MUSICA.ligada;musL();if(S&&isHost())trilha()};
 $('resume').onclick=()=>{const g=store.get('sala');if(g.g&&(g.i||'pt')!==IDIOMA){try{sessionStorage.setItem('estacao-volta','1')}catch{}return location.href=OUTRA}S=g;S.host=1;ME=store.get('me');awake();start()};
 function home(){show('home');$('resume').hidden=!(store.get('sala')?.v===1&&(WEB||store.get('sala').mode==='um'));$('noweb').hidden=WEB;for(const i of['m-tv','m-on','m-in'])$(i).disabled=!WEB}
 function route(){try{if(sessionStorage.getItem('estacao-volta')&&store.get('sala')?.v===1&&!S&&!S0)return $('resume').onclick()}catch{}const m=location.hash.match(/^#sala-([A-Z2-9]{6})$/i);if(m&&WEB&&!S&&!S0){const c=m[1].toUpperCase(),o=store.get('eu-'+c);o?openPhone(c,o.n,o.c):openJoin(c)}else if(!S&&!S0){const c=store.get('dentro'),o=c&&recente('dentro-t')&&store.get('eu-'+c);WEB&&o?openPhone(c,o.n,o.c):home()}}

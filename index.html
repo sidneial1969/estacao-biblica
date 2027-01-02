@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-versao="6.9"><head><meta charset="utf-8">
+<html lang="pt-BR" data-versao="7.0"><head><meta charset="utf-8">
 <title>Estação Bíblica</title>
 <meta name="claude:search" content="Estação de jogos bíblicos para família e amigos, ilustrada como uma estação de trem com vários portais. Reúne dedução e blefe, caravana cooperativa, dilemas de personagens, cofre com senhas, linha do tempo em silêncio e teatro de sombras. Joga-se com TV e celulares, só online ou num aparelho, em três níveis de dificuldade.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -24,7 +24,7 @@ button,input{font:inherit;font-weight:700;min-height:46px;border-radius:10px;bor
 button.go{background:var(--ac);color:var(--ai);font-weight:900;font-size:1.1em;padding:12px 26px}button:disabled{opacity:.45;cursor:default}
 input{background:#fff;color:#14282a;border:2px solid #6b8585;font-size:18px;width:100%}:focus-visible{outline:4px solid var(--ac);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="pequeninos.css?v=202701012128"><script>/* quem já escolheu inglês vai direto para lá; o convite de uma sala (#sala-) abre no idioma dela */try{if(!location.hash&&!sessionStorage.getItem('estacao-volta')&&localStorage.getItem('estacao-idioma')==='en')location.replace('en/')}catch{}</script></head><body>
+</style><link rel="stylesheet" href="pequeninos.css?v=202701012141"><script>/* quem já escolheu inglês vai direto para lá; o convite de uma sala (#sala-) abre no idioma dela */try{if(!location.hash&&!sessionStorage.getItem('estacao-volta')&&localStorage.getItem('estacao-idioma')==='en')location.replace('en/')}catch{}</script></head><body>
 
 <style>
 #home{min-height:calc(100dvh - var(--ro));position:relative;display:grid;align-content:end;justify-items:center;overflow:hidden;isolation:isolate}
@@ -152,7 +152,7 @@ dialog h3{font-size:22px;margin-top:4px}dialog ul{margin:0;padding-left:1.3em;di
 @media(max-width:640px){.par,.so .par{grid-template-columns:minmax(0,1fr)}.cel{width:62%;margin:auto}}
 .ph input.nome-eq{text-transform:none;letter-spacing:0;font-size:20px}.selo,.go.xt{background:#b3261e;color:#fff}.selo{font-weight:900;border-radius:8px;padding:5px 16px;font-size:clamp(15px,1.5cqi,22px)}
 #d-inst h2{font-size:27px}#d-inst section{border-radius:14px;background:#0000000d;padding:14px 16px;display:grid;gap:12px}#d-inst .meu{box-shadow:0 0 0 4px var(--ac)}.passos{list-style:none;padding:0!important;gap:12px!important}.passos li{display:flex;gap:14px;align-items:center}.passos svg{width:44px;height:44px;flex:none;padding:9px;border-radius:11px;background:var(--bg);color:#fff}
-#atz{min-height:0;height:24px;padding:0 12px;font-size:13px;border-radius:99px;background:#ffffff26}#atz.tem{background:#ffc53d;color:#1d1a10;animation:acende 1.6s 4}@keyframes acende{50%{box-shadow:0 0 0 5px #ffc53d66}}
+#bar button#qrb{display:inline-flex;align-items:center;gap:8px}#bar button#qrb[hidden]{display:none}#qrb.tem{background:#ffc53d;color:#1d1a10;animation:acende 1.6s 4}#d-qr{text-align:center}#qrc svg{width:min(40vh,72vw,400px);height:auto;background:#fff;border-radius:12px}#qrc .code{font-size:34px}#qrc .fora{font-weight:800}#atz{min-height:0;height:24px;padding:0 12px;font-size:13px;border-radius:99px;background:#ffffff26}#atz.tem{background:#ffc53d;color:#1d1a10;animation:acende 1.6s 4}@keyframes acende{50%{box-shadow:0 0 0 5px #ffc53d66}}
 @media(max-width:640px){#autor{padding-right:0;align-items:flex-start;padding-left:14px}#atz{position:absolute;right:10px;top:7px;height:28px}}
 .peca .row{flex-wrap:nowrap}.peca .des{font-size:46px;display:flex;flex:none}.peca b{font-size:22px;line-height:1.15}.peca i{font-style:normal;font-weight:900;font-size:14px;border-radius:7px;padding:4px 10px;margin-left:auto;flex:none}.peca.certa{box-shadow:inset 7px 0 0 #1f8a55}.peca.certa i{background:#cdeedd;color:#0c4a2c}.peca.errada{box-shadow:inset 7px 0 0 #c0392b}.peca.errada i{background:#ffd9d2;color:#8c1c10}.peca.errada .des{opacity:.35}
 .peca.errada b{color:#8c1c10;background:linear-gradient(#c0392b,#c0392b) no-repeat 0 55%/100% 3px;animation:riscar .7s 1.6s both}@keyframes riscar{from{background-size:0 3px}}
@@ -268,7 +268,7 @@ dialog h3{font-size:22px;margin-top:4px}dialog ul{margin:0;padding-left:1.3em;di
 @media(max-width:700px) and (max-aspect-ratio:1/1){.hall{height:min(133.4vw,68vh)}#home .box{padding-top:min(104vw,51vh)!important}#home{background:#072b2b}.modes button{padding:9px 14px 10px}}
 </style>
 <section id="app" hidden>
-<div id="bar"><h2 id="ttl"></h2><div class="lv" id="lvs" role="group" aria-label="Nível"></div><button class="fs" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg><span></span></button><button id="mus"></button><button id="snd"></button><button id="b-peq">Estação das Crianças</button><button id="back">Escolher outro jogo</button><button id="quit">Sair</button></div>
+<div id="bar"><h2 id="ttl"></h2><div class="lv" id="lvs" role="group" aria-label="Nível"></div><button class="fs" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg><span></span></button><button id="qrb" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 3h8v8H3zm2 2v4h4V5zM13 3h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zM13 13h3v3h-3zM18 13h3v3h-3zM15.500 15.500h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg><span></span></button><button id="mus"></button><button id="snd"></button><button id="b-peq">Estação das Crianças</button><button id="back">Escolher outro jogo</button><button id="quit">Sair</button></div>
 <div id="stage"></div><div id="me"></div><div id="foot"><div id="who"></div><div id="ctl"></div></div>
 </section>
 <section id="phone" hidden><header><h2 id="pname"></h2><button class="fs so" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg></button><button id="phow" hidden>Como se joga</button><button id="pout">Sair</button></header><p id="pnet" class="ph" role="status"></p><div id="pstage"></div><div id="pme"></div></section>
@@ -288,11 +288,12 @@ dialog h3{font-size:22px;margin-top:4px}dialog ul{margin:0;padding-left:1.3em;di
 <div class="row"><button data-close>Fechar</button></div></div></dialog>
 <dialog id="d-sair"><div class="in"><h2>Encerrar a sala?</h2><p>Encerrar desliga a sala para todo mundo. Para jogar outra coisa, não precisa sair: todos continuam ligados, sem ler o QR Code de novo.</p><div class="row"><button class="go" id="sai-fica">Continuar com todos</button><button id="sai-fim">Encerrar para todos</button><button data-close>Fechar</button></div></div></dialog>
 <dialog id="d-atz"><div class="in"><h2>Atualizar agora?</h2><p>Há um jogo em andamento. A tela vai recarregar e voltar para a mesma sala, mas o relógio não para. Se preferir, terminem o jogo e atualizem depois.</p><div class="row"><button data-close>Depois</button><button class="go" id="atz-ja">Atualizar agora</button></div></div></dialog>
+<dialog id="d-qr"><div class="in"><h2>Entrar ou voltar para o jogo</h2><div id="qrc"></div><p>Quem saiu ou caiu: leia o QR Code e escreva o <b>mesmo nome</b> de antes. Você volta para o seu lugar, com os seus pontos.</p><p>Quem está chegando agora entra no próximo jogo.</p><div class="row"><button class="go" data-close>Fechar</button></div></div></dialog>
 <dialog id="d-p"><div class="in" id="pd"></div></dialog>
 
 <footer id="autor"><span class="x">Estação Bíblica</span><span>Feito por Sidnei de Almeida</span><span id="ver"></span><button id="atz">Atualizar</button></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="mqtt.min.js?v=202701012128"></script><script src="icones.js?v=202701012128"></script><script src="textos-pt.js?v=202701012128"></script><script src="versos-pt.js?v=202701012128"></script>
-<script src="arte.js?v=202701012128"></script><script src="jogos.js?v=202701012128"></script><script src="peq/medidas.js?v=202701012128"></script><script src="peq/vozes.js?v=202701012128"></script><script src="peq/pintar.js?v=202701012128"></script><script src="pequeninos.js?v=202701012128"></script><script src="exemplos.js?v=202701012128"></script><script src="musica.js?v=202701012128"></script><script src="estacao.js?v=202701012128"></script>
+<script src="mqtt.min.js?v=202701012141"></script><script src="icones.js?v=202701012141"></script><script src="textos-pt.js?v=202701012141"></script><script src="versos-pt.js?v=202701012141"></script>
+<script src="arte.js?v=202701012141"></script><script src="jogos.js?v=202701012141"></script><script src="peq/medidas.js?v=202701012141"></script><script src="peq/vozes.js?v=202701012141"></script><script src="peq/pintar.js?v=202701012141"></script><script src="pequeninos.js?v=202701012141"></script><script src="exemplos.js?v=202701012141"></script><script src="musica.js?v=202701012141"></script><script src="estacao.js?v=202701012141"></script>
 </body></html>

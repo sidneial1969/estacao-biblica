@@ -55,6 +55,31 @@ h_cana:conto(116,52,[0,5,7,0],'7 . 7 9 . 7 4 . 7 . 4 2 . 4 0 .','12 . 12 9 . 7 9
 h_pesca:conto(94,47,[0,5,0,7],'0 . 7 . 4 . 7 . 2 . 9 . 7 . . .','12 . 7 . 9 . 4 . 7 . 2 . 0 . . .'),
 h_paes:conto(100,53,[0,-5,5,0],'4 4 . 7 . . 9 . 7 7 . 4 . . 2 .','9 9 . 12 . . 9 . 7 4 . 2 . . 0 .',{on:'triangle',vol:.34}),
 h_zaqueu:conto(120,57,[0,5,0,7],'0 . . 4 0 . . 4 7 . . 9 7 . . .','12 . . 9 12 . . 9 7 . . 4 0 . . .',{b:'0 . . . . . . . 7 . . . . . . .'})});
+// os joguinhos das crianças
+Object.assign(TRILHA,{
+h_formas:conto(104,52,[0,5,0,7],'0 . 4 . 7 . 4 . 9 . 7 . 4 . . .','7 . 4 . 2 . 4 . 2 . . . 0 . . .',{b:'0 . . . 7 . . . 0 . . . 7 . . .',on:'triangle',vol:.34}),
+h_pintar:conto(78,50,[0,5,7,0],'9 . . 7 . . 4 . . 2 . . 4 . . .','4 . . 7 . . 9 . . 12 . . 7 . . .'),
+h_encaixe:conto(96,55,[0,0,5,7],'0 . . 2 4 . . 7 . . 4 . 2 . . .','9 . . 7 4 . . 2 . . 4 . 0 . . .'),
+h_sombra:conto(84,47,[0,5,0,-5],'0 . . . 7 . 4 . . . 9 . 7 . . .','2 . . . 9 . 7 . . . 4 . 0 . . .',{oi:24,vol:.34}),
+h_pares:conto(114,53,[0,5,7,0],'4 . 4 . 7 . 7 . 9 . 9 . 7 . . .','2 . 2 . 4 . 4 . 7 . 4 . 0 . . .',{b:'0 . . . 7 . . . 0 . . . 7 . . .',on:'triangle',vol:.34})});
+// cada jogo grande tem três músicas, e cada partida começa com a próxima
+const outra=(g,n,o)=>{TRILHA[g+n]={...TRILHA[g],...Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v==='string'&&v.includes(' ')?fr(v):v]))}};
+outra('cofre','_b',{bpm:86,raiz:43,ac:[0,1,0,-2],bx:'0 . . 0 . . . . 0 . . . . . 7 .',me:'7 . . 6 . . 3 . . . 0 . . 3 . .',bu:'1 . . . . . 1 . . . 1 . . . . .'});
+outra('cofre','_c',{bpm:98,raiz:47,ac:[0,-2,-4,-5],me:'0 . . 7 . . 8 . 7 . . 3 . . 2 .',ch:'1 . . . 1 . 1 . 1 . . . 1 . 1 .'});
+outra('testemunha','_b',{bpm:94,raiz:45,ac:[0,0,-4,1],bx:'0 . . . 5 . . . 3 . . . 7 . . .',me:'. . 3 . . 7 . . . . 10 . . 7 . .'});
+outra('testemunha','_c',{bpm:108,raiz:41,ac:[0,3,0,-2],bx:'0 . 0 . . . 3 . 0 . 0 . . . 6 .',me:'. . . . 12 . . . 10 . . . 7 . . .'});
+outra('caravana','_b',{bpm:96,raiz:48,ac:[0,0,-2,0],me:'7 . 8 7 5 . 4 . 5 . 4 1 0 . . .',m2:'0 . 4 . 5 . 7 . 8 . 7 5 4 . . .'});
+outra('caravana','_c',{bpm:112,raiz:52,ac:[0,5,1,0],me:'0 . 0 4 . 5 7 . 5 . 4 . 1 . 0 .',m2:'12 . 11 8 . 7 8 . 7 . 5 4 1 . 0 .',bu:'1 . . 1 . . 1 . . . 1 . . . . .'});
+outra('lugar','_b',{bpm:62,raiz:50,ac:[0,5,-2,-5],me:'12 . . 7 . . 3 . 5 . . 7 . . . .'});
+outra('lugar','_c',{bpm:68,raiz:45,ac:[0,-4,3,-2],me:'0 . 3 . 7 . . . 10 . 7 . 3 . . .'});
+outra('linha','_b',{bpm:60,raiz:50,ac:[0,-5,5,0],me:'7 . . . . . 12 . . . . . 9 . . .',m2:'. . . . 4 . . . . . 7 . . . 2 .'});
+outra('linha','_c',{bpm:54,raiz:55,ac:[0,-3,5,-5],me:'4 . . . 7 . . . . . . . 12 . . .',m2:'. . 14 . . . . . 12 . . . . . 7 .'});
+outra('nuvem','_b',{bpm:86,raiz:47,ac:[0,-2,0,1],me:'0 . . . 4 . 5 . 7 . . . 5 . 4 .',m2:'8 . . . 7 . 5 . 4 . . . 1 . 0 .'});
+outra('nuvem','_c',{bpm:76,raiz:43,ac:[0,0,5,-2],me:'7 . . 5 . . 7 . 10 . . . 7 . . .',m2:'5 . . 3 . . 5 . 7 . . . 0 . . .',tc:[0,3,7]});
+outra('pastor','_b',{bpm:88,raiz:48,ac:[0,5,-2,0],me:'7 . . 10 . . 12 . 10 . . 7 . 5 . .',m2:'5 . . 7 . . 10 . 7 . . 3 . 0 . .'});
+outra('pastor','_c',{bpm:98,raiz:53,ac:[0,-2,3,-5],me:'0 . 3 . 5 . 7 . . . 10 . 7 . . .',m2:'12 . 10 . 7 . 5 . . . 3 . 0 . . .'});
+outra('cena','_b',{bpm:92,raiz:50,ac:[0,5,7,0],me:'0 . 4 . 7 . . . 9 . 7 . 4 . . .',m2:'12 . . . 9 . 7 . 4 . . . 2 . . .'});
+outra('cena','_c',{bpm:78,raiz:55,ac:[0,-5,5,0],me:'7 . . . 9 . 12 . . . 9 . 7 . . .',m2:'4 . . . 7 . 2 . . . 4 . 0 . . .'});
 let ac,saida,filtro,ruido,relogio=0,T=null,passo=0,prox=0,quem='',ritmo=1;
 const hz=m=>440*2**((m-69)/12);
 function abrir(){if(ac)return;ac=SOM.ctx();saida=ac.createGain();saida.gain.value=0;filtro=ac.createBiquadFilter();filtro.type='lowpass';filtro.frequency.value=2400;const eco=ac.createDelay(1),volta=ac.createGain(),mix=ac.createGain();eco.delayTime.value=.33;volta.gain.value=.32;mix.gain.value=.3;
@@ -65,11 +90,15 @@ function tocar(p,t){const i=p%16,c=Math.floor(p/16),r=T.raiz+T.ac[c%4],b=T.bx[i]
  if(T.bu[i])nota(120,t,.2,'sine',.5,42);if(T.ch[i])chiado(t,.05);if(T.tc&&c%4===3&&(i===8||i===11||i===14))for(const n of T.tc)nota(hz(r+n),t,i===14?1.3:.28,'sawtooth',.085)}
 function girar(){if(!T||!ac)return;const d=60/(T.bpm*ritmo)/4;if(prox<ac.currentTime)prox=ac.currentTime+.06;while(prox<ac.currentTime+.35){tocar(passo++,prox);prox+=d}
  saida.gain.setTargetAtTime(T.vol*(SOM.falando||self.speechSynthesis?.speaking?.35:1.05),ac.currentTime,.25)}
+let quer='',vez={},ligada=true;try{ligada=JSON.parse(localStorage.getItem('estacao-mus'))!==false}catch{}
+const proxima=g=>{const l=[g,g+'_b',g+'_c'].filter(k=>TRILHA[k]);let n=0;try{n=+localStorage.getItem('estacao-faixa-'+g)||0;if(l.length>1)localStorage.setItem('estacao-faixa-'+g,(n+1)%l.length)}catch{}return l[n%l.length]};
 self.MUSICA={tem:g=>!!TRILHA[g],
+ // ligada ou desligada vale para a Estação inteira, e fica lembrada neste aparelho
+ get ligada(){return ligada},liga(v){ligada=!!v;try{localStorage.setItem('estacao-mus',JSON.stringify(ligada))}catch{}const q=quer;if(ligada)q&&this.toca(q);else{this.para();quer=q}return ligada},
  // toca a trilha do jogo g; chamar de novo com o mesmo jogo não recomeça
- toca(g){if(!TRILHA[g])return this.para();try{abrir();if(ac.state!=='running')ac.resume();if(quem!==g){quem=g;T=TRILHA[g];passo=0;ritmo=1;prox=ac.currentTime+.1}if(!relogio)relogio=setInterval(girar,90)}catch{}},
- para(){T=null;quem='';clearInterval(relogio);relogio=0;if(ac)saida.gain.setTargetAtTime(0,ac.currentTime,.25)},
+ toca(g){if(!TRILHA[g])return this.para();quer=g;if(!ligada)return;try{abrir();if(ac.state!=='running')ac.resume();if(quem!==g){quem=g;T=TRILHA[vez[g]||=proxima(g)];passo=0;ritmo=1;prox=ac.currentTime+.1}if(!relogio)relogio=setInterval(girar,90)}catch{}},
+ para(){vez={};quer='';T=null;quem='';clearInterval(relogio);relogio=0;if(ac)saida.gain.setTargetAtTime(0,ac.currentTime,.25)},
  // o relógio apertando: a trilha acelera
  pressa(r){ritmo=r},
- get tocando(){return quem},get volume(){return ac?saida.gain.value:0}};
+ get faixa(){return vez[quem]||''},get tocando(){return quem},get volume(){return ac?saida.gain.value:0}};
 }
